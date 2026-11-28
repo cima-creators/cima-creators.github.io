@@ -101,12 +101,19 @@ th.num,td.num{text-align:right; font-variant-numeric:tabular-nums}
 td.num{white-space:nowrap}
 @media (min-width:1280px){
   .tabla-scroll{overflow:visible}
-  table{min-width:0}
-  td.hook{min-width:250px}
-  td.tpl{min-width:230px}
-  th{top:calc(env(safe-area-inset-top,0px) + var(--fh,140px))}
+  table{min-width:0; width:100%; table-layout:fixed; font-size:12.5px}
+  col.c-tipo{width:11.5%} col.c-hook{width:24%} col.c-tpl{width:22%} col.c-marca{width:6.5%}
+  col.c-gasto{width:8%} col.c-roas{width:6%} col.c-ventas{width:6%} col.c-hr{width:7%} col.c-video{width:9%}
+  td.hook{min-width:0; max-width:none; font-size:13px}
+  td.tpl{min-width:0; max-width:none; font-size:12.5px}
+  td,th{padding:11px 9px; overflow-wrap:break-word}
+  .tipo{font-size:10px; padding:3px 8px; white-space:normal}
+  .fuente{white-space:normal; overflow-wrap:anywhere}
+  .nota{font-size:11px}
+  th{top:calc(env(safe-area-inset-top,0px) + var(--fh,140px)); font-size:9.5px; letter-spacing:.1em; white-space:normal}
   .filtros{z-index:6}
 }
+html,body{overflow-x:clip}
 td{padding:13px; border-bottom:1px solid var(--line); vertical-align:top}
 tbody tr{transition:background .12s}
 tbody tr:hover{background:rgba(255,255,255,.035)}
@@ -185,6 +192,7 @@ footer .caja{background:var(--glass); border:1px solid var(--line); border-radiu
   <div class="fila" id="ftipos"><span class="lbl">Hook</span></div>
 </div>
 <div class="tabla-scroll"><table>
+  <colgroup><col class="c-tipo"><col class="c-hook"><col class="c-tpl"><col class="c-marca"><col class="c-gasto"><col class="c-roas"><col class="c-ventas"><col class="c-hr"><col class="c-video"></colgroup>
   <thead><tr>
     <th>Tipo de hook</th><th>El hook (textual del ad)</th><th>Fill-in-the-blank (para otras marcas)</th>
     <th>Marca</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Ventas</th><th class="num">Hook rate</th><th>Video</th>
