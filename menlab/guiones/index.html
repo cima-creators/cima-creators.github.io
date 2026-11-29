@@ -685,7 +685,7 @@ const colorBloque = (nombre, lista) => { const i = lista.indexOf(nombre); return
 const esRevisor = () => !S.cli || S.rol === 'equipo';
 // «Del equipo»: guiones que una creadora NO puede grabar y editar sola (mezcla de creadoras, IA, fundadora) van en su propia pestaña (Nacho, 11/11)
 const FOUNDER = g => !!g && (/^Fundador/i.test(g.quien || '') || ((S.paquete && S.paquete.founder) || []).includes(g.quien));   // 18/11 Nacho: «separame los de founder… no quiero verlos ahí a menos que yo los clickee»
-const NOSOLA = g => !FOUNDER(g) && /^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '');
+const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).includes(g && g.quien));   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
 const subDe = g => FOUNDER(g) ? 'founder' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
 const GUsub = () => S.GU.filter(g => subDe(g) === (S.sub || 'solas'));
 const esMarca = () => S.cli && S.rol === 'marca';
@@ -852,6 +852,7 @@ function render(){
   const enG = S.tab === 'guiones';
   const solas = (S.sub || 'solas') === 'solas';
   $('#t-guiones').classList.toggle('on', enG && solas); $('#t-guiones').setAttribute('aria-selected', enG && solas);
+  { const TB = (S.paquete && S.paquete.tabs) || {}; [['guiones', 'solas'], ['prod', 'prod'], ['founder', 'founder']].forEach(([id, k]) => { const e = $('#t-' + id); if (TB[k] && e && e.firstChild) e.firstChild.textContent = TB[k] + ' '; }); }   // 29/11 Puentify: nombres de pestaña por marca (clientes.json → tabs)
   ['prod', 'founder'].forEach(k => { const n = S.GU.filter(g => subDe(g) === k).length, b = $('#t-' + k);
     b.hidden = !n; b.classList.toggle('on', enG && S.sub === k); b.setAttribute('aria-selected', enG && S.sub === k); $('#n-' + k).textContent = n; });
   $('#n-formatos').textContent = S.F.length; $('#n-guiones').textContent = S.GU.filter(g => subDe(g) === 'solas').length;
