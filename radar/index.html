@@ -796,11 +796,29 @@ function pantallaConectar(error) {
   $("#raiz").innerHTML = `<div class="centro"><div style="font-size:42px">📡</div><h1>Conectá tu cuenta de Meta</h1>
     <p>Un clic y ves todos tus anuncios ordenados por lo que vende: ROAS, CPA, CTR, hooks y qué tipo de creativo funciona.</p>
     ${error ? `<div class="aviso">No se completó la conexión. Probá de nuevo.</div>` : ""}
-    <a class="btn fb" href="${href}">Conectar con Facebook</a>
+    <a class="btn fb" id="btnfb" href="${href}">Conectar con Facebook</a>
     <ol class="pasos"><li>Entrás con tu Facebook (el que administra la cuenta publicitaria).</li>
       <li>Aceptás que Radar <b>lea</b> tus anuncios. Solo lectura: no puede crear, cambiar ni gastar nada.</li>
       <li>Elegís la cuenta publicitaria y listo. Se actualiza solo cada 6 horas.</li></ol>
     <p style="font-size:12px;margin-top:24px"><a href="https://cima-creators.github.io/privacidad/">Privacidad</a></p></div>`;
+  // El link directo a Facebook se pide apenas carga la pantalla: el clic ya no espera a nuestro servidor
+  const b = $("#btnfb"); let pedido = 0;
+  const pedir = () => { pedido = Date.now(); api("urlfb", LANG_EN ? { lang: "en" } : {}).then(j => { if (j.url) b.href = j.url; }).catch(() => {}); };
+  pedir();
+  b.addEventListener("click", () => {
+    if (Date.now() - pedido > 45 * 60e3) b.href = href;            // el link directo vence a la hora: vuelve al de siempre
+    b.textContent = "Abriendo Facebook…"; b.style.opacity = ".7"; b.style.pointerEvents = "none";
+  });
+}
+function pantallaTrayendo() {
+  const t0 = Date.now();
+  $("#raiz").innerHTML = `<div class="centro"><div style="font-size:42px">📡</div><h1>Trayendo tus anuncios</h1>
+    <p>Es solo la primera vez: estamos leyendo tu cuenta de Meta y armando el ranking. Tarda entre 1 y 4 minutos.</p>
+    <div class="aviso" id="reloj">Conectado ✓ · leyendo anuncios… 0:00</div>
+    <p style="font-size:12px">Podés dejar esta pestaña abierta y volver en un rato.</p></div>`;
+  const r = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000), el = $("#reloj"); if (!el) return clearInterval(r);
+    el.textContent = `Conectado ✓ · leyendo anuncios… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+  return () => clearInterval(r);
 }
 function pantallaCuentas() {
   const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa);
@@ -810,6 +828,7 @@ function pantallaCuentas() {
 async function elegir(id, b) {
   document.querySelectorAll(".cuentas button").forEach(x => x.disabled = true);
   b.innerHTML = "<span>Trayendo tus anuncios… puede tardar un par de minutos</span>";
+  b.innerHTML = "<span>Listo, abriendo…</span>";
   try { await api("elegir", { cuenta: id }); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); }
   catch (e) { alert("No se pudo: " + e.message); pantallaCuentas(); }
 }
@@ -821,6 +840,11 @@ async function iniciar() {
   catch (e) { $("#raiz").innerHTML = `<div class="centro"><h1>Radar</h1><p>${e.message === "link inválido" ? "Este link ya no sirve. Pedile uno nuevo a CIMA." : "No pudimos cargar: " + esc(e.message)}</p></div>`; return; }
   if (!est.conexion.conectada) return pantallaConectar(q.get("error"));
   if (!est.conexion.cuenta || q.get("elegir")) return pantallaCuentas();
+  if (!est.conexion.ultimoSync) {                                   // recién conectado: la primera sync la dispara la página
+    const parar = pantallaTrayendo();
+    try { await api("actualizar"); } catch (e) { parar(); $("#raiz").innerHTML = `<div class="centro"><h1>Radar</h1><p>No pudimos leer tu cuenta: ${esc(e.message)}. Recargá la página en un minuto.</p></div>`; return; }
+    parar(); est.conexion = await api("estado");
+  }
   await cargarDatos(); dibujar();
 }
 
