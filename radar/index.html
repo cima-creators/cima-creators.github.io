@@ -497,11 +497,13 @@ function grafico(dias) {
 function inicioDia(k) { const d = new Date(Date.now() - 3 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 3 * 3600e3 - k * 864e5; }
 function rangoPeriodo() { if (est.preset === "today") return [inicioDia(0), Infinity]; if (est.preset === "yesterday") return [inicioDia(1), inicioDia(0)];
   return [Date.now() - DIAS[est.preset] * 864e5, Infinity]; }
+// "Hoy" está a medio día: gasto, facturación y compras no se comparan contra el día entero de ayer
+const parcial = () => est.preset === "today", SUMABLES = ["spend", "value", "purchases"];
 const vsAntes = n => n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
 function pantallaHome() {
   const fs = base(), t = sumar(fs), a = est.datos?.totalAntes ? calcular(Object.assign({}, est.datos.totalAntes)) : null;
   const be = est.conexion?.breakEven || 2, n = DIAS[est.preset];
-  const k = (tit, v, m, menor) => `<div class="kpi">${tit}<b>${v}</b><small>${a ? delta(t[m], a[m], menor) + " " + vsAntes(n) : "&nbsp;"}</small></div>`;
+  const k = (tit, v, m, menor) => `<div class="kpi">${tit}<b>${v}</b><small>${a && !(parcial() && SUMABLES.includes(m)) ? delta(t[m], a[m], menor) + " " + vsAntes(n) : parcial() && SUMABLES.includes(m) ? "en lo que va del día" : "&nbsp;"}</small></div>`;
   const [desde, hasta] = rangoPeriodo(), lanzados = fs.filter(f => f.lanzado && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta);
   const top = fs.slice().sort((x, y) => y.spend - x.spend)[0];
   const temas = agruparPor(fs, x => x.tags?.tema_mensaje).filter(g => g.clave !== "(sin etiqueta)").sort((x, y) => y.spend - x.spend).slice(0, 6);
@@ -547,7 +549,7 @@ function pantallaLeaderboard() {
     const [w, wt] = semanasDe(x), pr = x.prev ? div(x.prev.value, x.prev.spend) : null;
     return `<div class="lbfila" onclick='detalleId(${JSON.stringify(x.id)})'><div class="pos">${i + 1}${mv}</div><img loading="lazy" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'">
       <div class="nom"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><small>${x.ads} anuncio${x.ads === 1 ? "" : "s"}</small><em>${fmtN(x.purchases, 0)} compras · CPA ${fmtM(x.cpa)}${x.activos ? "" : " · pausado"}</em></div>
-      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtM(x.spend)}<div class="d">${x.prev ? delta(x.spend, x.prev.spend) : ""}</div></div>
+      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtM(x.spend)}<div class="d">${x.prev && !parcial() ? delta(x.spend, x.prev.spend) : ""}</div></div>
       <div class="c"><span class="${(x.roas || 0) >= be ? "" : "cae"}" style="font-size:14px;display:inline">${METRICAS.roas.f(x.roas)}</span><div class="d">${pr != null ? delta(x.roas, pr) : ""}</div></div></div>`; };
   return `<div class="lb"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>Leaderboard</h1>${selectorPeriodo()}</div>${avisos()}
     <h3 style="margin:22px 0 10px;font-size:14px">Ranking de creativos</h3>
@@ -861,7 +863,7 @@ function detalle(i, tab) {
   const fila = (n, v) => `<div class="mfila"><span>${n}</span><b>${v}</b></div>`;
   const ganador = (f.roas || 0) >= be && f.share >= 0.02;
   let panel = "";
-  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[est.preset]) : ""}
+  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[est.preset]) : parcial() ? "en lo que va del día" : ""}
       ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${ganador ? `<span class="chipe v">● Ganador</span>` : ""}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
       <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div></div></div>
