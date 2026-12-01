@@ -400,6 +400,11 @@ if(GH){(async()=>{
       body:JSON.stringify({structuredQuery:{from:[{collectionId:'estaticos'}],where:{fieldFilter:{field:{fieldPath:'marca'},op:'EQUAL',value:{stringValue:'biblioteca'}}}}})});
     if(r.status===401){try{localStorage.removeItem('vir_tok')}catch(e){}; return location.reload()}
     V=(await r.json()).filter(x=>x.document).map(x=>Object.fromEntries(Object.entries(x.document.fields||{}).map(([k,v])=>[k,dec(v)]))).filter(x=>x.estado!=='descartada');
+    // Nacho 1/12 («hay varios doble»): mismo video por varias fuentes (hook + sala + …) → queda la tarjeta más completa
+    {const PRIO={winner:0,sala:1,radar:2,viral:3,hook:4}, by={};
+     V.forEach(r=>{const k=((r.hook||r.titulo||'')+'').toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,'').slice(0,90);
+       if(!k){by['id_'+r.id]=r;return;} const e=by[k]; if(!e||(PRIO[r.origen]??9)<(PRIO[e.origen]??9))by[k]=r;});
+     V=Object.values(by);}
     tv.textContent='Videos ('+V.length+')';
     chipsV('forigenV',cuenta(r=>r.origen),sel.o,x=>ORI[x]||x);
     chipsV('fmarcaV',cuenta(r=>r.marcasNombres||[]),sel.m);
