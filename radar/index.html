@@ -474,6 +474,12 @@ function sugerencia(x) {
   if ((x.roas || 0) < be * 0.6 && x.share >= 0.1) return "Se lleva mucho gasto y queda debajo del break-even: bajalo o apagalo.";
   return "";
 }
+// Como Giuliano: gasto, facturación y compras también se pintan, por percentil dentro de la lista
+function sombraG(m, v, fs) {
+  if (!["spend", "purchase_value", "purchases"].includes(m)) return sombra(m, v, fs);
+  if (v == null || !v) return ""; const vals = fs.map(f => f[m] || 0); const q = vals.filter(x => x <= v).length / vals.length;
+  return q >= .9 ? "verde3" : q >= .7 ? "verde2" : q >= .5 ? "verde1" : "";
+}
 function sombra(m, v, fs) {
   if (v == null) return "";
   const be = est.conexion?.breakEven || 2;
@@ -838,7 +844,7 @@ function dibujarCuerpo() {
   if (!fs.length) { c.innerHTML = `<div class="vacio">${est.datos?.filas?.length ? "Ningún creativo con estos filtros." : "Todavía no hay datos. Tocá ↻ arriba a la derecha para traerlos de Meta."}</div>`; return; }
   if (est.vista === "tarjetas") {
     const tm = R.hook ? ["hook_rate", "hold_rate", "spend", "roas"] : ms.slice(0, 4);
-    const sp = fs.map(f => f.spend).sort((a, b) => a - b), somb = (m, v) => m === "spend" ? (() => { const q = sp.filter(x => x <= v).length / sp.length; return q >= .9 ? "verde3" : q >= .7 ? "verde2" : q >= .5 ? "verde1" : ""; })() : sombra(m, v, fs);
+    const somb = (m, v) => sombraG(m, v, fs);
     c.innerHTML = `<div class="tarjetas g">${fs.map((f, i) => { const b = badge(f), t = f.tags || {};
       return `<div class="tar" onclick="detalle(${i})">
       <div class="img" style="background-image:url('${esc(f.mini)}')">${b ? `<span class="badge ${b[1]}"><i></i>${b[0]}</span>` : ""}${["video", "flexible"].includes(f.formato) ? `<div class="play"><span>▶</span></div>` : ""}${f.seg ? `<span class="dur">${String(Math.floor(f.seg / 60)).padStart(2, "0")}:${String(Math.round(f.seg % 60)).padStart(2, "0")}</span>` : ""}<span class="fmt">${FORMATOS[f.formato] || f.formato}</span></div>
@@ -853,7 +859,7 @@ function dibujarCuerpo() {
   ${fs.map((f, i) => `<tr><td><div class="crea" onclick="detalle(${i})"><img class="mini" loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="n" title="${esc(f.nombre)}">${esc(f.nombre)}</div>
     <div class="s">${f.ads} anuncio${f.ads === 1 ? "" : "s"} ${R.g2 ? (badge(f) ? `<span class="bdg ${badge(f)[1]}"><i></i>${badge(f)[0]}</span>` : "") : `<span class="pill ${f.estado[1]}">${f.estado[0]}</span>`}</div></div></div></td>
     <td>${fecha(f.lanzado)}</td><td>${R.hook ? `<span class="texto" style="display:block;max-width:300px;font-size:12.5px">${esc(f.tags?.hook || "—")}</span>` : tagsHtml(f, 1)}</td>
-    ${ms.map(m => `<td class="num ${sombra(m, f[m], fs)}">${METRICAS[m].f(f[m])}</td>`).join("")}</tr>`).join("")}
+    ${ms.map(m => `<td class="num ${R.g2 ? sombraG(m, f[m], fs) : sombra(m, f[m], fs)}">${METRICAS[m].f(f[m])}</td>`).join("")}</tr>`).join("")}
   </tbody></table></div>`;
 }
 // Launch analysis: lanzados por semana → escalaron → ganadores (con los 90 días, que cubren la vida del creativo)
