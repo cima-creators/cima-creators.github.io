@@ -327,8 +327,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const guardar = (k, v) => { try { localStorage.setItem("radar_" + k, JSON.stringify(v)); } catch (_) {} };
 const leer = (k, d) => { try { const v = localStorage.getItem("radar_" + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
 
-const PRESETS = { today: "Hoy", yesterday: "Ayer", last_7d: "Últimos 7 días", last_14d: "Últimos 14 días", last_30d: "Últimos 30 días", last_90d: "Últimos 90 días" };
-const DIAS = { today: 1, yesterday: 1, last_7d: 7, last_14d: 14, last_30d: 30, last_90d: 90 };
+const PRESETS = { today: "Hoy", yesterday: "Ayer", this_month: "Este mes", last_7d: "Últimos 7 días", last_14d: "Últimos 14 días", last_30d: "Últimos 30 días", last_90d: "Últimos 90 días" };
+const DIAS = { today: 1, yesterday: 1, get this_month() { return new Date(Date.now() - 3 * 3600e3).getUTCDate(); }, last_7d: 7, last_14d: 14, last_30d: 30, last_90d: 90 };
 const FORMATOS = { video: "Video", imagen: "Imagen", carrusel: "Carrusel", flexible: "Flexible", post: "Post", catalogo: "Catálogo", otro: "Otro" };
 const pct = v => v == null ? "—" : fmtN(v, 2) + " %";
 const METRICAS = {
@@ -386,7 +386,7 @@ let est = {
 };
 // Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
 const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
-const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "last_30d", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
 function aplicarFiltros(p) {
   if (LANG_EN) return;
   const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
@@ -523,7 +523,7 @@ function marco(contenido, titulo) {
 }
 function rangoTexto() {
   const d = k => fechaCorta(new Date(Date.now() - 3 * 3600e3 - k * 864e5).toISOString().slice(0, 10));
-  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1);
+  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1); if (est.preset === "this_month") return `${d(DIAS.this_month - 1)} al ${d(0)}`;
   return `${d(DIAS[est.preset])} al ${d(1)}`;
 }
 function selectorPeriodo(pre) {
@@ -566,10 +566,11 @@ function grafico(dias) {
 // Desde/hasta del período elegido (Hoy y Ayer, por día calendario de Argentina)
 function inicioDia(k) { const d = new Date(Date.now() - 3 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 3 * 3600e3 - k * 864e5; }
 function rangoPeriodo() { if (est.preset === "today") return [inicioDia(0), Infinity]; if (est.preset === "yesterday") return [inicioDia(1), inicioDia(0)];
+  if (est.preset === "this_month") return [inicioDia(DIAS.this_month - 1), Infinity];
   return [Date.now() - DIAS[est.preset] * 864e5, Infinity]; }
 // "Hoy" está a medio día: gasto, facturación y compras no se comparan contra el día entero de ayer
-const parcial = () => est.preset === "today", SUMABLES = ["spend", "value", "purchases"];
-const vsAntes = n => n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
+const parcial = () => est.preset === "today" || (est.preset === "this_month" && DIAS.this_month === 1), SUMABLES = ["spend", "value", "purchases"];
+const vsAntes = n => est.preset === "this_month" ? "vs. los mismos días del mes pasado" : n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
 function pantallaHome() {
   const fs = base(), t = sumar(fs), a = est.datos?.totalAntes ? calcular(Object.assign({}, est.datos.totalAntes)) : null;
   const be = est.conexion?.breakEven || 2, n = DIAS[est.preset];
