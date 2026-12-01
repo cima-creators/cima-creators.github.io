@@ -1041,10 +1041,10 @@ async function cargarDatos() {
   est.datos = await traer(est.preset);
   if (est.pantalla === "r:lanzamientos") await traer("last_90d");
   // "Hoy" cambia todo el día: si lo que hay tiene más de 10 minutos, se pide de nuevo por detrás y se redibuja
-  if (!DEMO && est.preset === "today" && (Date.now() - (est.datos?.actualizado || 0)) > 10 * 60e3 && Date.now() - (est.hoyPedido || 0) > 10 * 60e3) {
+  if (!DEMO && ["today", "this_month"].includes(est.preset) && (Date.now() - (est.datos?.actualizado || 0)) > 10 * 60e3 && Date.now() - (est.hoyPedido || 0) > 10 * 60e3) {
     est.hoyPedido = Date.now();
     api("hoy").then(async r => { if (r.esperar && est.datos?.actualizado && Date.now() - est.datos.actualizado < 20 * 60e3) return;
-      delete est.cache.today; if (est.preset === "today") { await cargarDatos(); dibujar(); guardarCopia(); } }).catch(() => {});
+      delete est.cache.today; delete est.cache.this_month; if (["today", "this_month"].includes(est.preset)) { await cargarDatos(); dibujar(); guardarCopia(); } }).catch(() => {});
   }
   if (est.pantalla === "optimizador" && !est.opt) est.opt = DEMO ? { opt: demoOpt() } : await api("optimizador");
 }
