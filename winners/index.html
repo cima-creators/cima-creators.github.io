@@ -52,6 +52,8 @@ header.top{padding:40px 2px 10px; display:flex; flex-wrap:wrap; align-items:base
 .icard .refe{font-size:10px; color:var(--win)}
 .vcard .th{position:relative; aspect-ratio:9/14; background:#1a1510 center/cover no-repeat; cursor:pointer}
 .vcard .th::after{content:'▶'; position:absolute; inset:auto auto 12px 12px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:14px; color:#2a1403; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
+.vcard .th.play{aspect-ratio:9/16; cursor:default}.vcard .th.play::after{content:none}
+.vcard .th video{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; z-index:3; display:block}
 .vcard .th.sin{cursor:default}.vcard .th.sin::after{content:none}
 .vcard .og{position:absolute; top:10px; left:10px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(20,16,12,.78); border:1px solid var(--line-hi); color:var(--fg); backdrop-filter:blur(8px)}
 .vcard .hk{font-size:13px; font-weight:600; color:var(--hook); line-height:1.38}
@@ -311,6 +313,7 @@ addEventListener('scroll',_onScroll,{passive:true});
 _onScroll();
 const _lb=document.createElement('div');_lb.className='lb';_lb.innerHTML='<button class="x" aria-label="Cerrar">✕</button><video controls playsinline></video>';document.body.appendChild(_lb);
 const _lv=_lb.querySelector('video');
+function enTarjeta(th,u){document.querySelectorAll('.th video').forEach(v=>{if(!th.contains(v))v.pause()});if(th.querySelector('video'))return;const v=document.createElement('video');v.src=u;v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.addEventListener('play',()=>document.querySelectorAll('.th video').forEach(o=>{if(o!==v)o.pause()}));th.classList.add('play');th.appendChild(v);v.play().catch(()=>{})}
 function abrirVideo(u){if(window._li)_li.hidden=true;_lv.hidden=false;_lv.src=u;_lb.classList.add('on');_lv.play().catch(()=>{})}
 const _cerrar=()=>{_lb.classList.remove('on');_lv.pause();_lv.removeAttribute('src');_lv.load();if(window._li){_li.hidden=true;_li.removeAttribute('src')}};
 _lb.querySelector('.x').onclick=_cerrar;
@@ -384,7 +387,7 @@ if(GH){(async()=>{
         (r.porque?'<div class="pq" title="Tocá para ver entero"><b>Por qué funciona:</b> '+esc(r.porque)+'</div>':'')+
         ((r.marcasNombres||[]).length?'<div class="uso">'+(r.origen==='winner'?'Ganó en ':'Idea para ')+esc(r.marcasNombres.join(' · '))+((r.guiones||[]).length?' · '+r.guiones.length+' guion'+(r.guiones.length>1?'es':''):'')+((r.angulos||[]).length?' · '+esc(r.angulos.join(', ')):'')+'</div>':'')+
         (r.link?'<a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener">original ↗</a>':'')+'</div>';
-      if(r.video)d.querySelector('.th').onclick=()=>abrirVideo(r.video);
+      if(r.video){const th=d.querySelector('.th');th.onclick=()=>enTarjeta(th,r.video)}
       const pq=d.querySelector('.pq'); if(pq)pq.onclick=()=>pq.classList.toggle('full');
       g.appendChild(d)});
     if(!f.length)g.innerHTML='<div style="color:var(--muted);padding:30px">Nada con esos filtros.</div>';
