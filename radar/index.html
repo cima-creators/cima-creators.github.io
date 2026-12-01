@@ -146,8 +146,9 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .mcab .x{border:0;background:none;font-size:20px;cursor:pointer;padding:2px 8px;color:#52525b}
 .mcuerpo{flex:1;display:grid;grid-template-columns:1fr 430px;min-height:0}
 .mmedia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;min-height:0;overflow:auto}
-.mmedia img{max-width:100%;max-height:calc(100% - 60px);object-fit:contain;border-radius:8px}
-.mmedia iframe{border:0;width:340px;height:min(640px,calc(100% - 60px));border-radius:10px;background:#f4f4f5}
+.mmedia img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+#mvis{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.mmedia iframe{border:0;width:320px;height:600px;max-height:100%;border-radius:10px;background:#f4f4f5}
 .mmedia .acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .mlado{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .mtabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--line)}
@@ -175,7 +176,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .lbfila .nom{padding:8px 12px;min-width:0}.lbfila .nom b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbfila .nom small{display:block;font-size:12px;color:#6b6b6b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbfila .nom em{font-style:normal;font-size:11px;color:#6b6b6b}
 .lbfila .c{text-align:center;font-size:14px;font-variant-numeric:tabular-nums}.lbfila .c small{display:block;font-size:11.5px;color:#6b6b6b}
-.lbfila .c .sube,.lbfila .c .cae{font-size:11.5px;display:block}
+.lbfila .c .d{font-size:11.5px;min-height:15px}
 .lz{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;background:#fff}
 .lz .nota{margin:0 0 12px}
 .lzt{display:grid;grid-template-columns:150px 1.3fr .7fr .7fr 1.3fr 2fr;align-items:center;gap:8px}
@@ -546,8 +547,8 @@ function pantallaLeaderboard() {
     const [w, wt] = semanasDe(x), pr = x.prev ? div(x.prev.value, x.prev.spend) : null;
     return `<div class="lbfila" onclick='detalleId(${JSON.stringify(x.id)})'><div class="pos">${i + 1}${mv}</div><img loading="lazy" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'">
       <div class="nom"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><small>${x.ads} anuncio${x.ads === 1 ? "" : "s"}</small><em>${fmtN(x.purchases, 0)} compras · CPA ${fmtM(x.cpa)}${x.activos ? "" : " · pausado"}</em></div>
-      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtM(x.spend)}${x.prev ? delta(x.spend, x.prev.spend) : ""}</div>
-      <div class="c"><span class="${(x.roas || 0) >= be ? "" : "cae"}" style="font-size:14px;display:inline">${METRICAS.roas.f(x.roas)}</span>${pr != null ? delta(x.roas, pr) : ""}</div></div>`; };
+      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtM(x.spend)}<div class="d">${x.prev ? delta(x.spend, x.prev.spend) : ""}</div></div>
+      <div class="c"><span class="${(x.roas || 0) >= be ? "" : "cae"}" style="font-size:14px;display:inline">${METRICAS.roas.f(x.roas)}</span><div class="d">${pr != null ? delta(x.roas, pr) : ""}</div></div></div>`; };
   return `<div class="lb"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>Leaderboard</h1>${selectorPeriodo()}</div>${avisos()}
     <h3 style="margin:22px 0 10px;font-size:14px">Ranking de creativos</h3>
     <div class="lbcab"><span>Puesto</span><span>Creativo</span><span></span><span>Semanas</span><span>Gasto</span><span>ROAS</span></div>
