@@ -226,7 +226,7 @@ footer .caja{background:var(--glass); border:1px solid var(--line); border-radiu
 <div id="vista-vids" hidden>
   <div class="filtros">
     <div class="fila"><input type="search" id="qV" placeholder="Buscar en hooks, formatos y por qué funciona…">
-      <select id="ordenV"><option value="nuevo">Orden: más nuevos</option><option value="ventas">Orden: ventas</option><option value="usos">Orden: marcas que la usaron</option></select>
+      <select id="ordenV"><option value="dest">Orden: winners primero</option><option value="nuevo">Orden: más nuevos</option><option value="ventas">Orden: ventas</option><option value="usos">Orden: marcas que la usaron</option></select>
       <span class="cnt" id="cntV"></span></div>
     <div class="fila" id="forigenV"><span class="lbl">De dónde</span></div>
     <div class="fila" id="fmarcaV"><span class="lbl">Se usó en</span></div>
@@ -268,7 +268,8 @@ function filas(){
     if(q&&norm(r.hook+' '+r.tpl+' '+(r.nota||'')+' '+r.marca+' '+r.tipo).indexOf(q)<0)return false;
     return true});
   const o=document.getElementById('orden').value;
-  f.sort((a,b)=>o==='ventas'?b.ventas-a.ventas:o==='roas'?b.roas-a.roas:o==='hr'?hrNum(b)-hrNum(a):gastoUsd(b)-gastoUsd(a));
+  const RK={winner:0,viral:1,sala:2};
+    f.sort((a,b)=>o==='dest'?(RK[a.origen]-RK[b.origen])||((b.compras||0)-(a.compras||0))||String(b.fecha||'').localeCompare(String(a.fecha||'')):o==='ventas'?b.ventas-a.ventas:o==='roas'?b.roas-a.roas:o==='hr'?hrNum(b)-hrNum(a):gastoUsd(b)-gastoUsd(a));
   return f}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function tplHtml(s){return esc(s).replace(/\[([^\]]+)\]/g,'<b>[$1]</b>')}
@@ -398,7 +399,7 @@ if(GH){(async()=>{
     tv.textContent='Videos ('+V.length+')';
     chipsV('forigenV',cuenta(r=>r.origen),sel.o,x=>ORI[x]||x);
     chipsV('fmarcaV',cuenta(r=>r.marcasNombres||[]),sel.m);
-    chipsV('fformatoV',cuenta(r=>r.formato||'Otro'),sel.f);
+    chipsV('fformatoV',cuenta(r=>r.formato||'Otro').filter(([x,n])=>n>1&&x!=='Otro').concat(cuenta(r=>r.formato||'Otro').filter(([x])=>x==='Otro')),sel.f);
     if(!document.getElementById('vista-vids').hidden)pintaV();
   }catch(e){document.getElementById('gridV').innerHTML='<div style="color:var(--muted);padding:30px">No pude leer la biblioteca: '+esc(String(e).slice(0,90))+'</div>'}
 })()}
