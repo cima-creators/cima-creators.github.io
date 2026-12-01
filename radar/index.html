@@ -85,7 +85,8 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .vacio{padding:50px 20px;text-align:center;color:var(--sub)}
 .centro{max-width:520px;margin:9vh auto;padding:0 16px;text-align:center}
 .centro h1{font-size:28px}.centro p{color:var(--sub)}
-.fb{background:#1877f2;border-color:#1877f2;color:#fff;font-size:15px;padding:11px 20px;border-radius:10px}
+.fb{background:#1877f2;border-color:#1877f2;color:#fff;font-size:15px;padding:11px 20px;border-radius:10px}.fb:hover,.fb:focus{background:#166fe0;color:#fff}
+.plan-b{margin-top:14px;font-size:12px;color:var(--sub)}.plan-b input{width:100%;margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:11px}
 .pasos{text-align:left;margin:26px auto 0;max-width:420px;color:#3f3f46;font-size:13.5px}
 .pasos li{margin:6px 0}
 .cuentas{display:flex;flex-direction:column;gap:8px;margin-top:20px;text-align:left}
@@ -819,13 +820,25 @@ function pantallaConectar(error) {
       <li>Aceptás que Radar <b>lea</b> tus anuncios. Solo lectura: no puede crear, cambiar ni gastar nada.</li>
       <li>Elegís la cuenta publicitaria y listo. Se actualiza solo cada 6 horas.</li></ol>
     <p style="font-size:12px;margin-top:24px"><a href="https://cima-creators.github.io/privacidad/">Privacidad</a></p></div>`;
-  // El link directo a Facebook se pide apenas carga la pantalla: el clic ya no espera a nuestro servidor
-  const b = $("#btnfb"); let pedido = 0;
-  const pedir = () => { pedido = Date.now(); api("urlfb", LANG_EN ? { lang: "en" } : {}).then(j => { if (j.url) b.href = j.url; }).catch(() => {}); };
+  // El link directo a Facebook se pide apenas carga la pantalla: el clic ya no espera a nuestro servidor.
+  // 30/11 (Nahuel, Chrome 156 con actualización pendiente): la pestaña se congelaba al salir hacia Facebook.
+  // Ahora Facebook se abre en una PESTAÑA NUEVA (otro proceso de Chrome), esta pestaña queda esperando y
+  // avanza sola cuando la conexión entra; y siempre queda el link para copiar y pegar a mano.
+  const b = $("#btnfb"); let pedido = 0, urlfb = href;
+  const pedir = () => { pedido = Date.now(); api("urlfb", LANG_EN ? { lang: "en" } : {}).then(j => { if (j.url) { urlfb = j.url; b.href = j.url; } }).catch(() => {}); };
   pedir();
-  b.addEventListener("click", () => {
-    if (Date.now() - pedido > 45 * 60e3) b.href = href;            // el link directo vence a la hora: vuelve al de siempre
-    b.textContent = "Abriendo Facebook…"; b.style.opacity = ".7"; b.style.pointerEvents = "none";
+  b.addEventListener("click", ev => {
+    if (Date.now() - pedido > 45 * 60e3) urlfb = href;              // el link directo vence a la hora: vuelve al de siempre
+    const w = window.open(urlfb, "_blank");
+    if (!w) return;                                                 // bloqueador de ventanas: sigue el link en esta pestaña
+    ev.preventDefault();
+    b.textContent = "Seguí en la pestaña de Facebook…"; b.style.opacity = ".7"; b.style.pointerEvents = "none";
+    const c = document.createElement("div"); c.className = "plan-b";
+    c.innerHTML = `¿No se abrió Facebook? Copiá este link y pegalo en una pestaña nueva:<input readonly value="${esc(urlfb)}" onclick="this.select()">`;
+    b.after(c);
+    const t = setInterval(async () => {                              // cuando conecta en la otra pestaña, esta avanza sola
+      try { const e = await api("estado"); if (e.conectada) { clearInterval(t); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); } } catch (_) {}
+    }, 4000);
   });
 }
 function pantallaTrayendo() {
