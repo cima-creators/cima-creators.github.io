@@ -386,7 +386,7 @@ if(GH){(async()=>{
         (r.hook?'<div class="hk">«'+esc(r.hook)+'»</div>':'')+
         (r.gano?'<div class="gano">🏆 dio winner: '+esc(r.gano)+'</div>':'')+
         (r.porque?'<div class="pq" title="Tocá para ver entero"><b>Por qué funciona:</b> '+esc(r.porque)+'</div>':'')+
-        ((r.marcasNombres||[]).length?'<div class="uso">'+(r.origen==='winner'?'Ganó en ':'Idea para ')+esc(r.marcasNombres.join(' · '))+((r.guiones||[]).length?' · '+r.guiones.length+' guion'+(r.guiones.length>1?'es':''):'')+((r.angulos||[]).length?' · '+esc(r.angulos.join(', ')):'')+'</div>':'')+
+        ((r.marcasNombres||[]).length?'<div class="uso">'+(['winner','radar','hook'].includes(r.origen)?'Ganó en ':'Idea para ')+esc(r.marcasNombres.join(' · '))+((r.guiones||[]).length?' · '+r.guiones.length+' guion'+(r.guiones.length>1?'es':''):'')+((r.angulos||[]).length?' · '+esc(r.angulos.join(', ')):'')+'</div>':'')+
         (r.link?'<a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener">original ↗</a>':'')+'</div>';
       if(r.video){const th=d.querySelector('.th');th.onclick=()=>enTarjeta(th,r.video)}
       const pq=d.querySelector('.pq'); if(pq)pq.onclick=()=>pq.classList.toggle('full');
