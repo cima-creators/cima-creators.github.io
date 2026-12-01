@@ -885,7 +885,7 @@ function dibujarCuerpo() {
   const id = est.pantalla.slice(2), R = REPORTES[id], c = $("#cuerpo"); if (!c || !R) return;
   const fs = filasReporte(R), ms = metricasDe(id);
   if ($("#cuenta")) $("#cuenta").textContent = fs.length + " creativos";
-  window._fs = fs;
+  window._fs = fs; precargarVideos(fs);
   if (!fs.length) { c.innerHTML = `<div class="vacio">${est.datos?.filas?.length ? "Ningún creativo con estos filtros." : "Todavía no hay datos. Tocá ↻ arriba a la derecha para traerlos de Meta."}</div>`; return; }
   if (est.vista === "tarjetas") {
     const tm = R.hook ? ["hook_rate", "hold_rate", "spend", "roas"] : ms.slice(0, 4);
@@ -942,7 +942,7 @@ function pantallaLanzamientos() {
     f.logros = [f.impressions >= 1000 && f.ctr_link >= tc ? ["clic", "Top clic"] : null, f.impressions >= 1000 && f.hold_rate != null && f.hold_rate >= tr ? ["ret", "Top retención"] : null, f.gano ? ["gan", "🏆 Ganador"] : null, f.escalo ? ["esc", "↗ Escaló"] : null].filter(Boolean); }
   const nTot = fs.length, nEsc = fs.filter(f => f.escalo).length, nGan = fs.filter(f => f.gano).length, tab = est.lzTab || "todos";
   if (tab === "esc") fs = fs.filter(f => f.escalo); if (tab === "gan") fs = fs.filter(f => f.gano);
-  fs.sort((x, y) => y.spend - x.spend); window._fs = fs;
+  fs.sort((x, y) => y.spend - x.spend); window._fs = fs; precargarVideos(fs);
   const g = {}; fs.forEach((f, i) => { const w = lunes(f.lanzado); (g[w] = g[w] || []).push([f, i]); });
   const cerr = est.lzCerradas || (est.lzCerradas = {}), dm = t => { const x = new Date(t); return `${x.getDate()} ${MESES[x.getMonth()]}`; };
   const filas = Object.entries(g).sort((x, y) => y[0] - x[0]).map(([w, l]) => `<div class="lzw" onclick="est.lzCerradas['${w}']=!est.lzCerradas['${w}'];dibujar()">${cerr[w] ? "›" : "⌄"} <b>${dm(+w)} – ${dm(+w + 6 * 864e5)}</b><span>${l.length} creativo${l.length === 1 ? "" : "s"} lanzado${l.length === 1 ? "" : "s"}</span></div>
@@ -1023,6 +1023,8 @@ function detalle(i, tab) {
 }
 // Video directo (mp4 de Meta): se pide al pasar el mouse por la tarjeta, así al hacer clic ya está y arranca con sonido
 const _vids = {};
+const esVideo = f => f && f.adTop && f.formato !== "carrusel" && (f.formato === "video" || f.v3 > 0 || f.formato === "flexible");
+function precargarVideos(fs) { setTimeout(() => fs.filter(esVideo).slice(0, 8).forEach(f => videoDe(f.adTop)), 600); }
 function videoDe(ad) { if (!ad || DEMO) return Promise.resolve(null); if (!_vids[ad]) _vids[ad] = api("video", { ad }).catch(() => { delete _vids[ad]; return null; }); return _vids[ad]; }
 function ponerVideo(src, poster) {
   $("#mvis").innerHTML = `<div class="vwrap"><video id="mvid" src="${esc(src)}" ${poster ? `poster="${esc(poster)}"` : ""} controls playsinline autoplay preload="auto"></video><button class="btn vsonido" id="vson" style="display:none" onclick="const v=$('#mvid');v.muted=false;v.volume=1;v.play();this.style.display='none'">🔊 Activar sonido</button></div>`;
@@ -1032,7 +1034,7 @@ function ponerVideo(src, poster) {
 document.addEventListener("mouseover", e => { const el = e.target.closest && e.target.closest('[onclick*="detalle"]'); if (!el || el._pre) return; el._pre = 1;
   const m = /detalle(Id|Lz)?\(([^)]*)\)/.exec(el.getAttribute("onclick") || ""); if (!m) return;
   let f = null; try { if (!m[1]) f = window._fs && window._fs[+m[2]]; else if (m[1] === "Id") { const id = JSON.parse(m[2]); f = derivar(est.datos.filas).find(x => x.id === id); } else { const x = window._lz && window._lz[JSON.parse(m[2])]; f = x; } } catch (_) {}
-  if (f && f.adTop && f.formato !== "carrusel" && (f.formato === "video" || f.v3 > 0 || f.formato === "flexible")) videoDe(f.adTop); });
+  if (esVideo(f)) videoDe(f.adTop); });
 // El pop-up vive fuera de #raiz: redibujar la pantalla (p. ej. el refresco de "Hoy") no lo cierra
 document.body.insertAdjacentHTML("beforeend", `<div class="modal" id="modal" onclick="if(event.target.id==='modal')cerrarModal()"><div class="mcaja"><div class="mcab" id="mcab"></div><div class="mcuerpo"><div class="mmedia" id="mmedia"></div><div class="mlado" id="mlado"></div></div></div></div>`);
 function cerrarModal() { $("#modal").classList.remove("on"); $("#modal").dataset.id = ""; $("#mmedia").innerHTML = ""; document.body.style.overflow = "";
