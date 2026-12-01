@@ -38,6 +38,8 @@ h2{font-size:18px;margin:30px 0 6px}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative}
 .chip b{font-weight:600}.chip.gris{background:var(--chip);cursor:default}
+.chip.filt{background:var(--chip);border-color:transparent}.chip .x{color:#a1a1aa;padding:0 2px;margin-left:2px}.chip .x:hover{color:#18181b}.chip .rg{color:#71717a;font-weight:400}
+.menu .mt{font-size:11px;color:#a1a1aa;padding:6px 8px 2px;text-transform:none}.menu .ok{margin-left:auto;color:#18181b}
 .chip select{border:0;background:transparent;font-weight:600;cursor:pointer;padding:0;appearance:none;-webkit-appearance:none}
 .menu{position:absolute;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:6px;z-index:20;min-width:210px;display:none;max-height:360px;overflow:auto}
 .menu.on{display:block}
@@ -312,7 +314,7 @@ const TAGS_TARJETA = ["formato_visual", "tema_mensaje", "publico"];
 // Reportes: mismas pantallas que Radar. g = agrupar por; f = filtro; o = orden; m = métricas
 const BASE = ["roas", "spend", "purchase_value", "purchases", "ctr_link", "cpc_link", "cpa", "impressions", "aov"];
 const REPORTES = {
-  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "roas", m: BASE },
+  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "spend", m: BASE },
   activos: { e: "🟢", t: "Anuncios activos", d: "Lo que está prendido hoy y cómo viene en el período.", f: x => x.activos > 0, o: "spend", m: BASE },
   lanzamientos: { e: "🚀", t: "Lanzamientos nuevos", d: "Lo que salió en el período y cómo le está yendo. Abajo, la tasa de acierto de cada semana.", lanz: true, o: "lanzado", m: BASE },
   hooks: { e: "🪝", t: "Mejores hooks", d: "Videos que más frenan el scroll: vistas de 3 segundos sobre impresiones.", f: x => x.formato === "video" || x.v3 > 0, o: "hook_rate", m: ["hook_rate", "hold_rate", "ctr_link", "spend", "roas", "impressions"], hook: true },
@@ -333,8 +335,18 @@ let est = {
   pantalla: LANG_EN ? "r:mejores" : leer("pantalla", "home"), preset: LANG_EN ? "last_90d" : leer("preset", "last_14d"), vista: leer("vista", "tabla"),
   formatos: leer("formatos", ["video", "imagen", "carrusel", "flexible", "post", "otro"]),
   metricasExtra: leer("metricasExtra", {}), orden: null, buscar: "", minGasto: leer("minGasto", 0),
-  conexion: null, datos: null, cache: {},
+  conexion: null, datos: null, cache: {}, filtros: leer("filtros2", {}),
 };
+// Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
+const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000 }, leaderboard: { preset: "last_7d" } };
+function aplicarFiltros(p) {
+  if (LANG_EN) return;
+  const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
+  est.preset = PRESETS[f.preset] ? f.preset : "last_14d"; est.minGasto = f.minGasto; est.formatos = f.formatos;
+}
+function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos }; guardar("filtros2", est.filtros); }
+aplicarFiltros(est.pantalla);
 function fmtN(v, d) { return Number(v || 0).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function fmtM(v) { if (v == null || !isFinite(v)) return "—"; return "$ " + fmtN(v, Math.abs(v) >= 1000 ? 0 : 2); }
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
@@ -462,16 +474,27 @@ function marco(contenido, titulo) {
   </main></div>
   <div class="panel" id="panel" onclick="if(event.target.id==='panel')this.classList.remove('on')"><div class="hoja" id="hoja"></div></div>`;
 }
-function selectorPeriodo() {
-  return `<label class="chip"><select onchange="cambiarPreset(this.value)">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}" ${k === est.preset ? "selected" : ""}>${v}</option>`).join("")}</select> ▾</label>`;
+function rangoTexto() {
+  const d = k => fechaCorta(new Date(Date.now() - 3 * 3600e3 - k * 864e5).toISOString().slice(0, 10));
+  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1);
+  return `${d(DIAS[est.preset])} al ${d(1)}`;
 }
+function selectorPeriodo() {
+  return `<span class="chip" onclick="abrir(event,'mper')">📅 <b>${PRESETS[est.preset]}</b> <span class="rg">· ${rangoTexto()}</span> ▾
+    <div class="menu" id="mper" onclick="event.stopPropagation()"><div class="mt">Atajos</div>${Object.entries(PRESETS).map(([k, v]) => `<label onclick="document.querySelectorAll('.menu').forEach(x=>x.classList.remove('on'));cambiarPreset('${k}')">${v}${k === est.preset ? '<span class="ok">✓</span>' : ""}</label>`).join("")}</div></span>`;
+}
+const GASTOS = [10000, 50000, 100000, 200000, 500000, 1000000];
+function menuGasto(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Gasto mínimo</div>${[0, ...GASTOS].map(v => `<label><input type="radio" name="${id}" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div>`; }
+function menuFmt(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div>`; }
 function chipsFiltro() {
-  const nFmt = est.formatos.length, todos = Object.keys(FORMATOS).length;
+  const todos = Object.keys(FORMATOS), fuera = todos.filter(k => !est.formatos.includes(k));
+  const txtFmt = fuera.length === 0 ? "" : fuera.length === 1 ? `no es <b>${FORMATOS[fuera[0]]}</b>` : est.formatos.length <= 2 ? `es <b>${est.formatos.map(k => FORMATOS[k]).join(" o ")}</b>` : `no es <b>${fuera.map(k => FORMATOS[k]).join(" ni ")}</b>`;
   return `${selectorPeriodo()}
-    <span class="chip" onclick="abrir(event,'mfmt')">Tipo de anuncio ${nFmt === todos ? "<b>todos</b>" : est.formatos.includes("catalogo") ? `<b>${nFmt} de ${todos}</b>` : "no es <b>Catálogo</b>"} ▾
-      <div class="menu" id="mfmt" onclick="event.stopPropagation()">${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div></span>
-    <span class="chip" onclick="abrir(event,'mgasto')">Gasto mínimo <b>${est.minGasto ? fmtM(est.minGasto) : "sin mínimo"}</b> ▾
-      <div class="menu" id="mgasto" onclick="event.stopPropagation()">${[0, 1000, 10000, 50000, 100000, 500000].map(v => `<label><input type="radio" name="mg" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div></span>`;
+    ${est.minGasto ? `<span class="chip filt" onclick="abrir(event,'mgasto')">Gasto mínimo es <b>${fmtM(est.minGasto)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();setGasto(0)">✕</span>${menuGasto("mgasto")}</span>` : ""}
+    ${txtFmt ? `<span class="chip filt" onclick="abrir(event,'mfmt')">Tipo de anuncio ${txtFmt}<span class="x" title="Sacar" onclick="event.stopPropagation();todosFmt()">✕</span>${menuFmt("mfmt")}</span>` : ""}
+    <span class="chip" onclick="abrir(event,'mfil')">＋ Filtro
+      <div class="menu" id="mfil" onclick="event.stopPropagation()">${[0, ...GASTOS].map(v => `<label><input type="radio" name="mfil" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> Gasto mínimo ${v ? fmtM(v) : "— sin mínimo"}</label>`).join("")}
+      <div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div></span>`;
 }
 function avisos() {
   const c = est.conexion || {};
@@ -941,17 +964,18 @@ function dibujar() {
 }
 async function ir(p) {
   est.pantalla = p; est.orden = null; est.buscar = ""; guardar("pantalla", p); $("#lado")?.classList.remove("on");
-  if (p === "leaderboard" && est.preset === "last_90d") { est.preset = "last_7d"; }
+  aplicarFiltros(p);
   await cargarDatos(); dibujar(); scrollTo(0, 0);
 }
-function abrir(ev, id) { ev.stopPropagation(); const m = $("#" + id), on = m.classList.contains("on"); document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")); if (!on) m.classList.add("on"); }
+function abrir(ev, id) { ev.stopPropagation(); const m = $("#" + id), on = m.classList.contains("on"); document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")); if (!on) { m.style.left = ""; m.style.right = ""; m.classList.add("on"); if (m.getBoundingClientRect().right > innerWidth - 8) { m.style.left = "auto"; m.style.right = "0"; } } }
 document.addEventListener("click", () => document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")));
-function togFmt(k, on) { est.formatos = on ? [...new Set([...est.formatos, k])] : est.formatos.filter(x => x !== k); guardar("formatos", est.formatos); dibujar(); }
+function togFmt(k, on) { est.formatos = on ? [...new Set([...est.formatos, k])] : est.formatos.filter(x => x !== k); guardarFiltros(); dibujar(); }
+function todosFmt() { est.formatos = Object.keys(FORMATOS); guardarFiltros(); dibujar(); }
 function togMet(k, on) { const id = est.pantalla.slice(2), act = metricasDe(id); est.metricasExtra[id] = Object.keys(METRICAS).filter(m => m === k ? on : act.includes(m)); guardar("metricasExtra", est.metricasExtra); dibujarCuerpo(); }
-function setGasto(v) { est.minGasto = v; guardar("minGasto", v); dibujar(); }
+function setGasto(v) { est.minGasto = v; guardarFiltros(); dibujar(); }
 function setVista(v) { est.vista = v; guardar("vista", v); dibujar(); }
 function ordenar(m) { const o = est.orden && !est.orden.g ? est.orden : { m: REPORTES[est.pantalla.slice(2)].o, dir: "desc" }; est.orden = o.m === m ? { m, dir: o.dir === "desc" ? "asc" : "desc" } : { m, dir: m === "nombre" ? "asc" : "desc" }; dibujarCuerpo(); }
-async function cambiarPreset(p) { est.preset = p; guardar("preset", p); await cargarDatos(); dibujar(); }
+async function cambiarPreset(p) { est.preset = p; guardarFiltros(); await cargarDatos(); dibujar(); }
 async function refrescar() {
   if (DEMO) return;
   const b = $("#refrescar"); b.disabled = true; b.textContent = "Actualizando…";
