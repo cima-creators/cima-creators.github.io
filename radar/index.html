@@ -327,8 +327,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const guardar = (k, v) => { try { localStorage.setItem("radar_" + k, JSON.stringify(v)); } catch (_) {} };
 const leer = (k, d) => { try { const v = localStorage.getItem("radar_" + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
 
-const PRESETS = { today: "Hoy", yesterday: "Ayer", last_7d: "Últimos 7 días", last_14d: "Últimos 14 días", last_30d: "Últimos 30 días", last_90d: "Últimos 90 días" };
-const DIAS = { today: 1, yesterday: 1, last_7d: 7, last_14d: 14, last_30d: 30, last_90d: 90 };
+const PRESETS = { today: "Hoy", yesterday: "Ayer", this_month: "Este mes", last_7d: "Últimos 7 días", last_14d: "Últimos 14 días", last_30d: "Últimos 30 días", last_90d: "Últimos 90 días" };
+const DIAS = { today: 1, yesterday: 1, get this_month() { return new Date(Date.now() - 3 * 3600e3).getUTCDate(); }, last_7d: 7, last_14d: 14, last_30d: 30, last_90d: 90 };
 const FORMATOS = { video: "Video", imagen: "Imagen", carrusel: "Carrusel", flexible: "Flexible", post: "Post", catalogo: "Catálogo", otro: "Otro" };
 const pct = v => v == null ? "—" : fmtN(v, 2) + " %";
 const METRICAS = {
@@ -386,7 +386,7 @@ let est = {
 };
 // Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
 const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
-const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "last_30d", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
 function aplicarFiltros(p) {
   if (LANG_EN) return;
   const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
@@ -474,6 +474,12 @@ function sugerencia(x) {
   if ((x.roas || 0) < be * 0.6 && x.share >= 0.1) return "Se lleva mucho gasto y queda debajo del break-even: bajalo o apagalo.";
   return "";
 }
+// Como Giuliano: gasto, facturación y compras también se pintan, por percentil dentro de la lista
+function sombraG(m, v, fs) {
+  if (!["spend", "purchase_value", "purchases"].includes(m)) return sombra(m, v, fs);
+  if (v == null || !v) return ""; const vals = fs.map(f => f[m] || 0); const q = vals.filter(x => x <= v).length / vals.length;
+  return q >= .9 ? "verde3" : q >= .7 ? "verde2" : q >= .5 ? "verde1" : "";
+}
 function sombra(m, v, fs) {
   if (v == null) return "";
   const be = est.conexion?.breakEven || 2;
@@ -523,7 +529,7 @@ function marco(contenido, titulo) {
 }
 function rangoTexto() {
   const d = k => fechaCorta(new Date(Date.now() - 3 * 3600e3 - k * 864e5).toISOString().slice(0, 10));
-  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1);
+  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1); if (est.preset === "this_month") return `${d(DIAS.this_month - 1)} al ${d(0)}`;
   return `${d(DIAS[est.preset])} al ${d(1)}`;
 }
 function selectorPeriodo(pre) {
@@ -566,10 +572,11 @@ function grafico(dias) {
 // Desde/hasta del período elegido (Hoy y Ayer, por día calendario de Argentina)
 function inicioDia(k) { const d = new Date(Date.now() - 3 * 3600e3); d.setUTCHours(0, 0, 0, 0); return d.getTime() + 3 * 3600e3 - k * 864e5; }
 function rangoPeriodo() { if (est.preset === "today") return [inicioDia(0), Infinity]; if (est.preset === "yesterday") return [inicioDia(1), inicioDia(0)];
+  if (est.preset === "this_month") return [inicioDia(DIAS.this_month - 1), Infinity];
   return [Date.now() - DIAS[est.preset] * 864e5, Infinity]; }
 // "Hoy" está a medio día: gasto, facturación y compras no se comparan contra el día entero de ayer
-const parcial = () => est.preset === "today", SUMABLES = ["spend", "value", "purchases"];
-const vsAntes = n => n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
+const parcial = () => est.preset === "today" || (est.preset === "this_month" && DIAS.this_month === 1), SUMABLES = ["spend", "value", "purchases"];
+const vsAntes = n => est.preset === "this_month" ? "vs. los mismos días del mes pasado" : n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
 function pantallaHome() {
   const fs = base(), t = sumar(fs), a = est.datos?.totalAntes ? calcular(Object.assign({}, est.datos.totalAntes)) : null;
   const be = est.conexion?.breakEven || 2, n = DIAS[est.preset];
@@ -837,7 +844,7 @@ function dibujarCuerpo() {
   if (!fs.length) { c.innerHTML = `<div class="vacio">${est.datos?.filas?.length ? "Ningún creativo con estos filtros." : "Todavía no hay datos. Tocá ↻ arriba a la derecha para traerlos de Meta."}</div>`; return; }
   if (est.vista === "tarjetas") {
     const tm = R.hook ? ["hook_rate", "hold_rate", "spend", "roas"] : ms.slice(0, 4);
-    const sp = fs.map(f => f.spend).sort((a, b) => a - b), somb = (m, v) => m === "spend" ? (() => { const q = sp.filter(x => x <= v).length / sp.length; return q >= .9 ? "verde3" : q >= .7 ? "verde2" : q >= .5 ? "verde1" : ""; })() : sombra(m, v, fs);
+    const somb = (m, v) => sombraG(m, v, fs);
     c.innerHTML = `<div class="tarjetas g">${fs.map((f, i) => { const b = badge(f), t = f.tags || {};
       return `<div class="tar" onclick="detalle(${i})">
       <div class="img" style="background-image:url('${esc(f.mini)}')">${b ? `<span class="badge ${b[1]}"><i></i>${b[0]}</span>` : ""}${["video", "flexible"].includes(f.formato) ? `<div class="play"><span>▶</span></div>` : ""}${f.seg ? `<span class="dur">${String(Math.floor(f.seg / 60)).padStart(2, "0")}:${String(Math.round(f.seg % 60)).padStart(2, "0")}</span>` : ""}<span class="fmt">${FORMATOS[f.formato] || f.formato}</span></div>
@@ -852,7 +859,7 @@ function dibujarCuerpo() {
   ${fs.map((f, i) => `<tr><td><div class="crea" onclick="detalle(${i})"><img class="mini" loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="n" title="${esc(f.nombre)}">${esc(f.nombre)}</div>
     <div class="s">${f.ads} anuncio${f.ads === 1 ? "" : "s"} ${R.g2 ? (badge(f) ? `<span class="bdg ${badge(f)[1]}"><i></i>${badge(f)[0]}</span>` : "") : `<span class="pill ${f.estado[1]}">${f.estado[0]}</span>`}</div></div></div></td>
     <td>${fecha(f.lanzado)}</td><td>${R.hook ? `<span class="texto" style="display:block;max-width:300px;font-size:12.5px">${esc(f.tags?.hook || "—")}</span>` : tagsHtml(f, 1)}</td>
-    ${ms.map(m => `<td class="num ${sombra(m, f[m], fs)}">${METRICAS[m].f(f[m])}</td>`).join("")}</tr>`).join("")}
+    ${ms.map(m => `<td class="num ${R.g2 ? sombraG(m, f[m], fs) : sombra(m, f[m], fs)}">${METRICAS[m].f(f[m])}</td>`).join("")}</tr>`).join("")}
   </tbody></table></div>`;
 }
 // Launch analysis: lanzados por semana → escalaron → ganadores (con los 90 días, que cubren la vida del creativo)
