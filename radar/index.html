@@ -533,10 +533,10 @@ function selectorPeriodo(pre) {
 const GASTOS = [10000, 50000, 100000, 200000, 500000, 1000000];
 function menuGasto(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Gasto mínimo</div>${[0, ...GASTOS].map(v => `<label><input type="radio" name="${id}" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div>`; }
 function menuFmt(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div>`; }
-function chipsFiltro() {
+function chipsFiltro(extra) {
   const todos = Object.keys(FORMATOS), fuera = todos.filter(k => !est.formatos.includes(k));
   const txtFmt = fuera.length === 0 ? "" : fuera.length === 1 ? `no es <b>${FORMATOS[fuera[0]]}</b>` : est.formatos.length <= 2 ? `es <b>${est.formatos.map(k => FORMATOS[k]).join(" o ")}</b>` : `no es <b>${fuera.map(k => FORMATOS[k]).join(" ni ")}</b>`;
-  return `${selectorPeriodo()}
+  return `${selectorPeriodo()}${extra || ""}
     ${est.minGasto ? `<span class="chip filt" onclick="abrir(event,'mgasto')">Gasto mínimo es <b>${fmtM(est.minGasto)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();setGasto(0)">✕</span>${menuGasto("mgasto")}</span>` : ""}
     ${txtFmt ? `<span class="chip filt" onclick="abrir(event,'mfmt')">Tipo de anuncio ${txtFmt}<span class="x" title="Sacar" onclick="event.stopPropagation();todosFmt()">✕</span>${menuFmt("mfmt")}</span>` : ""}
     <span class="chip" onclick="abrir(event,'mfil')">＋ Filtro
@@ -804,7 +804,7 @@ function pantallaReporte(id) {
   if (R.especial === "tendencia") return pantallaTendencia();
   if (id === "lanzamientos") return pantallaLanzamientos();
   const fijo = R.fijo ? `<span class="chip filt">${R.fijo}</span>` : "";
-  const cab = `<div class="rcab"><h1>${R.e} ${R.t}</h1><p class="desc">${R.d}</p>${avisos()}<div class="filtros">${R.g ? chipsFiltro() : chipsFiltro().replace(/(<\/span>)/, `$1<span class="chip"><span class="rg">Agrupar por</span> <b>Creativo</b></span>${fijo}`)}</div></div>`;
+  const cab = `<div class="rcab"><h1>${R.e} ${R.t}</h1><p class="desc">${R.d}</p>${avisos()}<div class="filtros">${R.g ? chipsFiltro() : chipsFiltro(`<span class="chip"><span class="rg">Agrupar por</span> <b>Creativo</b></span>${fijo}`)}</div></div>`;
   if (R.g) {
     let fs = base(); if (R.f) fs = fs.filter(R.f);
     const grupos = ordenarGrupos(agruparPor(fs, R.g), R.o); window._grupos = grupos;
