@@ -38,6 +38,8 @@ h2{font-size:18px;margin:30px 0 6px}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative}
 .chip b{font-weight:600}.chip.gris{background:var(--chip);cursor:default}
+.chip.filt{background:var(--chip);border-color:transparent}.chip .x{color:#a1a1aa;padding:0 2px;margin-left:2px}.chip .x:hover{color:#18181b}.chip .rg{color:#71717a;font-weight:400}
+.menu .mt{font-size:11px;color:#a1a1aa;padding:6px 8px 2px;text-transform:none}.menu .ok{margin-left:auto;color:#18181b}
 .chip select{border:0;background:transparent;font-weight:600;cursor:pointer;padding:0;appearance:none;-webkit-appearance:none}
 .menu{position:absolute;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:6px;z-index:20;min-width:210px;display:none;max-height:360px;overflow:auto}
 .menu.on{display:block}
@@ -215,6 +217,53 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
   .grid2{grid-template-columns:1fr}
   .tarjetas{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:10px}
 }
+
+/* 1/12 · Reportes calcados del Radar de Giuliano (Mejores, Activos, Lanzamientos) */
+.rcab h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}.rcab .desc{margin:0 0 18px;color:#6b6b6b;font-size:14px}
+.rcab .filtros{margin-bottom:16px}.rcab .chip{border-radius:10px;padding:7px 11px;border-color:#e7e7ea}
+.caja.g{border-color:#ececec;border-radius:16px}.caja.g .barra{border-bottom:0;padding:12px 12px 4px;gap:8px}
+.caja.g .barra .chip{border-radius:10px;padding:6px 10px}
+.nmet{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:5px;font-size:11px;font-weight:600;margin-right:2px}
+.nmet.c1{background:#ede9fe;color:#6d28d9}.nmet.c2{background:#fee2e2;color:#dc2626}.nmet.c3{background:#dcfce7;color:#16a34a}.nmet.c4{background:#fef3c7;color:#b45309}.nmet.c5{background:#e0f2fe;color:#0369a1}
+.tarjetas.g{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px;padding:12px}
+.tarjetas.g .tar{border:1px solid #ececec;border-radius:14px;padding:4px;overflow:visible}
+.tarjetas.g .tar:hover{box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.tarjetas.g .img{aspect-ratio:9/16;border-radius:10px;background-color:#f4f4f5;background-size:contain;overflow:hidden}
+.tarjetas.g .fmt{top:auto;bottom:8px;left:8px;background:rgba(0,0,0,.45);font-size:11px;font-weight:500;border-radius:8px;padding:2px 6px}
+.tarjetas.g .badge{position:absolute;top:8px;left:8px;background:#fff;border-radius:999px;font-size:12px;padding:3px 9px 3px 8px;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.badge i,.bdg i{width:6px;height:6px;border-radius:50%;background:#16a34a;display:block}.badge.t i,.bdg.t i{background:#3b82f6}
+.tarjetas.g .play span{width:36px;height:36px;background:rgba(0,0,0,.35);font-size:13px}
+.tarjetas.g .dur{bottom:8px;right:8px;background:rgba(0,0,0,.45);border-radius:8px}
+.tarjetas.g .info{padding:10px 10px 8px}
+.tarjetas.g .n{font-size:13px;font-weight:500}.tarjetas.g .sub{font-size:11px;color:#9a9a9a;margin-top:2px}
+.tarjetas.g dl{margin:8px 0 0}.tarjetas.g dl div{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.tarjetas.g dt{font-size:12px;color:#6b6b6b}.tarjetas.g dd{margin:0;font-size:12px;font-weight:500;background:#f4f4f5;border-radius:8px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.tarjetas.g .tgs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tarjetas.g .tg{font-size:11.5px;color:#3f3f46;background:#f4f4f5;border-radius:8px;padding:3px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid #d1fae5;color:#047857;background:#ecfdf5;border-radius:999px;padding:1px 8px 1px 7px;font-weight:500}
+.bdg.t{border-color:#dbeafe;color:#1d4ed8;background:#eff6ff}
+.tabla.g td{padding:12px 12px}.tabla.g .mini{width:48px;height:48px;border-radius:9px}.tabla.g .crea .n{font-size:14px}
+.tabla.g td.verde1,.tabla.g td.verde2,.tabla.g td.verde3,.tabla.g td.verde4{color:#111}
+/* Lanzamientos nuevos */
+.lzk{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #ececec}
+.lzk button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.lzk button.on{border-bottom-color:#111;background:#fafafa}
+.lzk .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f4f4f5;font-size:14px;flex:none}.lzk button.on .ic{background:#dcfce7}
+.lzk b{font-size:14px;font-weight:600}.lzk span.l{font-size:14px}.lzk small{display:block;font-size:12px;color:#8a8a8a;margin-top:1px}
+.lzb{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #ececec;font-size:12.5px;color:#8a8a8a}
+.lzh,.lzr{display:grid;grid-template-columns:minmax(0,1fr) 230px 130px 80px;align-items:center;gap:10px;padding:0 14px}
+.lzh{font-size:12.5px;color:#6b6b6b;padding-top:12px;padding-bottom:12px;border-bottom:1px solid #ececec}
+.lzh .num,.lzr .num{text-align:right;font-variant-numeric:tabular-nums}
+.lzw{background:#fafafa;border-bottom:1px solid #ececec;padding:9px 14px;font-size:13px;cursor:pointer;user-select:none}.lzw b{font-weight:500}.lzw span{color:#8a8a8a;margin-left:6px}
+.lzr{min-height:54px;border-bottom:1px solid #f1f1f3;cursor:pointer;font-size:13.5px}.lzr:hover{background:#fafafa}
+.lzr .c{display:flex;align-items:center;gap:10px;min-width:0}.lzr img{width:36px;height:36px;border-radius:7px;object-fit:cover;background:#f4f4f5;flex:none}
+.lzr .c b{display:block;font-weight:500;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lzr .c .s{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#8a8a8a;margin-top:2px;overflow:hidden;white-space:nowrap}
+.lzr .c .s em{font-style:normal;color:#111;display:inline-flex;align-items:center;gap:4px}
+.lzr .c .s .tp{background:#f4f4f5;color:#52525b;border-radius:5px;padding:1px 6px;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.lg{display:flex;flex-wrap:wrap;gap:4px}.lg span{font-size:11.5px;border-radius:6px;padding:2px 7px;font-weight:500}
+.lg .gan{background:#fef3c7;color:#92400e}.lg .esc{background:#e0ecff;color:#1d4ed8}.lg .clic,.lg .ret{background:#ede9fe;color:#6d28d9}
+@media (max-width:760px){.lzh,.lzr{grid-template-columns:minmax(0,1fr) 90px 60px}.lzh .lgc,.lzr .lg{display:none}.lzk{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -312,8 +361,8 @@ const TAGS_TARJETA = ["formato_visual", "tema_mensaje", "publico"];
 // Reportes: mismas pantallas que Radar. g = agrupar por; f = filtro; o = orden; m = métricas
 const BASE = ["roas", "spend", "purchase_value", "purchases", "ctr_link", "cpc_link", "cpa", "impressions", "aov"];
 const REPORTES = {
-  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "roas", m: BASE },
-  activos: { e: "🟢", t: "Anuncios activos", d: "Lo que está prendido hoy y cómo viene en el período.", f: x => x.activos > 0, o: "spend", m: BASE },
+  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "spend", m: ["roas", "spend", "cpa", "ctr_link", "purchase_value", "purchases", "cpc_link", "impressions", "aov"], g2: true },
+  activos: { e: "🟢", t: "Anuncios activos", d: "Todos los creativos activos de la cuenta y cómo rinden en el período.", f: x => x.activos > 0, o: "spend", m: ["roas", "spend", "ctr_link", "cpc_link", "purchase_value", "purchases", "cpa", "impressions", "aov"], g2: true, fijo: "Estado del anuncio es <b>Activo</b>" },
   lanzamientos: { e: "🚀", t: "Lanzamientos nuevos", d: "Lo que salió en el período y cómo le está yendo. Abajo, la tasa de acierto de cada semana.", lanz: true, o: "lanzado", m: BASE },
   hooks: { e: "🪝", t: "Mejores hooks", d: "Videos que más frenan el scroll: vistas de 3 segundos sobre impresiones.", f: x => x.formato === "video" || x.v3 > 0, o: "hook_rate", m: ["hook_rate", "hold_rate", "ctr_link", "spend", "roas", "impressions"], hook: true },
   clics: { e: "👆", t: "Más clics", d: "Los creativos que más mandan gente a la tienda.", o: "ctr_link", m: ["ctr_link", "cpc_link", "clicks", "spend", "roas", "conv_clic"] },
@@ -333,8 +382,18 @@ let est = {
   pantalla: LANG_EN ? "r:mejores" : leer("pantalla", "home"), preset: LANG_EN ? "last_90d" : leer("preset", "last_14d"), vista: leer("vista", "tabla"),
   formatos: leer("formatos", ["video", "imagen", "carrusel", "flexible", "post", "otro"]),
   metricasExtra: leer("metricasExtra", {}), orden: null, buscar: "", minGasto: leer("minGasto", 0),
-  conexion: null, datos: null, cache: {},
+  conexion: null, datos: null, cache: {}, filtros: leer("filtros2", {}),
 };
+// Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
+const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "last_30d", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
+function aplicarFiltros(p) {
+  if (LANG_EN) return;
+  const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
+  est.preset = PRESETS[f.preset] ? f.preset : "last_14d"; est.minGasto = f.minGasto; est.formatos = f.formatos; if (f.vista) est.vista = f.vista;
+}
+function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista }; guardar("filtros2", est.filtros); }
+aplicarFiltros(est.pantalla);
 function fmtN(v, d) { return Number(v || 0).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function fmtM(v) { if (v == null || !isFinite(v)) return "—"; return "$ " + fmtN(v, Math.abs(v) >= 1000 ? 0 : 2); }
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
@@ -462,16 +521,27 @@ function marco(contenido, titulo) {
   </main></div>
   <div class="panel" id="panel" onclick="if(event.target.id==='panel')this.classList.remove('on')"><div class="hoja" id="hoja"></div></div>`;
 }
-function selectorPeriodo() {
-  return `<label class="chip"><select onchange="cambiarPreset(this.value)">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}" ${k === est.preset ? "selected" : ""}>${v}</option>`).join("")}</select> ▾</label>`;
+function rangoTexto() {
+  const d = k => fechaCorta(new Date(Date.now() - 3 * 3600e3 - k * 864e5).toISOString().slice(0, 10));
+  if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1);
+  return `${d(DIAS[est.preset])} al ${d(1)}`;
 }
-function chipsFiltro() {
-  const nFmt = est.formatos.length, todos = Object.keys(FORMATOS).length;
-  return `${selectorPeriodo()}
-    <span class="chip" onclick="abrir(event,'mfmt')">Tipo de anuncio ${nFmt === todos ? "<b>todos</b>" : est.formatos.includes("catalogo") ? `<b>${nFmt} de ${todos}</b>` : "no es <b>Catálogo</b>"} ▾
-      <div class="menu" id="mfmt" onclick="event.stopPropagation()">${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div></span>
-    <span class="chip" onclick="abrir(event,'mgasto')">Gasto mínimo <b>${est.minGasto ? fmtM(est.minGasto) : "sin mínimo"}</b> ▾
-      <div class="menu" id="mgasto" onclick="event.stopPropagation()">${[0, 1000, 10000, 50000, 100000, 500000].map(v => `<label><input type="radio" name="mg" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div></span>`;
+function selectorPeriodo(pre) {
+  return `<span class="chip" onclick="abrir(event,'mper')">${pre ? `<span class="rg">${pre}</span>` : "📅"} <b>${PRESETS[est.preset]}</b> <span class="rg">· ${rangoTexto()}</span> ▾
+    <div class="menu" id="mper" onclick="event.stopPropagation()"><div class="mt">Atajos</div>${Object.entries(PRESETS).map(([k, v]) => `<label onclick="document.querySelectorAll('.menu').forEach(x=>x.classList.remove('on'));cambiarPreset('${k}')">${v}${k === est.preset ? '<span class="ok">✓</span>' : ""}</label>`).join("")}</div></span>`;
+}
+const GASTOS = [10000, 50000, 100000, 200000, 500000, 1000000];
+function menuGasto(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Gasto mínimo</div>${[0, ...GASTOS].map(v => `<label><input type="radio" name="${id}" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div>`; }
+function menuFmt(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div>`; }
+function chipsFiltro(extra) {
+  const todos = Object.keys(FORMATOS), fuera = todos.filter(k => !est.formatos.includes(k));
+  const txtFmt = fuera.length === 0 ? "" : fuera.length === 1 ? `no es <b>${FORMATOS[fuera[0]]}</b>` : est.formatos.length <= 2 ? `es <b>${est.formatos.map(k => FORMATOS[k]).join(" o ")}</b>` : `no es <b>${fuera.map(k => FORMATOS[k]).join(" ni ")}</b>`;
+  return `${selectorPeriodo()}${extra || ""}
+    ${est.minGasto ? `<span class="chip filt" onclick="abrir(event,'mgasto')">Gasto mínimo es <b>${fmtM(est.minGasto)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();setGasto(0)">✕</span>${menuGasto("mgasto")}</span>` : ""}
+    ${txtFmt ? `<span class="chip filt" onclick="abrir(event,'mfmt')">Tipo de anuncio ${txtFmt}<span class="x" title="Sacar" onclick="event.stopPropagation();todosFmt()">✕</span>${menuFmt("mfmt")}</span>` : ""}
+    <span class="chip" onclick="abrir(event,'mfil')">＋ Filtro
+      <div class="menu" id="mfil" onclick="event.stopPropagation()">${[0, ...GASTOS].map(v => `<label><input type="radio" name="mfil" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> Gasto mínimo ${v ? fmtM(v) : "— sin mínimo"}</label>`).join("")}
+      <div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div></span>`;
 }
 function avisos() {
   const c = est.conexion || {};
@@ -725,12 +795,16 @@ function filasReporte(R) {
   fs.sort((a, c) => { const x = a[o.m], y = c[o.m]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * s; });
   return fs.slice(0, 300);
 }
+// Etiqueta de la tarjeta, como Giuliano: Top performer (arriba del break-even y con gasto que pesa) o Testing (menos de 7 días)
+function badge(f) { const be = est.conexion?.breakEven || 2, dias = f.lanzado ? (Date.now() - new Date(f.lanzado)) / 864e5 : 99;
+  if ((f.roas || 0) >= be && f.share >= 0.02) return ["Top performer", ""]; if (dias < 7) return ["Testing", "t"]; return null; }
 function metricasDe(id) { return est.metricasExtra[id] || REPORTES[id].m; }
 function pantallaReporte(id) {
   const R = REPORTES[id];
   if (R.especial === "tendencia") return pantallaTendencia();
   if (id === "lanzamientos") return pantallaLanzamientos();
-  const cab = `<h1>${R.e} ${R.t}</h1><p class="desc">${R.d}</p>${avisos()}<div class="filtros">${chipsFiltro()}${R.g ? "" : `<span class="chip gris">Agrupar por <b>Creativo</b></span>`}</div>`;
+  const fijo = R.fijo ? `<span class="chip filt">${R.fijo}</span>` : "";
+  const cab = `<div class="rcab"><h1>${R.e} ${R.t}</h1><p class="desc">${R.d}</p>${avisos()}<div class="filtros">${R.g ? chipsFiltro() : chipsFiltro(`<span class="chip"><span class="rg">Agrupar por</span> <b>Creativo</b></span>${fijo}`)}</div></div>`;
   if (R.g) {
     let fs = base(); if (R.f) fs = fs.filter(R.f);
     const grupos = ordenarGrupos(agruparPor(fs, R.g), R.o); window._grupos = grupos;
@@ -738,11 +812,12 @@ function pantallaReporte(id) {
     return cab + nota + tablaGrupos(grupos, R.gn, metricasDe(id), sumar(fs));
   }
   const ms = metricasDe(id);
-  return cab + `<div class="caja"><div class="barra">
-      <input class="buscar" placeholder="Buscar creativo, copy o etiqueta" value="${esc(est.buscar)}" oninput="est.buscar=this.value;dibujarCuerpo()">
+  return cab + `<div class="caja g"><div class="barra">
+      <span class="chip gris">＋ Etiquetas IA</span>
       <span class="chip" onclick="abrir(event,'mmet')">＋ Métrica
         <div class="menu" id="mmet" onclick="event.stopPropagation()">${Object.entries(METRICAS).map(([k, v]) => `<label><input type="checkbox" ${ms.includes(k) ? "checked" : ""} onchange="togMet('${k}',this.checked)"> ${v.n}</label>`).join("")}</div></span>
-      <span class="chip gris">✦ Etiquetas IA</span><span class="sp"></span>
+      ${ms.slice(0, 4).map((m, i) => `<span class="chip" onclick="ordenar('${m}')"><span class="nmet c${i + 1}">${i + 1}</span>${METRICAS[m].n}</span>`).join("")}
+      <span class="sp"></span><input class="buscar" style="width:170px" placeholder="Buscar" value="${esc(est.buscar)}" oninput="est.buscar=this.value;dibujarCuerpo()">
       <span class="mas" id="cuenta"></span>
       <div class="vistas">
         <button class="${est.vista === "tarjetas" ? "on" : ""}" title="Tarjetas" onclick="setVista('tarjetas')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
@@ -761,19 +836,21 @@ function dibujarCuerpo() {
   window._fs = fs;
   if (!fs.length) { c.innerHTML = `<div class="vacio">${est.datos?.filas?.length ? "Ningún creativo con estos filtros." : "Todavía no hay datos. Tocá ↻ arriba a la derecha para traerlos de Meta."}</div>`; return; }
   if (est.vista === "tarjetas") {
-    const tm = R.hook ? ["hook_rate", "hold_rate", "spend", "roas"] : ["roas", "spend", "cpa", "ctr_link"];
-    c.innerHTML = `<div class="tarjetas">${fs.map((f, i) => `<div class="tar" onclick="detalle(${i})">
-      <div class="img" style="background-image:url('${esc(f.mini)}')">${f.formato === "video" ? `<div class="play"><span>▶</span></div>` : ""}${f.seg ? `<span class="dur">${Math.floor(f.seg / 60)}:${String(Math.round(f.seg % 60)).padStart(2, "0")}</span>` : ""}<span class="fmt">${FORMATOS[f.formato] || f.formato}</span><span class="st pill ${f.estado[1]}">${f.estado[0]}</span></div>
-      <div class="info"><div class="n" title="${esc(f.nombre)}">${esc(f.nombre)}</div>
-      <div class="met">${tm.map(m => `<div class="${sombra(m, f[m], fs)}">${METRICAS[m].n}<b>${METRICAS[m].f(f[m])}</b></div>`).join("")}</div>
-      <div class="tags">${tagsHtml(f, 3)}</div></div></div>`).join("")}</div>`;
+    const tm = R.hook ? ["hook_rate", "hold_rate", "spend", "roas"] : ms.slice(0, 4);
+    const sp = fs.map(f => f.spend).sort((a, b) => a - b), somb = (m, v) => m === "spend" ? (() => { const q = sp.filter(x => x <= v).length / sp.length; return q >= .9 ? "verde3" : q >= .7 ? "verde2" : q >= .5 ? "verde1" : ""; })() : sombra(m, v, fs);
+    c.innerHTML = `<div class="tarjetas g">${fs.map((f, i) => { const b = badge(f), t = f.tags || {};
+      return `<div class="tar" onclick="detalle(${i})">
+      <div class="img" style="background-image:url('${esc(f.mini)}')">${b ? `<span class="badge ${b[1]}"><i></i>${b[0]}</span>` : ""}${["video", "flexible"].includes(f.formato) ? `<div class="play"><span>▶</span></div>` : ""}${f.seg ? `<span class="dur">${String(Math.floor(f.seg / 60)).padStart(2, "0")}:${String(Math.round(f.seg % 60)).padStart(2, "0")}</span>` : ""}<span class="fmt">${FORMATOS[f.formato] || f.formato}</span></div>
+      <div class="info"><div class="n" title="${esc(f.nombre)}">${esc(f.nombre)}</div><div class="sub">${f.ads} anuncio${f.ads === 1 ? "" : "s"}</div>
+      <dl>${tm.map(m => `<div><dt>${METRICAS[m].n}</dt><dd class="${somb(m, f[m])}">${METRICAS[m].f(f[m])}</dd></div>`).join("")}</dl>
+      <div class="tgs">${[["▦", t.formato_visual], ["▦", t.tipo_pieza], ["💬", t.tema_mensaje], ["👥", t.publico]].filter(x => x[1]).slice(0, 4).map(([e, v]) => `<span class="tg" title="${esc(v)}">${e} ${esc(v)}</span>`).join("")}</div></div></div>`; }).join("")}</div>`;
     return;
   }
   const o = est.orden && !est.orden.g ? est.orden : { m: R.o, dir: "desc" };
   const th = (k, n, num) => `<th class="${num ? "num" : ""} ${o.m === k ? "ord" : ""}" onclick="ordenar('${k}')">${n}${o.m === k ? (o.dir === "desc" ? " ↓" : " ↑") : ""}</th>`;
-  c.innerHTML = `<div class="scroll"><table><thead><tr>${th("nombre", "Creativo")}${th("lanzado", "Lanzamiento")}${R.hook ? "<th>Hook</th>" : "<th>Etiquetas</th>"}${ms.map(m => th(m, METRICAS[m].n, true)).join("")}</tr></thead><tbody>
+  c.innerHTML = `<div class="scroll ${R.g2 ? "tabla g" : ""}"><table><thead><tr>${th("nombre", "Creativo")}${th("lanzado", "Lanzamiento")}${R.hook ? "<th>Hook</th>" : "<th>Etiquetas</th>"}${ms.map((m, i) => th(m, (i < 4 && R.g2 ? `<span class="nmet c${i + 1}">${i + 1}</span> ` : "") + METRICAS[m].n, true)).join("")}</tr></thead><tbody>
   ${fs.map((f, i) => `<tr><td><div class="crea" onclick="detalle(${i})"><img class="mini" loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="n" title="${esc(f.nombre)}">${esc(f.nombre)}</div>
-    <div class="s">${f.ads} anuncio${f.ads === 1 ? "" : "s"} <span class="pill ${f.estado[1]}">${f.estado[0]}</span></div></div></div></td>
+    <div class="s">${f.ads} anuncio${f.ads === 1 ? "" : "s"} ${R.g2 ? (badge(f) ? `<span class="bdg ${badge(f)[1]}"><i></i>${badge(f)[0]}</span>` : "") : `<span class="pill ${f.estado[1]}">${f.estado[0]}</span>`}</div></div></div></td>
     <td>${fecha(f.lanzado)}</td><td>${R.hook ? `<span class="texto" style="display:block;max-width:300px;font-size:12.5px">${esc(f.tags?.hook || "—")}</span>` : tagsHtml(f, 1)}</td>
     ${ms.map(m => `<td class="num ${sombra(m, f[m], fs)}">${METRICAS[m].f(f[m])}</td>`).join("")}</tr>`).join("")}
   </tbody></table></div>`;
@@ -802,40 +879,33 @@ function semanas() {
 function pantallaLanzamientos() {
   const d = est.cache.last_90d, be = est.conexion?.breakEven || 2;
   const lunes = iso => { const x = new Date(iso); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
-  let tabla = "";
-  if (d && d.filas.length) {
-    const fs = derivar(d.filas).filter(f => f.lanzado && est.formatos.includes(f.formato));
-    const total = d.filas.reduce((s, f) => s + f.spend, 0) || 1, umbral = total * 0.02, g = {}, desde = Date.now() - 84 * 864e5;
-    for (const f of fs) { const w = lunes(f.lanzado); if (w < desde) continue; (g[w] = g[w] || []).push(f); }
-    const filas = Object.entries(g).sort((a, b) => b[0] - a[0]).map(([w, l]) => { const e = l.filter(f => f.spend >= umbral), gan = e.filter(f => (f.roas || 0) >= be);
-      return { w: +w, n: l.length, esc: e.length, gan: gan.length, tasa: gan.length / l.length, top: e.sort((a, b) => b.spend - a.spend).slice(0, 6) }; });
-    const maxN = Math.max(...filas.map(f => f.n), 1), maxT = Math.max(...filas.map(f => f.tasa), .01);
-    window._lz = filas.flatMap(f => f.top);
-    let k = 0;
-    tabla = `<div class="lz"><p class="nota">Escaló = gastó ${fmtM(umbral)} o más en 90 días (2 % del gasto de la cuenta) · Ganador = escaló y además logró ROAS de ${fmtN(be, 2)}× o más</p>
-      <div class="lzt cab"><span>Semana de lanzamiento</span><span>Lanzados</span><span class="num">Escalaron</span><span class="num">Ganadores</span><span>Tasa de acierto</span><span class="ths">Los que funcionaron</span></div>
-      ${filas.map(f => `<div class="lzt f"><span>${fechaCorta(new Date(f.w).toISOString())}</span>
-        <span class="bar"><i style="width:${Math.max(6, f.n / maxN * 76)}px"></i>${f.n}</span><span class="num">${f.esc}</span><span class="num">${f.gan}</span>
-        <span class="bar"><span class="fondo"><i class="v" style="width:${f.tasa / maxT * 100}%"></i></span>${fmtN(f.tasa * 100, 2)} %${Date.now() - f.w < 14 * 864e5 ? ` <span class="curso">en curso</span>` : ""}</span>
-        <span class="thumbs ths">${f.top.map(x => `<img loading="lazy" title="${esc(x.nombre)}" src="${esc(x.mini)}" onclick="detalleLz(${k++})" onerror="this.style.visibility='hidden'">`).join("")}</span></div>`).join("")}</div>`;
-  }
-  // Creativos lanzados en el período elegido, por semana
-  const fsP = filasReporte(REPORTES.lanzamientos).sort((a, b) => new Date(b.lanzado) - new Date(a.lanzado)); window._fs = fsP;
-  const gp = {}; fsP.forEach((f, i) => { const w = lunes(f.lanzado); (gp[w] = gp[w] || []).push([f, i]); });
-  const totalP = (est.datos?.filas || []).reduce((s, f) => s + f.spend, 0) || 1;
-  const lista = Object.entries(gp).sort((a, b) => b[0] - a[0]).map(([w, l]) => { const esc_ = l.filter(([f]) => f.estado[0] === "Escalando").length, gan = l.filter(([f]) => (f.roas || 0) >= be && f.spend >= totalP * 0.02).length;
-    return `<div class="lzsem"><b>Semana del ${fechaCorta(new Date(+w).toISOString())}</b><span>${l.length} lanzado${l.length === 1 ? "" : "s"} · ${esc_} escalando · ${gan} ganador${gan === 1 ? "" : "es"}</span></div>
-      ${l.sort((a, b) => b[0].spend - a[0].spend).map(([f, i]) => { const t = f.tags || {}, ganador = (f.roas || 0) >= be && f.spend >= totalP * 0.02;
-        return `<div class="lzfila" onclick="detalle(${i})"><img loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div class="t"><b title="${esc(f.nombre)}">${esc(f.nombre)}</b>
-        <div><span><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</span><span>Lanzado el ${fechaCorta(f.lanzado.slice(0, 10))}</span>
-        ${f.estado[0] === "Escalando" ? `<span class="pt esc">Escalando</span>` : ""}${ganador ? `<span class="pt gan">Ganador</span>` : ""}${f.estado[0] === "Testing" ? `<span class="pt">Evaluando: día ${Math.max(1, Math.ceil((Date.now() - new Date(f.lanzado)) / 864e5))} de 7</span>` : ""}
-        ${[t.tipo_pieza, t.tema_mensaje, t.angulo].filter(Boolean).slice(0, 3).map(v => `<span class="pt">${esc(v)}</span>`).join("")}</div></div>
-        <div class="m">${fmtM(f.spend)}<small>${f.roas == null ? "—" : fmtN(f.roas, 2) + "×"}</small></div></div>`; }).join("")}`; }).join("");
-  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>Lanzamientos</h1>${selectorPeriodo()}</div>
-    <p class="desc">Qué se lanzó cada semana, cuántos escalaron y cuáles ganaron.</p>${avisos()}
-    ${tabla || `<div class="vacio">Cargando las semanas…</div>`}
-    <h3 style="margin:26px 0 4px;font-size:14px">Creativos lanzados, por semana · ${PRESETS[est.preset]}</h3>
-    ${lista || `<div class="vacio">No se lanzó nada en este período.</div>`}`;
+  const cab = `<div class="rcab"><h1>🚀 Lanzamientos nuevos</h1><p class="desc">Cada creativo nuevo que sale en la cuenta, semana por semana, y cuáles escalaron y ganaron.</p>${avisos()}`;
+  if (!d || !d.filas.length) return cab + `</div><div class="vacio">Cargando los lanzamientos…</div>`;
+  const todos = derivar(d.filas), total = todos.reduce((s_, f) => s_ + f.spend, 0) || 1, umbral = total * 0.02;
+  const [desde, hasta] = rangoPeriodo();
+  let fs = todos.filter(f => f.lanzado && est.formatos.includes(f.formato) && f.spend >= est.minGasto && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta);
+  const cm = fs.filter(f => f.impressions >= 1000), p90 = (m) => { const v = cm.map(f => f[m]).filter(x => x != null).sort((x, y) => x - y); return v.length >= 5 ? v[Math.floor(v.length * .9)] : Infinity; };
+  const tc = p90("ctr_link"), tr = p90("hold_rate");
+  for (const f of fs) { f.escalo = f.spend >= umbral; f.gano = f.escalo && (f.roas || 0) >= be;
+    f.logros = [f.impressions >= 1000 && f.ctr_link >= tc ? ["clic", "Top clic"] : null, f.impressions >= 1000 && f.hold_rate != null && f.hold_rate >= tr ? ["ret", "Top retención"] : null, f.gano ? ["gan", "🏆 Ganador"] : null, f.escalo ? ["esc", "↗ Escaló"] : null].filter(Boolean); }
+  const nTot = fs.length, nEsc = fs.filter(f => f.escalo).length, nGan = fs.filter(f => f.gano).length, tab = est.lzTab || "todos";
+  if (tab === "esc") fs = fs.filter(f => f.escalo); if (tab === "gan") fs = fs.filter(f => f.gano);
+  fs.sort((x, y) => y.spend - x.spend); window._fs = fs;
+  const g = {}; fs.forEach((f, i) => { const w = lunes(f.lanzado); (g[w] = g[w] || []).push([f, i]); });
+  const cerr = est.lzCerradas || (est.lzCerradas = {}), dm = t => { const x = new Date(t); return `${x.getDate()} ${MESES[x.getMonth()]}`; };
+  const filas = Object.entries(g).sort((x, y) => y[0] - x[0]).map(([w, l]) => `<div class="lzw" onclick="est.lzCerradas['${w}']=!est.lzCerradas['${w}'];dibujar()">${cerr[w] ? "›" : "⌄"} <b>${dm(+w)} – ${dm(+w + 6 * 864e5)}</b><span>${l.length} creativo${l.length === 1 ? "" : "s"} lanzado${l.length === 1 ? "" : "s"}</span></div>
+    ${cerr[w] ? "" : l.map(([f, i]) => { const t = f.tags || {}, tp = [t.tipo_pieza, t.tema_mensaje].filter(Boolean), resto = Object.values(t).filter(v => typeof v === "string" && v).length - tp.length;
+      return `<div class="lzr" onclick="detalle(${i})"><div class="c"><img loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><b title="${esc(f.nombre)}">${esc(f.nombre)}</b>
+      <div class="s"><em><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</em>· Lanzado el ${fechaCorta(f.lanzado.slice(0, 10))}${tp.map(v => `<span class="tp" title="${esc(v)}">${esc(v)}</span>`).join("")}${resto > 0 ? `<span>+${resto}</span>` : ""}</div></div></div>
+      <div class="lg">${f.logros.map(([k, v]) => `<span class="${k}">${v}</span>`).join("")}</div><div class="num">${fmtM(f.spend)}</div><div class="num">${f.roas == null ? "0×" : fmtN(f.roas, 2).replace(/,?0+$/, "") + "×"}</div></div>`; }).join("")}`).join("");
+  const kt = (k, ic, n, l, sub) => `<button class="${tab === k ? "on" : ""}" onclick="est.lzTab='${k}';dibujar()"><span class="ic">${ic}</span><span><b>${n}</b> <span class="l">${l}</span><small>${sub}</small></span></button>`;
+  return cab + `<div class="filtros"><span class="chip filt"><span class="rg">Objetivo</span> <b>ROAS ≥ ${fmtN(be, 2)}×, Gasto ≥ ${fmtM(umbral)}</b></span>${chipsFiltro().replace("📅", "").replace('<span class="chip" onclick="abrir(event,\'mper\')">', '<span class="chip" onclick="abrir(event,\'mper\')"><span class="rg">Lanzados</span>')}</div></div>
+    <div class="caja g">
+      <div class="lzk">${kt("todos", "🚀", nTot, "lanzados", "Lanzados desde el " + fechaCorta(new Date(desde).toISOString().slice(0, 10)))}${kt("esc", "↗", nEsc, "escalaron", "Gastaron " + fmtM(umbral) + " o más")}${kt("gan", "🏆", nGan, "ganadores", `Escalaron y lograron ROAS ≥ ${fmtN(be, 2)}`)}</div>
+      <div class="lzb"><span class="chip gris"><span class="rg">Rend.</span> <b>Últimos 90 días</b></span><span class="chip gris"><span class="nmet c1">1</span>ROAS</span><span>Gasto y ROAS de los últimos 90 días de cada creativo</span></div>
+      <div class="lzh"><span>Creativo</span><span class="lgc">Logros</span><span class="num">Gasto</span><span class="num">ROAS</span></div>
+      ${filas || `<div class="vacio">No se lanzó nada en este período.</div>`}
+    </div>`;
 }
 function detalleLz(k) { const x = window._lz && window._lz[k]; if (x) { window._fs = [x]; detalle(0); } }
 function pantallaTendencia() {
@@ -941,17 +1011,18 @@ function dibujar() {
 }
 async function ir(p) {
   est.pantalla = p; est.orden = null; est.buscar = ""; guardar("pantalla", p); $("#lado")?.classList.remove("on");
-  if (p === "leaderboard" && est.preset === "last_90d") { est.preset = "last_7d"; }
+  aplicarFiltros(p);
   await cargarDatos(); dibujar(); scrollTo(0, 0);
 }
-function abrir(ev, id) { ev.stopPropagation(); const m = $("#" + id), on = m.classList.contains("on"); document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")); if (!on) m.classList.add("on"); }
+function abrir(ev, id) { ev.stopPropagation(); const m = $("#" + id), on = m.classList.contains("on"); document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")); if (!on) { m.style.left = ""; m.style.right = ""; m.classList.add("on"); if (m.getBoundingClientRect().right > innerWidth - 8) { m.style.left = "auto"; m.style.right = "0"; } } }
 document.addEventListener("click", () => document.querySelectorAll(".menu").forEach(x => x.classList.remove("on")));
-function togFmt(k, on) { est.formatos = on ? [...new Set([...est.formatos, k])] : est.formatos.filter(x => x !== k); guardar("formatos", est.formatos); dibujar(); }
+function togFmt(k, on) { est.formatos = on ? [...new Set([...est.formatos, k])] : est.formatos.filter(x => x !== k); guardarFiltros(); dibujar(); }
+function todosFmt() { est.formatos = Object.keys(FORMATOS); guardarFiltros(); dibujar(); }
 function togMet(k, on) { const id = est.pantalla.slice(2), act = metricasDe(id); est.metricasExtra[id] = Object.keys(METRICAS).filter(m => m === k ? on : act.includes(m)); guardar("metricasExtra", est.metricasExtra); dibujarCuerpo(); }
-function setGasto(v) { est.minGasto = v; guardar("minGasto", v); dibujar(); }
-function setVista(v) { est.vista = v; guardar("vista", v); dibujar(); }
+function setGasto(v) { est.minGasto = v; guardarFiltros(); dibujar(); }
+function setVista(v) { est.vista = v; guardar("vista", v); guardarFiltros(); dibujar(); }
 function ordenar(m) { const o = est.orden && !est.orden.g ? est.orden : { m: REPORTES[est.pantalla.slice(2)].o, dir: "desc" }; est.orden = o.m === m ? { m, dir: o.dir === "desc" ? "asc" : "desc" } : { m, dir: m === "nombre" ? "asc" : "desc" }; dibujarCuerpo(); }
-async function cambiarPreset(p) { est.preset = p; guardar("preset", p); await cargarDatos(); dibujar(); }
+async function cambiarPreset(p) { est.preset = p; guardarFiltros(); await cargarDatos(); dibujar(); }
 async function refrescar() {
   if (DEMO) return;
   const b = $("#refrescar"); b.disabled = true; b.textContent = "Actualizando…";
