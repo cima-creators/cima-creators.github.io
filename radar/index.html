@@ -107,6 +107,8 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .pasos{text-align:left;margin:26px auto 0;max-width:420px;color:#3f3f46;font-size:13.5px}
 .pasos li{margin:6px 0}
 .cuentas{display:flex;flex-direction:column;gap:8px;margin-top:20px;text-align:left}
+.cuentas label.cta{text-align:left;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;display:flex;gap:10px}
+.cuentas label.cta input{width:16px;height:16px;flex:none}
 .cuentas button{text-align:left;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .panel{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:50}
 .panel.on{display:block}
@@ -1098,7 +1100,7 @@ function ajustes() {
     <p style="color:var(--sub);margin:0 0 8px;font-size:13px">Arriba de este número la marca gana plata: pinta el ROAS de verde o rojo y define qué es "acierto".</p>
     <input id="be" class="buscar" style="width:120px" value="${fmtN(c.breakEven || 2, 2)}"> <button class="btn neg" onclick="guardarBE()">Guardar</button>
     <p style="margin-top:26px"><a class="btn" href="${FN}?accion=conectar&marca=${MARCA}&k=${K}">Reconectar o cambiar de Facebook</a></p>
-    ${(c.cuentas || []).length > 1 ? `<p><button class="btn" onclick="$('#panel').classList.remove('on');pantallaCuentas()">Cambiar de cuenta publicitaria</button></p>` : ""}`;
+    ${(c.cuentas || []).length > 1 ? `<p><button class="btn" onclick="$('#panel').classList.remove('on');pantallaCuentas()">Elegir cuentas publicitarias</button></p>` : ""}`;
   $("#panel").classList.add("on");
 }
 async function guardarBE() {
@@ -1200,15 +1202,15 @@ function pantallaTrayendo() {
   return () => clearInterval(r);
 }
 function pantallaCuentas() {
-  const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa);
-  $("#raiz").innerHTML = `<div class="centro"><h1>¿Qué cuenta querés ver?</h1><p>Encontramos ${cs.length} cuentas publicitarias en tu Facebook.</p>
-    <div class="cuentas">${cs.map(c => `<button onclick="elegir('${esc(c.id)}',this)"><span><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></button>`).join("")}</div></div>`;
+  const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa), ya = new Set(est.conexion.cuentasSel || (est.conexion.cuenta ? [est.conexion.cuenta] : []));
+  $("#raiz").innerHTML = `<div class="centro"><h1>¿Qué cuentas querés ver?</h1><p>Encontramos ${cs.length} cuentas publicitarias en tu Facebook. Tildá todas las de esta marca: se ven juntas (lo que está en dólares pasa a pesos con el oficial).</p>
+    <div class="cuentas">${cs.map(c => `<label class="cta"><input type="checkbox" value="${esc(c.id)}" ${ya.has(c.id) ? "checked" : ""} onchange="$('#vercu').disabled=!document.querySelector('.cuentas input:checked')"><span style="flex:1"><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></label>`).join("")}</div>
+    <button class="btn negro" id="vercu" style="margin-top:16px;width:100%;justify-content:center" ${ya.size ? "" : "disabled"} onclick="elegir(this)">Ver estas cuentas</button></div>`;
 }
-async function elegir(id, b) {
-  document.querySelectorAll(".cuentas button").forEach(x => x.disabled = true);
-  b.innerHTML = "<span>Trayendo tus anuncios… puede tardar un par de minutos</span>";
-  b.innerHTML = "<span>Listo, abriendo…</span>";
-  try { await api("elegir", { cuenta: id }); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); }
+async function elegir(b) {
+  const ids = [...document.querySelectorAll(".cuentas input:checked")].map(x => x.value); if (!ids.length) return;
+  b.disabled = true; b.textContent = "Listo, abriendo…";
+  try { await api("elegir", { cuenta: ids.join(",") }); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); }
   catch (e) { alert("No se pudo: " + e.message); pantallaCuentas(); }
 }
 async function iniciar() {
