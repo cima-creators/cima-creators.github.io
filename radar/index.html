@@ -474,7 +474,7 @@ async function abrirMarcas(ev) {
   ev.stopPropagation();
   const box = document.getElementById("mlist"); if (!box.hidden) { box.hidden = true; return; }
   const pintar = l => {
-    l = [...new Map(l.map(x => [x.m, x])).values()].sort((a, b) => (a.m === "cima") - (b.m === "cima") || String(a.n).localeCompare(String(b.n)));
+    l = [...new Map(l.map(x => [x.m, x])).values()].sort((a, b) => (a.conectada === false) - (b.conectada === false) || (a.m === "cima") - (b.m === "cima") || String(a.n).localeCompare(String(b.n)));
     box.innerHTML = l.length > 1 ? l.map(x => `<a class="${x.m === MARCA ? "on" : ""}" href="?m=${encodeURIComponent(x.m)}&k=${encodeURIComponent(x.k)}"><i>${esc(String(x.n)[0] || "?").toUpperCase()}</i>${esc(x.n)}${x.conectada === false ? "<small>sin conectar</small>" : ""}</a>`).join("")
       : `<div class="vacio">Abrí una vez el link de Radar de cada marca y quedan acá para cambiar.</div>`;
   };
