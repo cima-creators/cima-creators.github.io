@@ -18,6 +18,18 @@ aside{width:240px;flex:none;background:var(--side);border-right:1px solid var(--
 .marca{display:flex;align-items:center;gap:8px;padding:6px 8px 12px;font-weight:600;font-size:13px}
 .marca i{width:22px;height:22px;border-radius:6px;background:#c7d2fe;color:#3730a3;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
 .marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msel{position:relative}
+button.marca{width:100%;border:0;background:none;cursor:pointer;border-radius:8px;text-align:left;font-family:inherit;color:inherit;padding:6px 8px;margin-bottom:6px}
+button.marca:hover{background:rgba(0,0,0,.05)}
+button.marca span{flex:1}
+button.marca svg{flex:none;opacity:.5}
+#mlist{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;max-height:60vh;overflow:auto}
+#mlist a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:13px;color:inherit;text-decoration:none}
+#mlist a:hover{background:#f3f4f6}
+#mlist a.on{font-weight:600;background:#eef2ff}
+#mlist a i{width:20px;height:20px;border-radius:5px;background:#c7d2fe;color:#3730a3;display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+#mlist a small{margin-left:auto;color:#9ca3af;font-size:11px}
+#mlist .vacio{padding:8px;font-size:12px;color:#6b7280}
 .nav{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:7px;color:#3f3f46;cursor:pointer;font-size:13px;border:0;background:none;width:100%;text-align:left}
 .nav:hover{background:#f0f0f1}.nav.on{background:#ececee;font-weight:600;color:var(--txt)}
 .nav .e{width:18px;text-align:center;flex:none}
@@ -438,7 +450,7 @@ function delta(a, b, menor) {
 }
 // Lecturas → radarLee (instancia chica siempre prendida, responde en ~0,4 s); lo pesado → radar. Si radarLee falla, va al de siempre.
 const FN_LEE = "https://us-central1-cleargy-creators.cloudfunctions.net/radarLee";
-const LECTURAS = new Set(["estado", "datos", "optimizador", "urlfb", "breakeven", "preview", "video"]);
+const LECTURAS = new Set(["estado", "datos", "optimizador", "urlfb", "breakeven", "preview", "video", "marcas"]);
 async function api(accion, extra) {
   const pedir = async base => {
     const u = new URL(base); u.searchParams.set("accion", accion); u.searchParams.set("marca", MARCA); u.searchParams.set("k", K);
@@ -452,6 +464,28 @@ async function api(accion, extra) {
   return j;
 }
 // Copia local de lo último que se vio (por marca): la página dibuja al instante y después refresca por detrás
+// Selector de marca: recuerda cada link que se abrió en este navegador; con el de CIMA trae todas las conectadas
+function marcasVistas() { return leer("marcas", []); }
+function recordarMarca(n) {
+  if (!MARCA || !K || DEMO) return;
+  const l = marcasVistas().filter(x => x.m !== MARCA); l.push({ m: MARCA, k: K, n: n || MARCA }); guardar("marcas", l);
+}
+async function abrirMarcas(ev) {
+  ev.stopPropagation();
+  const box = document.getElementById("mlist"); if (!box.hidden) { box.hidden = true; return; }
+  const pintar = l => {
+    l = [...new Map(l.map(x => [x.m, x])).values()].sort((a, b) => (a.m === "cima") - (b.m === "cima") || String(a.n).localeCompare(String(b.n)));
+    box.innerHTML = l.length > 1 ? l.map(x => `<a class="${x.m === MARCA ? "on" : ""}" href="?m=${encodeURIComponent(x.m)}&k=${encodeURIComponent(x.k)}"><i>${esc(String(x.n)[0] || "?").toUpperCase()}</i>${esc(x.n)}${x.conectada === false ? "<small>sin conectar</small>" : ""}</a>`).join("")
+      : `<div class="vacio">Abrí una vez el link de Radar de cada marca y quedan acá para cambiar.</div>`;
+  };
+  box.hidden = false; const vistas = marcasVistas(); pintar(vistas);
+  const cima = vistas.find(x => x.m === "cima");
+  if (cima) try {
+    const r = await (await fetch(`${FN_LEE}?accion=marcas&marca=cima&k=${encodeURIComponent(cima.k)}`)).json();
+    if (r.ok) { const l = vistas.concat(r.marcas); guardar("marcas", l.filter(x => x.conectada !== false).map(({ m, k, n }) => ({ m, k, n })).concat(vistas.filter(v => !r.marcas.some(x => x.m === v.m)))); pintar(l); }
+  } catch (_) {}
+}
+document.addEventListener("click", e => { const b = document.getElementById("mlist"); if (b && !b.hidden && !e.target.closest(".msel")) b.hidden = true; });
 const CK = "c_" + MARCA + "_" + K.slice(0, 6);
 const copia = () => leer(CK, null);
 function guardarCopia() { if (DEMO || !est.conexion) return; const d = {}; for (const p of Object.keys(est.cache)) d[p] = est.cache[p];
@@ -538,9 +572,10 @@ function togGrupo(id, b) { est.grupos[id] = !est.grupos[id]; guardar("grupos", e
 function navBtn(id, e, t) { return `<button class="nav ${est.pantalla === id ? "on" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}</button>`; }
 function marco(contenido, titulo) {
   const nombre = est.conexion?.cuentaNombre || MARCA || "Radar";
+  if (est.conexion?.cuentaNombre) recordarMarca(nombre);
   return `<div class="app">
   <aside id="lado">
-    <div class="marca"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span></div>
+    <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
     ${navBtn("home", "🏠", "Home")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
     ${grupo("rep", "Reportes", Object.entries(REPORTES).map(([k, r]) => navBtn("r:" + k, r.e, r.t)).join(""))}
     ${grupo("pat", "Patrones creativos", Object.entries(PATRONES).map(([k, r]) => navBtn("p:" + k, r.e, r.t)).join(""))}
