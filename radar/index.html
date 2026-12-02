@@ -199,6 +199,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .mtabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--line)}
 .mtabs button{border:0;background:none;padding:12px 0 10px;cursor:pointer;font-size:13px;color:#71717a;border-bottom:2px solid transparent;margin-bottom:-1px}
 .mtabs button.on{color:var(--txt);font-weight:600;border-color:var(--txt)}
+select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
 .mpanel{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#fff}
 .mtar{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mtar .pad{padding:14px 16px}.mtar h4{margin:0 0 10px;font-size:13.5px}
@@ -1011,8 +1012,17 @@ function pantallaTendencia() {
 // ── detalle de un creativo ─────────────────────────────────────────
 function detalleId(id) { const x = derivar(est.datos.filas).find(f => f.id === id); if (x) { window._fs = [x]; detalle(0); } }
 // Pop-up del creativo (1/12, calcado del Radar de Giuliano): el anuncio se ve y se reproduce acá adentro, sin ir a Meta
+// Período propio del pop-up: se cambia adentro sin tocar el de la pantalla
+async function periodoDet(p) {
+  const i = window._det, base = window._fs[i]; est.mp = p;
+  try { const d = est.cache[p] || (est.cache[p] = DEMO ? demoDatos(p) : await api("datos", { preset: p }));
+    est.mpF = derivar(d.filas || []).find(y => y.id === base.id) || "nada"; } catch (_) { est.mpF = "nada"; }
+  detalle(i, window._dtab);
+}
 function detalle(i, tab) {
-  const f = window._fs[i], t = f.tags || {}, be = est.conexion?.breakEven || 2; window._det = i;
+  if ($("#modal").dataset.id !== window._fs[i].id) { est.mp = null; est.mpF = null; }
+  const P = est.mp || (est.pantalla === "r:lanzamientos" ? "last_90d" : est.preset), parcial = () => P === "today" || (P === "this_month" && DIAS.this_month === 1);
+  const f = est.mpF && est.mpF !== "nada" ? est.mpF : window._fs[i], t = f.tags || {}, be = est.conexion?.breakEven || 2; window._det = i; window._dtab = tab;
   const pr = f.prev ? div(f.prev.value, f.prev.spend) : null, ds = f.lanzado ? Math.max(1, Math.round((Date.now() - new Date(f.lanzado)) / 864e5)) : null;
   const haceTxt = ds == null ? "—" : ds < 2 ? "hoy" : ds < 31 ? `hace ${ds} días` : ds < 60 ? "hace 1 mes" : `hace ${Math.round(ds / 30)} meses`;
   const tabs = [["res", "Resumen"], ["ren", "Rendimiento"], ["ia", "Análisis IA"], ["copy", "Copy"]], on = tab || "res";
@@ -1020,7 +1030,7 @@ function detalle(i, tab) {
   const fila = (n, v) => `<div class="mfila"><span>${n}</span><b>${v}</b></div>`;
   const ganador = (f.roas || 0) >= be && f.share >= 0.02;
   let panel = "";
-  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[est.preset]) : parcial() ? "en lo que va del día" : ""}
+  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
       ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${ganador ? `<span class="chipe v">● Ganador</span>` : ""}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
       <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div></div></div>
@@ -1042,7 +1052,7 @@ function detalle(i, tab) {
   if (!mismo) {
     const durac = f.seg ? ` · ${Math.floor(f.seg / 60)}:${String(Math.round(f.seg % 60)).padStart(2, "0")}` : "";
     $("#mcab").innerHTML = `<b title="${esc(f.nombre)}">${esc(f.nombre)}</b><span class="id">${FORMATOS[f.formato] || f.formato}${durac}</span><span class="sp"></span>
-      <span class="chip gris">${PRESETS[est.preset]}</span><button class="btn negro" onclick="copiarLink()">🔗 Copiar link</button><button class="x" onclick="cerrarModal()">✕</button>`;
+      <select class="chip gris mper" onchange="periodoDet(this.value)">${Object.entries(PRESETS).map(([k, n]) => `<option value="${k}" ${k === P ? "selected" : ""}>${n}</option>`).join("")}</select><button class="btn negro" onclick="copiarLink()">🔗 Copiar link</button><button class="x" onclick="cerrarModal()">✕</button>`;
     $("#mmedia").innerHTML = `<div id="mvis">${f.mini ? `<img src="${esc(f.mini)}" alt="">` : ""}</div><div class="acc">${f.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(f.link)}">🛬 Ver la landing</a>` : ""}</div>`;
     $("#modal").dataset.id = f.id;
     // Los videos se reproducen con la vista previa de Meta (como se ve en el celular); las imágenes, en grande
@@ -1053,6 +1063,7 @@ function detalle(i, tab) {
     }
     try { history.replaceState(null, "", location.pathname + location.search + "#cr=" + encodeURIComponent(f.id)); } catch (_) {}
   }
+  if (est.mpF === "nada") panel = `<div class="vacio">Este creativo no gastó en «${PRESETS[P]}». Probá con otro período.</div>`;
   $("#mlado").innerHTML = `<div class="mtabs">${tabs.map(([k, n]) => `<button class="${k === on ? "on" : ""}" onclick="detalle(${i},'${k}')">${n}</button>`).join("")}</div><div class="mpanel">${panel}</div>`;
   $("#modal").classList.add("on"); document.body.style.overflow = "hidden";
 }
