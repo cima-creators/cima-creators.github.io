@@ -112,7 +112,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .hk .t i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .hk .v{font-size:28px;font-weight:650;letter-spacing:-.02em;color:#111;margin:8px 0 6px;font-variant-numeric:tabular-nums}
 .hk .v em{font-style:normal;font-size:18px;color:#9a9a9a;font-weight:500;margin-left:2px}
-.hk .pie{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9a9a9a;flex-wrap:wrap}
+.hk .hpie{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9a9a9a;flex-wrap:wrap}
 .dp{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:#f4f4f5;color:#52525b}
 .dp.sube{background:#ecfdf3;color:#15803d}.dp.cae{background:#fef2f2;color:#b91c1c}
 .hk svg.sp{position:absolute;left:0;right:0;bottom:0;width:100%;height:42px;opacity:.9}
@@ -120,7 +120,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .hk.ok{background:linear-gradient(180deg,#f3fbf6 0%,#fff 70%);border-color:#cdeedb}
 .hk.mal{background:linear-gradient(180deg,#fdf4f4 0%,#fff 70%);border-color:#f3d4d4}
 .bev{margin-top:auto}
-.bev .barra{position:relative;height:6px;border-radius:99px;background:#eee;margin:10px 0 6px}
+.bev .barra{display:block;border:0;padding:0;position:relative;height:6px;border-radius:99px;background:#eee;margin:10px 0 6px}
 .bev .barra b{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .bev .barra u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;border-radius:2px}
 .bev .lbl{font-size:11.5px;color:#6b6b6b}
@@ -128,7 +128,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .tira>div{padding:14px 18px;border-left:1px solid #f0f0f0}.tira>div:first-child{border-left:0}
 .tira .t{font-size:12px;color:#6b6b6b;font-weight:500}
 .tira .v{font-size:20px;font-weight:650;color:#111;margin:4px 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.tira .pie{font-size:11.5px;color:#9a9a9a;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tira .hpie{font-size:11.5px;color:#9a9a9a;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media(max-width:900px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.tira{grid-template-columns:repeat(2,minmax(0,1fr))}.tira>div:nth-child(3){border-left:0}.tira>div:nth-child(n+3){border-top:1px solid #f0f0f0}}
 .puntajes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .punt{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:var(--sub)}
@@ -621,13 +621,13 @@ function pantallaHome() {
     const pts = v.map((y, i) => [i / (v.length - 1) * W, H - 4 - (y - mn) / r * (H - 14)]);
     const l = pts.map(p => p.map(z => z.toFixed(1)).join(",")).join(" "), id = "g" + color.slice(1);
     return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#${id})"/><polyline points="${l}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
-  const hk = (tit, color, v, m, menor, sp) => `<div class="hk"><div class="t"><i style="background:${color}"></i>${tit}</div><div class="v">${v}</div><div class="pie">${pie(m, menor)}</div>${sp ? `<div class="sp-pad"></div>${sp}` : ""}</div>`;
+  const hk = (tit, color, v, m, menor, sp) => `<div class="hk"><div class="t"><i style="background:${color}"></i>${tit}</div><div class="v">${v}</div><div class="hpie">${pie(m, menor)}</div>${sp ? `<div class="sp-pad"></div>${sp}` : ""}</div>`;
   const roasOk = t.roas != null && t.roas >= be, rmax = Math.max(be * 2, (t.roas || 0) * 1.1);
   const hkRoas = `<div class="hk ${t.roas == null ? "" : roasOk ? "ok" : "mal"}"><div class="t"><i style="background:${roasOk ? "#16a34a" : "#dc2626"}"></i>ROAS</div>
-    <div class="v">${t.roas == null ? "—" : fmtN(t.roas, 2)}<em>×</em></div><div class="pie">${a ? dpill(t.roas, a.roas) + " " + corto : "&nbsp;"}</div>
+    <div class="v">${t.roas == null ? "—" : fmtN(t.roas, 2)}<em>×</em></div><div class="hpie">${a ? dpill(t.roas, a.roas) + " " + corto : "&nbsp;"}</div>
     ${t.roas == null ? "" : `<div class="bev"><div class="barra"><b style="width:${Math.min(100, t.roas / rmax * 100)}%;background:${roasOk ? "#22c55e" : "#ef4444"}"></b><u style="left:${be / rmax * 100}%"></u></div>
     <div class="lbl">${roasOk ? `${fmtN((t.roas / be - 1) * 100, 0)} % arriba` : `${fmtN((1 - t.roas / be) * 100, 0)} % abajo`} del break-even (${fmtN(be, 2)})</div></div>`}</div>`;
-  const tc = (tit, v, m, menor, sub) => `<div><div class="t">${tit}</div><div class="v">${v}</div><div class="pie">${sub != null ? sub : pie(m, menor)}</div></div>`;
+  const tc = (tit, v, m, menor, sub) => `<div><div class="t">${tit}</div><div class="v">${v}</div><div class="hpie">${sub != null ? sub : pie(m, menor)}</div></div>`;
   const [desde, hasta] = rangoPeriodo(), lanzados = fs.filter(f => f.lanzado && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta);
   const top = fs.slice().sort((x, y) => y.spend - x.spend)[0];
   const temas = agruparPor(fs, x => x.tags?.tema_mensaje).filter(g => g.clave !== "(sin etiqueta)").sort((x, y) => y.spend - x.spend).slice(0, 6);

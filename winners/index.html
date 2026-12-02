@@ -61,6 +61,7 @@ header.top{padding:40px 2px 10px; display:flex; flex-wrap:wrap; align-items:base
 .vcard .pq.full{-webkit-line-clamp:unset}
 .vcard .uso{font-size:10.5px; color:var(--faint)}
 .vcard .gano{font-size:11px; font-weight:700; color:var(--win)}
+.vcard .perf{font-size:11px; font-weight:600; color:var(--accent-2); font-variant-numeric:tabular-nums}
 .vcard a.lk{font-size:10.5px; color:var(--faint); text-decoration:none}
 .lb img.foto{max-height:90vh; max-width:92vw; border-radius:16px; box-shadow:0 40px 90px -20px rgba(0,0,0,.8)}
 h1{font-size:30px; font-weight:800; letter-spacing:-.035em; margin:0}
@@ -383,10 +384,11 @@ if(GH){(async()=>{
       const met=[r.metrica,r.formato,r.quien&&r.origen==='winner'?r.quien:''].filter(Boolean).map(x=>'<span'+(r.origen==='winner'?' class="ok"':'')+'>'+esc(x)+'</span>').join('');
       d.innerHTML='<div class="th'+(r.video?'':' sin')+'" style="background-image:url(\''+esc(r.img)+'\')"><span class="og">'+ORI[r.origen]+'</span></div>'+
         '<div class="inf"><div class="ma">'+esc(r.origen==='winner'?r.marcaNombre+(r.titulo?' · '+r.titulo:''):r.marcaNombre)+'</div><div class="met">'+met+'</div>'+
+        ((r.dias||r.dup>1)?'<div class="perf">⏳ '+(r.dias?r.dias+' días activo':'')+(r.dup>1?(r.dias?' · ':'')+'🔁 '+r.dup+' veces escalado':'')+'</div>':'')+
         (r.hook?'<div class="hk">«'+esc(r.hook)+'»</div>':'')+
         (r.gano?'<div class="gano">🏆 dio winner: '+esc(r.gano)+'</div>':'')+
         (r.porque?'<div class="pq" title="Tocá para ver entero"><b>Por qué funciona:</b> '+esc(r.porque)+'</div>':'')+
-        ((r.marcasNombres||[]).length?'<div class="uso">'+(r.origen==='winner'?'Ganó en ':'Idea para ')+esc(r.marcasNombres.join(' · '))+((r.guiones||[]).length?' · '+r.guiones.length+' guion'+(r.guiones.length>1?'es':''):'')+((r.angulos||[]).length?' · '+esc(r.angulos.join(', ')):'')+'</div>':'')+
+        ((r.marcasNombres||[]).length?'<div class="uso">'+(['winner','radar','hook'].includes(r.origen)?'Ganó en ':'Idea para ')+esc(r.marcasNombres.join(' · '))+((r.guiones||[]).length?' · '+r.guiones.length+' guion'+(r.guiones.length>1?'es':''):'')+((r.angulos||[]).length?' · '+esc(r.angulos.join(', ')):'')+'</div>':'')+
         (r.link?'<a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener">original ↗</a>':'')+'</div>';
       if(r.video){const th=d.querySelector('.th');th.onclick=()=>enTarjeta(th,r.video)}
       const pq=d.querySelector('.pq'); if(pq)pq.onclick=()=>pq.classList.toggle('full');
@@ -400,6 +402,11 @@ if(GH){(async()=>{
       body:JSON.stringify({structuredQuery:{from:[{collectionId:'estaticos'}],where:{fieldFilter:{field:{fieldPath:'marca'},op:'EQUAL',value:{stringValue:'biblioteca'}}}}})});
     if(r.status===401){try{localStorage.removeItem('vir_tok')}catch(e){}; return location.reload()}
     V=(await r.json()).filter(x=>x.document).map(x=>Object.fromEntries(Object.entries(x.document.fields||{}).map(([k,v])=>[k,dec(v)]))).filter(x=>x.estado!=='descartada');
+    // Nacho 1/12 («hay varios doble»): mismo video por varias fuentes (hook + sala + …) → queda la tarjeta más completa
+    {const PRIO={winner:0,sala:1,radar:2,viral:3,hook:4}, by={};
+     V.forEach(r=>{const k=((r.hook||r.titulo||'')+'').toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,'').slice(0,90);
+       if(!k){by['id_'+r.id]=r;return;} const e=by[k]; if(!e||(PRIO[r.origen]??9)<(PRIO[e.origen]??9))by[k]=r;});
+     V=Object.values(by);}
     tv.textContent='Videos ('+V.length+')';
     chipsV('forigenV',cuenta(r=>r.origen),sel.o,x=>ORI[x]||x);
     chipsV('fmarcaV',cuenta(r=>r.marcasNombres||[]),sel.m);
