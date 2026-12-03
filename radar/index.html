@@ -18,6 +18,18 @@ aside{width:240px;flex:none;background:var(--side);border-right:1px solid var(--
 .marca{display:flex;align-items:center;gap:8px;padding:6px 8px 12px;font-weight:600;font-size:13px}
 .marca i{width:22px;height:22px;border-radius:6px;background:#c7d2fe;color:#3730a3;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
 .marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msel{position:relative}
+button.marca{width:100%;border:0;background:none;cursor:pointer;border-radius:8px;text-align:left;font-family:inherit;color:inherit;padding:6px 8px;margin-bottom:6px}
+button.marca:hover{background:rgba(0,0,0,.05)}
+button.marca span{flex:1}
+button.marca svg{flex:none;opacity:.5}
+#mlist{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;max-height:60vh;overflow:auto}
+#mlist a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:13px;color:inherit;text-decoration:none}
+#mlist a:hover{background:#f3f4f6}
+#mlist a.on{font-weight:600;background:#eef2ff}
+#mlist a i{width:20px;height:20px;border-radius:5px;background:#c7d2fe;color:#3730a3;display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+#mlist a small{margin-left:auto;color:#9ca3af;font-size:11px}
+#mlist .vacio{padding:8px;font-size:12px;color:#6b7280}
 .nav{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:7px;color:#3f3f46;cursor:pointer;font-size:13px;border:0;background:none;width:100%;text-align:left}
 .nav:hover{background:#f0f0f1}.nav.on{background:#ececee;font-weight:600;color:var(--txt)}
 .nav .e{width:18px;text-align:center;flex:none}
@@ -95,6 +107,8 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .pasos{text-align:left;margin:26px auto 0;max-width:420px;color:#3f3f46;font-size:13.5px}
 .pasos li{margin:6px 0}
 .cuentas{display:flex;flex-direction:column;gap:8px;margin-top:20px;text-align:left}
+.cuentas label.cta{text-align:left;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;display:flex;gap:10px}
+.cuentas label.cta input{width:16px;height:16px;flex:none}
 .cuentas button{text-align:left;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 .panel{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:50}
 .panel.on{display:block}
@@ -187,6 +201,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .mtabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--line)}
 .mtabs button{border:0;background:none;padding:12px 0 10px;cursor:pointer;font-size:13px;color:#71717a;border-bottom:2px solid transparent;margin-bottom:-1px}
 .mtabs button.on{color:var(--txt);font-weight:600;border-color:var(--txt)}
+select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
 .mpanel{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#fff}
 .mtar{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mtar .pad{padding:14px 16px}.mtar h4{margin:0 0 10px;font-size:13.5px}
@@ -438,7 +453,7 @@ function delta(a, b, menor) {
 }
 // Lecturas → radarLee (instancia chica siempre prendida, responde en ~0,4 s); lo pesado → radar. Si radarLee falla, va al de siempre.
 const FN_LEE = "https://us-central1-cleargy-creators.cloudfunctions.net/radarLee";
-const LECTURAS = new Set(["estado", "datos", "optimizador", "urlfb", "breakeven", "preview", "video"]);
+const LECTURAS = new Set(["estado", "datos", "optimizador", "urlfb", "breakeven", "preview", "video", "marcas"]);
 async function api(accion, extra) {
   const pedir = async base => {
     const u = new URL(base); u.searchParams.set("accion", accion); u.searchParams.set("marca", MARCA); u.searchParams.set("k", K);
@@ -452,6 +467,28 @@ async function api(accion, extra) {
   return j;
 }
 // Copia local de lo último que se vio (por marca): la página dibuja al instante y después refresca por detrás
+// Selector de marca: recuerda cada link que se abrió en este navegador; con el de CIMA trae todas las conectadas
+function marcasVistas() { return leer("marcas", []); }
+function recordarMarca(n) {
+  if (!MARCA || !K || DEMO) return;
+  const l = marcasVistas().filter(x => x.m !== MARCA); l.push({ m: MARCA, k: K, n: n || MARCA }); guardar("marcas", l);
+}
+async function abrirMarcas(ev) {
+  ev.stopPropagation();
+  const box = document.getElementById("mlist"); if (!box.hidden) { box.hidden = true; return; }
+  const pintar = l => {
+    l = [...new Map(l.map(x => [x.m, x])).values()].filter(x => x.conectada !== false).sort((a, b) => (a.conectada === false) - (b.conectada === false) || (a.m === "cima") - (b.m === "cima") || String(a.n).localeCompare(String(b.n)));
+    box.innerHTML = l.length > 1 ? l.map(x => `<a class="${x.m === MARCA ? "on" : ""}" href="?m=${encodeURIComponent(x.m)}&k=${encodeURIComponent(x.k)}"><i>${esc(String(x.n)[0] || "?").toUpperCase()}</i>${esc(x.n)}${x.conectada === false ? "<small>sin conectar</small>" : ""}</a>`).join("")
+      : `<div class="vacio">Abrí una vez el link de Radar de cada marca y quedan acá para cambiar.</div>`;
+  };
+  box.hidden = false; const vistas = marcasVistas(); pintar(vistas);
+  const cima = vistas.find(x => x.m === "cima");
+  if (cima) try {
+    const r = await (await fetch(`${FN_LEE}?accion=marcas&marca=cima&k=${encodeURIComponent(cima.k)}`)).json();
+    if (r.ok) { const l = vistas.concat(r.marcas); guardar("marcas", l.filter(x => x.conectada !== false).map(({ m, k, n }) => ({ m, k, n })).concat(vistas.filter(v => !r.marcas.some(x => x.m === v.m)))); pintar(l); }
+  } catch (_) {}
+}
+document.addEventListener("click", e => { const b = document.getElementById("mlist"); if (b && !b.hidden && !e.target.closest(".msel")) b.hidden = true; });
 const CK = "c_" + MARCA + "_" + K.slice(0, 6);
 const copia = () => leer(CK, null);
 function guardarCopia() { if (DEMO || !est.conexion) return; const d = {}; for (const p of Object.keys(est.cache)) d[p] = est.cache[p];
@@ -538,9 +575,10 @@ function togGrupo(id, b) { est.grupos[id] = !est.grupos[id]; guardar("grupos", e
 function navBtn(id, e, t) { return `<button class="nav ${est.pantalla === id ? "on" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}</button>`; }
 function marco(contenido, titulo) {
   const nombre = est.conexion?.cuentaNombre || MARCA || "Radar";
+  if (est.conexion?.cuentaNombre) recordarMarca(nombre);
   return `<div class="app">
   <aside id="lado">
-    <div class="marca"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span></div>
+    <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
     ${navBtn("home", "🏠", "Home")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
     ${grupo("rep", "Reportes", Object.entries(REPORTES).map(([k, r]) => navBtn("r:" + k, r.e, r.t)).join(""))}
     ${grupo("pat", "Patrones creativos", Object.entries(PATRONES).map(([k, r]) => navBtn("p:" + k, r.e, r.t)).join(""))}
@@ -976,8 +1014,17 @@ function pantallaTendencia() {
 // ── detalle de un creativo ─────────────────────────────────────────
 function detalleId(id) { const x = derivar(est.datos.filas).find(f => f.id === id); if (x) { window._fs = [x]; detalle(0); } }
 // Pop-up del creativo (1/12, calcado del Radar de Giuliano): el anuncio se ve y se reproduce acá adentro, sin ir a Meta
+// Período propio del pop-up: se cambia adentro sin tocar el de la pantalla
+async function periodoDet(p) {
+  const i = window._det, base = window._fs[i]; est.mp = p;
+  try { const d = est.cache[p] || (est.cache[p] = DEMO ? demoDatos(p) : await api("datos", { preset: p }));
+    est.mpF = derivar(d.filas || []).find(y => y.id === base.id) || "nada"; } catch (_) { est.mpF = "nada"; }
+  detalle(i, window._dtab);
+}
 function detalle(i, tab) {
-  const f = window._fs[i], t = f.tags || {}, be = est.conexion?.breakEven || 2; window._det = i;
+  if ($("#modal").dataset.id !== window._fs[i].id) { est.mp = null; est.mpF = null; }
+  const P = est.mp || (est.pantalla === "r:lanzamientos" ? "last_90d" : est.preset), parcial = () => P === "today" || (P === "this_month" && DIAS.this_month === 1);
+  const f = est.mpF && est.mpF !== "nada" ? est.mpF : window._fs[i], t = f.tags || {}, be = est.conexion?.breakEven || 2; window._det = i; window._dtab = tab;
   const pr = f.prev ? div(f.prev.value, f.prev.spend) : null, ds = f.lanzado ? Math.max(1, Math.round((Date.now() - new Date(f.lanzado)) / 864e5)) : null;
   const haceTxt = ds == null ? "—" : ds < 2 ? "hoy" : ds < 31 ? `hace ${ds} días` : ds < 60 ? "hace 1 mes" : `hace ${Math.round(ds / 30)} meses`;
   const tabs = [["res", "Resumen"], ["ren", "Rendimiento"], ["ia", "Análisis IA"], ["copy", "Copy"]], on = tab || "res";
@@ -985,7 +1032,7 @@ function detalle(i, tab) {
   const fila = (n, v) => `<div class="mfila"><span>${n}</span><b>${v}</b></div>`;
   const ganador = (f.roas || 0) >= be && f.share >= 0.02;
   let panel = "";
-  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[est.preset]) : parcial() ? "en lo que va del día" : ""}
+  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
       ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${ganador ? `<span class="chipe v">● Ganador</span>` : ""}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
       <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div></div></div>
@@ -1007,7 +1054,7 @@ function detalle(i, tab) {
   if (!mismo) {
     const durac = f.seg ? ` · ${Math.floor(f.seg / 60)}:${String(Math.round(f.seg % 60)).padStart(2, "0")}` : "";
     $("#mcab").innerHTML = `<b title="${esc(f.nombre)}">${esc(f.nombre)}</b><span class="id">${FORMATOS[f.formato] || f.formato}${durac}</span><span class="sp"></span>
-      <span class="chip gris">${PRESETS[est.preset]}</span><button class="btn negro" onclick="copiarLink()">🔗 Copiar link</button><button class="x" onclick="cerrarModal()">✕</button>`;
+      <select class="chip gris mper" onchange="periodoDet(this.value)">${Object.entries(PRESETS).map(([k, n]) => `<option value="${k}" ${k === P ? "selected" : ""}>${n}</option>`).join("")}</select><button class="btn negro" onclick="copiarLink()">🔗 Copiar link</button><button class="x" onclick="cerrarModal()">✕</button>`;
     $("#mmedia").innerHTML = `<div id="mvis">${f.mini ? `<img src="${esc(f.mini)}" alt="">` : ""}</div><div class="acc">${f.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(f.link)}">🛬 Ver la landing</a>` : ""}</div>`;
     $("#modal").dataset.id = f.id;
     // Los videos se reproducen con la vista previa de Meta (como se ve en el celular); las imágenes, en grande
@@ -1018,6 +1065,7 @@ function detalle(i, tab) {
     }
     try { history.replaceState(null, "", location.pathname + location.search + "#cr=" + encodeURIComponent(f.id)); } catch (_) {}
   }
+  if (est.mpF === "nada") panel = `<div class="vacio">Este creativo no gastó en «${PRESETS[P]}». Probá con otro período.</div>`;
   $("#mlado").innerHTML = `<div class="mtabs">${tabs.map(([k, n]) => `<button class="${k === on ? "on" : ""}" onclick="detalle(${i},'${k}')">${n}</button>`).join("")}</div><div class="mpanel">${panel}</div>`;
   $("#modal").classList.add("on"); document.body.style.overflow = "hidden";
 }
@@ -1052,7 +1100,7 @@ function ajustes() {
     <p style="color:var(--sub);margin:0 0 8px;font-size:13px">Arriba de este número la marca gana plata: pinta el ROAS de verde o rojo y define qué es "acierto".</p>
     <input id="be" class="buscar" style="width:120px" value="${fmtN(c.breakEven || 2, 2)}"> <button class="btn neg" onclick="guardarBE()">Guardar</button>
     <p style="margin-top:26px"><a class="btn" href="${FN}?accion=conectar&marca=${MARCA}&k=${K}">Reconectar o cambiar de Facebook</a></p>
-    ${(c.cuentas || []).length > 1 ? `<p><button class="btn" onclick="$('#panel').classList.remove('on');pantallaCuentas()">Cambiar de cuenta publicitaria</button></p>` : ""}`;
+    ${(c.cuentas || []).length > 1 ? `<p><button class="btn" onclick="$('#panel').classList.remove('on');pantallaCuentas()">Elegir cuentas publicitarias</button></p>` : ""}`;
   $("#panel").classList.add("on");
 }
 async function guardarBE() {
@@ -1154,15 +1202,15 @@ function pantallaTrayendo() {
   return () => clearInterval(r);
 }
 function pantallaCuentas() {
-  const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa);
-  $("#raiz").innerHTML = `<div class="centro"><h1>¿Qué cuenta querés ver?</h1><p>Encontramos ${cs.length} cuentas publicitarias en tu Facebook.</p>
-    <div class="cuentas">${cs.map(c => `<button onclick="elegir('${esc(c.id)}',this)"><span><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></button>`).join("")}</div></div>`;
+  const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa), ya = new Set(est.conexion.cuentasSel || (est.conexion.cuenta ? [est.conexion.cuenta] : []));
+  $("#raiz").innerHTML = `<div class="centro"><h1>¿Qué cuentas querés ver?</h1><p>Encontramos ${cs.length} cuentas publicitarias en tu Facebook. Tildá todas las de esta marca: se ven juntas (lo que está en dólares pasa a pesos con el oficial).</p>
+    <div class="cuentas">${cs.map(c => `<label class="cta"><input type="checkbox" value="${esc(c.id)}" ${ya.has(c.id) ? "checked" : ""} onchange="$('#vercu').disabled=!document.querySelector('.cuentas input:checked')"><span style="flex:1"><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></label>`).join("")}</div>
+    <button class="btn negro" id="vercu" style="margin-top:16px;width:100%;justify-content:center" ${ya.size ? "" : "disabled"} onclick="elegir(this)">Ver estas cuentas</button></div>`;
 }
-async function elegir(id, b) {
-  document.querySelectorAll(".cuentas button").forEach(x => x.disabled = true);
-  b.innerHTML = "<span>Trayendo tus anuncios… puede tardar un par de minutos</span>";
-  b.innerHTML = "<span>Listo, abriendo…</span>";
-  try { await api("elegir", { cuenta: id }); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); }
+async function elegir(b) {
+  const ids = [...document.querySelectorAll(".cuentas input:checked")].map(x => x.value); if (!ids.length) return;
+  b.disabled = true; b.textContent = "Listo, abriendo…";
+  try { await api("elegir", { cuenta: ids.join(",") }); location.replace(`?m=${MARCA}&k=${encodeURIComponent(K)}${LANG_EN ? "&lang=en" : ""}`); }
   catch (e) { alert("No se pudo: " + e.message); pantallaCuentas(); }
 }
 async function iniciar() {
