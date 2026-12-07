@@ -443,10 +443,12 @@ let est = {
 };
 // Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
 const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
-const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 200000, vista: "tarjetas" }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 300000, vista: "tarjetas", fijo: 1 }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
 function aplicarFiltros(p) {
   if (LANG_EN) return;
   const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
+  // Nacho 7/12: «Mejores creativos» abre SIEMPRE en 7 días, por gasto y con gasto mínimo de $300.000 (se puede cambiar, pero al volver a entrar arranca así)
+  if (INICIO[p]?.fijo) { f.preset = INICIO[p].preset; f.minGasto = INICIO[p].minGasto; }
   est.preset = PRESETS[f.preset] ? f.preset : "last_14d"; est.minGasto = f.minGasto; est.formatos = f.formatos; if (f.vista) est.vista = f.vista;
 }
 function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista }; guardar("filtros2", est.filtros); }
@@ -628,7 +630,7 @@ function selectorPeriodo(pre) {
   return `<span class="chip" onclick="abrir(event,'mper')">${pre ? `<span class="rg">${pre}</span>` : "📅"} <b>${PRESETS[est.preset]}</b> <span class="rg">· ${rangoTexto()}</span> ▾
     <div class="menu" id="mper" onclick="event.stopPropagation()"><div class="mt">Atajos</div>${Object.entries(PRESETS).map(([k, v]) => `<label onclick="document.querySelectorAll('.menu').forEach(x=>x.classList.remove('on'));cambiarPreset('${k}')">${v}${k === est.preset ? '<span class="ok">✓</span>' : ""}</label>`).join("")}</div></span>`;
 }
-const GASTOS = [10000, 50000, 100000, 200000, 500000, 1000000];
+const GASTOS = [10000, 50000, 100000, 200000, 300000, 500000, 1000000];
 function menuGasto(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Gasto mínimo</div>${[0, ...GASTOS].map(v => `<label><input type="radio" name="${id}" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> ${v ? fmtM(v) : "Sin mínimo"}</label>`).join("")}</div>`; }
 function menuFmt(id) { return `<div class="menu" id="${id}" onclick="event.stopPropagation()"><div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div>`; }
 function chipsFiltro(extra) {
