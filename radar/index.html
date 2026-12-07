@@ -33,6 +33,8 @@ button.marca svg{flex:none;opacity:.5}
 .nav{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:7px;color:#3f3f46;cursor:pointer;font-size:13px;border:0;background:none;width:100%;text-align:left}
 .nav:hover{background:#f0f0f1}.nav.on{background:#ececee;font-weight:600;color:var(--txt)}
 .nav .e{width:18px;text-align:center;flex:none}
+.nav .asa{margin-left:auto;color:#a1a1aa;font-size:11px;letter-spacing:-2px;opacity:0;cursor:grab;padding:0 2px}.nav.arr:hover .asa{opacity:1}
+.nav.arr-mov{opacity:.35}.nav.arr-a{box-shadow:inset 0 2px 0 #6366f1}.nav.arr-b{box-shadow:inset 0 -2px 0 #6366f1}
 .nav small{margin-left:auto;font-size:10.5px;color:var(--sub);background:var(--chip);border-radius:9px;padding:1px 6px}
 .grupo{font-size:12px;color:var(--sub);padding:14px 10px 4px}
 button.grupo.tog{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;color:var(--sub);text-align:left;border-radius:8px;margin-top:6px;padding:8px 10px 4px}
@@ -581,6 +583,18 @@ function base() {
 function grupo(id, t, items) { const c = est.grupos[id] && !items.includes(`'${est.pantalla}'`);
   return `<button class="grupo tog ${c ? "c" : ""}" onclick="togGrupo('${id}',this)"><span>${t}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="gitems ${c ? "c" : ""}">${items}</div>`; }
 function togGrupo(id, b) { est.grupos[id] = !est.grupos[id]; guardar("grupos", est.grupos); b.classList.toggle("c", est.grupos[id]); b.nextElementSibling.classList.toggle("c", est.grupos[id]); }
+// Menú ordenable (7/12): se arrastra cada reporte a donde quieras; el orden queda guardado en este navegador
+function enOrden(grupoId, ids) { const o = leer("orden_" + grupoId, []), p = x => { const i = o.indexOf(x); return i < 0 ? 1000 + ids.indexOf(x) : i; }; return ids.slice().sort((a, b) => p(a) - p(b)); }
+function navArr(grupoId, id, e, t) { return `<button class="nav arr ${est.pantalla === id ? "on" : ""}" draggable="true" data-id="${id}" data-g="${grupoId}" onclick="ir('${id}')"
+  ondragstart="arrIni(event)" ondragover="arrSobre(event)" ondragleave="this.classList.remove('arr-a','arr-b')" ondrop="arrSoltar(event)" ondragend="arrFin()"><span class="e">${e}</span>${t}<span class="asa" title="Arrastrá para ordenar">⋮⋮</span></button>`; }
+let _arr = null;
+function arrIni(ev) { _arr = ev.currentTarget; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", _arr.dataset.id); } catch (_) {} setTimeout(() => _arr && _arr.classList.add("arr-mov"), 0); }
+function arrSobre(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b.dataset.g !== _arr.dataset.g) return; ev.preventDefault();
+  const r = b.getBoundingClientRect(), abajo = ev.clientY > r.top + r.height / 2; b.classList.toggle("arr-b", abajo); b.classList.toggle("arr-a", !abajo); }
+function arrSoltar(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b.dataset.g !== _arr.dataset.g) return; ev.preventDefault();
+  const abajo = b.classList.contains("arr-b"); b.classList.remove("arr-a", "arr-b"); b.parentNode.insertBefore(_arr, abajo ? b.nextSibling : b);
+  guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => x.dataset.id.replace(/^[rp]:/, ""))); }
+function arrFin() { if (_arr) _arr.classList.remove("arr-mov"); document.querySelectorAll(".arr-a,.arr-b").forEach(x => x.classList.remove("arr-a", "arr-b")); _arr = null; }
 function navBtn(id, e, t) { return `<button class="nav ${est.pantalla === id ? "on" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}</button>`; }
 function marco(contenido, titulo) {
   const nombre = est.conexion?.cuentaNombre || MARCA || "Radar";
@@ -589,8 +603,8 @@ function marco(contenido, titulo) {
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
     ${navBtn("home", "🏠", "Home")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
-    ${grupo("rep", "Reportes", Object.entries(REPORTES).map(([k, r]) => navBtn("r:" + k, r.e, r.t)).join(""))}
-    ${grupo("pat", "Patrones creativos", Object.entries(PATRONES).map(([k, r]) => navBtn("p:" + k, r.e, r.t)).join(""))}
+    ${grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES)).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join(""))}
+    ${grupo("pat", "Patrones creativos", enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""))}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     <button class="nav" disabled><span class="e">🧲</span>Embudo de la tienda <small>pronto</small></button>`)}
     <div class="pie">${est.conexion?.usuario ? "Conectado como <b>" + esc(est.conexion.usuario) + "</b><br>" : ""}Radar · CIMA UGC</div>
