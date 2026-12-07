@@ -1237,7 +1237,8 @@ function ajustes() {
     <label style="display:block;margin:18px 0 6px;font-weight:600">Break-even (ROAS)</label>
     <p style="color:var(--sub);margin:0 0 8px;font-size:13px">Arriba de este número la marca gana plata: pinta el ROAS de verde o rojo y define qué es "acierto".</p>
     <input id="be" class="buscar" style="width:120px" value="${fmtN(c.breakEven || 2, 2)}"> <button class="btn neg" onclick="guardarBE()">Guardar</button>
-    <p style="margin-top:26px"><a class="btn" href="${FN}?accion=conectar&marca=${MARCA}&k=${K}">Reconectar o cambiar de Facebook</a></p>
+    <p style="margin-top:26px"><a class="btn" href="${FN}?accion=conectar&marca=${MARCA}&k=${K}">Conectar otro Facebook o reconectar</a></p>
+    <p style="font-size:12.5px;color:var(--sub);margin-top:6px">Si las cuentas están en varios portafolios o las maneja otra persona, que cada una conecte su Facebook desde acá: se suman, no se pisan. Después elegís cuáles ver en «Elegir cuentas publicitarias».</p>
     ${(c.cuentas || []).length > 1 ? `<p><button class="btn" onclick="$('#panel').classList.remove('on');pantallaCuentas()">Elegir cuentas publicitarias</button></p>` : ""}`;
   $("#panel").classList.add("on");
 }
@@ -1342,7 +1343,7 @@ function pantallaTrayendo() {
 function pantallaCuentas() {
   const cs = (est.conexion.cuentas || []).slice().sort((a, b) => b.activa - a.activa), ya = new Set(est.conexion.cuentasSel || (est.conexion.cuenta ? [est.conexion.cuenta] : []));
   $("#raiz").innerHTML = `<div class="centro"><h1>¿Qué cuentas querés ver?</h1><p>Encontramos ${cs.length} cuentas publicitarias en tu Facebook. Tildá todas las de esta marca: se ven juntas (lo que está en dólares pasa a pesos con el oficial).</p>
-    <div class="cuentas">${cs.map(c => `<label class="cta"><input type="checkbox" value="${esc(c.id)}" ${ya.has(c.id) ? "checked" : ""} onchange="$('#vercu').disabled=!document.querySelector('.cuentas input:checked')"><span style="flex:1"><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></label>`).join("")}</div>
+    <div class="cuentas">${cs.map(c => `<label class="cta"><input type="checkbox" value="${esc(c.id)}" ${ya.has(c.id) ? "checked" : ""} onchange="$('#vercu').disabled=!document.querySelector('.cuentas input:checked')"><span style="flex:1"><b>${esc(c.nombre)}</b><br><small style="color:var(--sub)">${esc(c.id)} · ${esc(c.moneda)}${c.de ? " · de " + esc(c.de) : ""}</small></span><span>${c.activa ? "Activa" : "Inactiva"}</span></label>`).join("")}</div>
     <button class="btn negro" id="vercu" style="margin-top:16px;width:100%;justify-content:center" ${ya.size ? "" : "disabled"} onclick="elegir(this)">Ver estas cuentas</button></div>`;
 }
 async function elegir(b) {
