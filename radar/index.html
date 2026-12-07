@@ -389,7 +389,7 @@ const METRICAS = {
   clicks: { n: "Clics", f: v => fmtN(v, 0) },
   cpm: { n: "CPM", f: v => fmtM(v), menor: true },
   impressions: { n: "Impresiones", f: v => fmtN(v, 0) },
-  frecuencia: { n: "Frecuencia", f: v => v == null ? "—" : fmtN(v, 2) },
+  frecuencia: { n: "Frecuencia", f: v => v == null ? "—" : fmtN(v, 2) + " · " + rolFrec(v), d: "Impresiones / personas alcanzadas" },
   hook_rate: { n: "Hook rate", f: pct, d: "Vistas de 3 s / impresiones" },
   hold_rate: { n: "Retención", f: pct, d: "ThruPlay / vistas de 3 s" },
   r25: { n: "Ve 25 %", f: pct }, r50: { n: "Ve 50 %", f: pct }, r75: { n: "Ve 75 %", f: pct }, r100: { n: "Ve 100 %", f: pct },
@@ -407,21 +407,24 @@ const TAGS_TARJETA = ["formato_visual", "tema_mensaje", "publico"];
 // Reportes: mismas pantallas que Radar. g = agrupar por; f = filtro; o = orden; m = métricas
 const BASE = ["roas", "spend", "purchase_value", "purchases", "ctr_link", "cpc_link", "cpa", "impressions", "aov"];
 const REPORTES = {
-  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "spend", m: ["roas", "spend", "cpa", "ctr_link", "purchase_value", "purchases", "cpc_link", "impressions", "aov"], g2: true },
+  mejores: { e: "🏆", t: "Mejores creativos", d: "Tus creativos con mejor rendimiento, para ver rápido qué está funcionando.", o: "spend", m: ["roas", "spend", "cpa", "ctr_link", "frecuencia", "purchase_value", "purchases", "cpc_link", "impressions", "aov"], g2: true },
   activos: { e: "🟢", t: "Anuncios activos", d: "Todos los creativos activos de la cuenta y cómo rinden en el período.", f: x => x.activos > 0, o: "spend", m: ["roas", "spend", "ctr_link", "cpc_link", "purchase_value", "purchases", "cpa", "impressions", "aov"], g2: true, fijo: "Estado del anuncio es <b>Activo</b>" },
   lanzamientos: { e: "🚀", t: "Lanzamientos nuevos", d: "Lo que salió en el período y cómo le está yendo. Abajo, la tasa de acierto de cada semana.", lanz: true, o: "lanzado", m: BASE },
-  hooks: { e: "🪝", t: "Mejores hooks", d: "Videos que más frenan el scroll: vistas de 3 segundos sobre impresiones.", f: x => x.formato === "video" || x.v3 > 0, o: "hook_rate", m: ["hook_rate", "hold_rate", "ctr_link", "spend", "roas", "impressions"], hook: true },
+  hooks: { e: "🪝", t: "Mejores hooks", d: "Videos que más frenan el scroll: vistas de 3 segundos sobre impresiones.", f: x => x.formato === "video" || x.v3 > 0, o: "hook_rate", m: ["hook_rate", "hold_rate", "ctr_link", "spend", "roas", "frecuencia", "impressions"], hook: true },
   clics: { e: "👆", t: "Más clics", d: "Los creativos que más mandan gente a la tienda.", o: "ctr_link", m: ["ctr_link", "cpc_link", "clicks", "spend", "roas", "conv_clic"] },
   copies: { e: "🖋️", t: "Mejores copies", d: "El mismo texto en distintos creativos, sumado.", g: x => (x.copy || "").trim().slice(0, 160) || "(sin texto)", gn: "Copy", o: "roas", m: ["roas", "spend", "purchases", "ctr_link", "cpa"] },
   tipos: { e: "📊", t: "Tipos de anuncio", d: "Video, imagen, carrusel, flexible: cuál rinde mejor en tu cuenta.", g: x => FORMATOS[x.formato] || x.formato, gn: "Tipo", o: "spend", m: ["spend", "roas", "purchases", "cpa", "ctr_link", "cpm"] },
   landings: { e: "🛬", t: "Análisis de landings", d: "A qué página manda cada anuncio y cuánto vende cada una.", g: x => x.link || "(sin link)", gn: "Landing", o: "spend", m: ["spend", "roas", "purchases", "conv_clic", "ctr_link", "costo_atc"] },
-  videos: { e: "📽️", t: "Análisis de videos", d: "Cuánto enganchan y hasta dónde los miran.", f: x => x.formato === "video" || x.v3 > 0, o: "spend", m: ["spend", "roas", "hook_rate", "hold_rate", "r25", "r50", "r75", "r100", "ctr_link"] },
+  videos: { e: "📽️", t: "Análisis de videos", d: "Cuánto enganchan y hasta dónde los miran.", f: x => x.formato === "video" || x.v3 > 0, o: "spend", m: ["spend", "roas", "frecuencia", "hook_rate", "hold_rate", "r25", "r50", "r75", "r100", "ctr_link"] },
   estaticos: { e: "📸", t: "Análisis de estáticos", d: "Imágenes y carruseles.", f: x => ["imagen", "carrusel"].includes(x.formato) || (x.formato === "flexible" && !x.v3), o: "roas", m: ["roas", "spend", "ctr_link", "cpc_link", "cpa", "cpm"] },
   duracion: { e: "⏳", t: "Duración de videos", d: "¿Rinden mejor los cortos o los largos?", f: x => x.formato === "video", g: x => tramo(x.seg), gn: "Duración", o: "orden", m: ["spend", "roas", "hook_rate", "hold_rate", "ctr_link", "cpa"] },
+  frecuencia: { e: "🔁", t: "Análisis por frecuencia", d: "Frecuencia = cuántas veces vio el anuncio cada persona. Baja (1,0-1,3) = llega a gente nueva: prospecta. Alta (1,8 o más) = vuelve a los mismos: cierra la venta. Arriba de 2,5 se empieza a gastar.", g: x => bandaFrec(x.frecuencia), gn: "Frecuencia", o: "orden", m: ["spend", "roas", "purchases", "cpa", "frecuencia", "hook_rate", "ctr_link", "cpm"] },
   tendencia: { e: "📅", t: "Tendencia semanal", d: "Gasto, ROAS y CPA de la cuenta semana a semana.", especial: "tendencia" },
 };
 const PATRONES = Object.fromEntries(["tipo_pieza", "formato_visual", "tema_mensaje", "tactica_hook", "tactica_titular", "publico", "estacionalidad", "tipo_oferta", "quien_habla", "angulo", "nivel_conciencia"]
   .map(k => [k, { e: { tipo_pieza: "🖼️", formato_visual: "📐", tema_mensaje: "💬", tactica_hook: "🪝", tactica_titular: "📰", publico: "👥", estacionalidad: "🗓️", tipo_oferta: "🤑", quien_habla: "🎙️", angulo: "🧭", nivel_conciencia: "🧠" }[k], t: TAGS[k] }]));
+function bandaFrec(v) { if (v == null) return "Sin dato"; return v < 1.3 ? "1,0-1,3 · Prospecta (gente nueva)" : v < 1.8 ? "1,3-1,8 · Mixto" : v < 2.5 ? "1,8-2,5 · Cierra (vuelve a los mismos)" : "2,5 o más · Satura"; }
+function rolFrec(v) { return v == null ? "—" : v < 1.3 ? "Prospecta" : v < 1.8 ? "Mixto" : v < 2.5 ? "Cierra" : "Satura"; }
 function tramo(s) { if (s == null) return "Sin dato"; return s < 15 ? "0-15 s" : s < 30 ? "15-30 s" : s < 45 ? "30-45 s" : s < 60 ? "45-60 s" : "60 s o más"; }
 
 let est = {
@@ -670,7 +673,7 @@ function pantallaHome() {
   const top = fs.slice().sort((x, y) => y.spend - x.spend)[0];
   const temas = agruparPor(fs, x => x.tags?.tema_mensaje).filter(g => g.clave !== "(sin etiqueta)").sort((x, y) => y.spend - x.spend).slice(0, 6);
   const dias = (est.datos?.diaria || []).slice(-Math.max(n, 7));
-  const atajos = ["mejores", "activos", "lanzamientos", "hooks", "clics", "copies"];
+  const atajos = ["mejores", "activos", "lanzamientos", "hooks", "frecuencia", "clics", "copies"];
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
@@ -1046,7 +1049,7 @@ function detalle(i, tab) {
       ${["tipo_pieza", "tema_mensaje", "quien_habla"].filter(k => t[k]).map(k => fila(TAGS[k] || k, esc(t[k]))).join("") || `<div style="font-size:12.5px;color:#71717a">Se etiqueta en la próxima actualización.</div>`}</div></div>`;
   if (on === "ren") panel = `${f.v3 ? `<div class="mtar"><div class="pad"><h4>Análisis del video <span class="chipe">Retención</span></h4>
       <div style="display:flex;gap:6px;align-items:flex-end;height:90px">${[["3 s", 100], ["25 %", f.r25], ["50 %", f.r50], ["75 %", f.r75], ["100 %", f.r100]].map(([n, v]) => `<div style="flex:1;text-align:center;font-size:11px;color:#71717a"><div style="background:#a5b4fc;border-radius:4px 4px 0 0;height:${Math.max(2, (v || 0) * 0.6)}px"></div>${n}<br><b style="color:var(--txt)">${v == null ? "—" : fmtN(v, 0) + "%"}</b></div>`).join("")}</div></div></div>` : ""}
-    <div class="mtar"><div class="pad"><h4>Métricas de rendimiento</h4>${["roas", "spend", "purchase_value", "purchases", "atc", "ctr_link", "cpc_link", "cpa", "costo_atc", "impressions", "cpm", "hook_rate", "hold_rate"].filter(m => METRICAS[m]).map(m => fila(METRICAS[m].n, METRICAS[m].f(f[m]))).join("")}</div></div>
+    <div class="mtar"><div class="pad"><h4>Métricas de rendimiento</h4>${["roas", "spend", "purchase_value", "purchases", "atc", "ctr_link", "cpc_link", "cpa", "costo_atc", "impressions", "cpm", "frecuencia", "hook_rate", "hold_rate"].filter(m => METRICAS[m]).map(m => fila(METRICAS[m].n, METRICAS[m].f(f[m]))).join("")}</div></div>
     ${f.campanas?.length ? `<div class="mtar"><div class="pad"><h4>Campañas</h4><div style="font-size:12.5px;color:#3f3f46;line-height:1.6">${f.campanas.map(esc).join("<br>")}</div><div style="font-size:12px;color:#71717a;margin-top:6px">${f.ads} anuncio${f.ads === 1 ? "" : "s"} con este creativo</div></div></div>` : ""}`;
   if (on === "ia") panel = f.tags ? `<div class="mtar"><div class="pad">${t.hook ? `<div class="copy" style="margin-bottom:10px">🪝 ${esc(t.hook)}</div>` : ""}${Object.entries(TAGS).map(([k, n]) => t[k] ? fila(n, esc(t[k])) : "").join("")}</div></div>` : `<div class="vacio">Se etiqueta en la próxima actualización.</div>`;
   if (on === "copy") panel = `${f.titulo ? `<div class="mtar"><div class="pad"><h4>Titular</h4><div class="copy">${esc(f.titulo)}</div></div></div>` : ""}${f.copy ? `<div class="mtar"><div class="pad"><h4>Copy</h4><div class="copy">${esc(f.copy)}</div></div></div>` : ""}${!f.titulo && !f.copy ? `<div class="vacio">Sin texto.</div>` : ""}`;
