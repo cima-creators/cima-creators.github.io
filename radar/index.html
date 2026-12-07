@@ -443,12 +443,13 @@ let est = {
 };
 // Cada pantalla abre con sus propios filtros, como en el Radar de Giuliano. Lo que se cambia queda guardado para esa pantalla.
 const TODOS_FMT = ["video", "imagen", "carrusel", "flexible", "post", "otro"];
-const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 300000, vista: "tarjetas", fijo: 1 }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
+const INICIO = { "r:mejores": { preset: "last_7d", minGasto: 300000, minRoas: 2, vista: "tarjetas", fijo: 1 }, "r:activos": { preset: "this_month", vista: "tarjetas" }, "r:lanzamientos": { preset: "last_30d" }, leaderboard: { preset: "last_7d" } };
 function aplicarFiltros(p) {
   if (LANG_EN) return;
   const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
   // Nacho 7/12: «Mejores creativos» abre SIEMPRE en 7 días, por gasto y con gasto mínimo de $300.000 (se puede cambiar, pero al volver a entrar arranca así)
-  if (INICIO[p]?.fijo) { f.preset = INICIO[p].preset; f.minGasto = INICIO[p].minGasto; }
+  if (INICIO[p]?.fijo) { f.preset = INICIO[p].preset; f.minGasto = INICIO[p].minGasto; f.minRoas = INICIO[p].minRoas; }
+  est.minRoas = f.minRoas || 0;
   est.preset = PRESETS[f.preset] ? f.preset : "last_14d"; est.minGasto = f.minGasto; est.formatos = f.formatos; if (f.vista) est.vista = f.vista;
 }
 function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista }; guardar("filtros2", est.filtros); }
@@ -578,7 +579,7 @@ function sumar(lista) {
 }
 function base() {
   if (!est.datos) return [];
-  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && f.spend >= est.minGasto);
+  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && f.spend >= est.minGasto && (!est.minRoas || (f.roas || 0) >= est.minRoas));
 }
 
 // ── marco ──────────────────────────────────────────────────────────
@@ -637,6 +638,7 @@ function chipsFiltro(extra) {
   const todos = Object.keys(FORMATOS), fuera = todos.filter(k => !est.formatos.includes(k));
   const txtFmt = fuera.length === 0 ? "" : fuera.length === 1 ? `no es <b>${FORMATOS[fuera[0]]}</b>` : est.formatos.length <= 2 ? `es <b>${est.formatos.map(k => FORMATOS[k]).join(" o ")}</b>` : `no es <b>${fuera.map(k => FORMATOS[k]).join(" ni ")}</b>`;
   return `${selectorPeriodo()}${extra || ""}
+    ${est.minRoas ? `<span class="chip filt">ROAS mínimo es <b>${fmtN(est.minRoas, 2)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();est.minRoas=0;dibujar()">✕</span></span>` : ""}
     ${est.minGasto ? `<span class="chip filt" onclick="abrir(event,'mgasto')">Gasto mínimo es <b>${fmtM(est.minGasto)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();setGasto(0)">✕</span>${menuGasto("mgasto")}</span>` : ""}
     ${txtFmt ? `<span class="chip filt" onclick="abrir(event,'mfmt')">Tipo de anuncio ${txtFmt}<span class="x" title="Sacar" onclick="event.stopPropagation();todosFmt()">✕</span>${menuFmt("mfmt")}</span>` : ""}
     <span class="chip" onclick="abrir(event,'mfil')">＋ Filtro
