@@ -114,6 +114,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .panel.on{display:block}
 .hoja{position:absolute;right:0;top:0;bottom:0;width:min(580px,100%);background:#fff;overflow:auto;padding:22px}
 .hoja img{width:100%;border-radius:10px;background:var(--chip)}
+.hoja img.mini{width:44px;height:44px;border-radius:8px}
 .hoja h2{font-size:18px;margin:14px 0 4px;word-break:break-word}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--sub);background:#fff}
@@ -960,7 +961,9 @@ function verGrupo(i) {
   $("#hoja").innerHTML = `<button class="btn cerrar" onclick="$('#panel').classList.remove('on')">✕</button><h2>${esc(g.clave)}</h2>
     <div style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.share * 100, 0)} % del gasto · ${fmtN(g.acierto * 100, 0)} % de acierto</div>
     <div class="kpis">${["spend", "roas", "purchases", "cpa", "ctr_link", "hook_rate"].map(m => `<div class="kpi ${m === "roas" ? sombra(m, g[m], []) : ""}">${METRICAS[m].n}<b>${METRICAS[m].f(g[m])}</b></div>`).join("")}</div>
-    <div class="box">${g.items.map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})'><img class="mini" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(x.nombre)}</span><span class="v">${fmtM(x.spend)} · ${METRICAS.roas.f(x.roas)}</span></div>`).join("")}</div>`;
+    <div class="box">${g.items.map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})' data-tip="${esc(`<div class="tt">${esc(x.nombre)}</div>` + tipFila("Gasto", fmtM(x.spend)) + tipFila("ROAS", METRICAS.roas.f(x.roas)) + tipFila("Compras", fmtN(x.purchases, 0)) + tipFila("CPA", fmtM(x.cpa)) + tipFila("Frecuencia", fmtN(x.frecuencia, 2)) + tipFila("CPM", fmtM(x.cpm)) + tipFila("Hook rate", pct(x.hook_rate)) + tipFila("CTR (enlace)", pct(x.ctr_link)))}"><img class="mini" src="${esc(x.mini)}" onerror="this.removeAttribute('src')">
+      <div style="flex:1;min-width:0"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${esc(x.nombre)}</div><div style="font-size:12px;color:var(--sub)">${fmtN(x.purchases, 0)} compras · frecuencia ${x.frecuencia == null ? "—" : fmtN(x.frecuencia, 2)}</div></div>
+      <span class="v"><b style="color:var(--txt)">${fmtM(x.spend)}</b><br><span class="${(x.roas || 0) >= (est.conexion?.breakEven || 2) ? "sube" : "cae"}">${METRICAS.roas.f(x.roas)}</span></span></div>`).join("")}</div>`;
   $("#panel").classList.add("on");
 }
 
