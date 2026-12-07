@@ -312,6 +312,9 @@ select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;a
 .lg{display:flex;flex-wrap:wrap;gap:4px}.lg span{font-size:11.5px;border-radius:6px;padding:2px 7px;font-weight:500}
 .lg .gan{background:#fef3c7;color:#92400e}.lg .esc{background:#e0ecff;color:#1d4ed8}.lg .clic,.lg .ret{background:#ede9fe;color:#6d28d9}
 @media (max-width:760px){.lzh,.lzr{grid-template-columns:minmax(0,1fr) 90px 60px}.lzh .lgc,.lzr .lg{display:none}.lzk{grid-template-columns:1fr}}
+#tip{position:fixed;z-index:9999;pointer-events:none;background:#18181b;color:#fafafa;font-size:12.5px;padding:9px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:280px;line-height:1.5;display:none}
+#tip .tt{font-weight:600;margin-bottom:3px}#tip .tr{display:flex;justify-content:space-between;gap:16px}#tip .tr span{color:#a1a1aa}#tip .tn{color:#a1a1aa;font-size:11.5px;margin-top:4px}
+.hz{fill:transparent;cursor:crosshair}.hz:hover{fill:rgba(99,102,241,.10)}[data-tip]{cursor:default}
 </style>
 </head>
 <body>
@@ -652,6 +655,34 @@ function rangoPeriodo() { if (est.preset === "today") return [inicioDia(0), Infi
 const parcial = () => est.preset === "today" || (est.preset === "this_month" && DIAS.this_month === 1), SUMABLES = ["spend", "value", "purchases"];
 const vsAntes = n => est.preset === "this_month" ? "vs. los mismos días del mes pasado" : n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
 // ── Home v2 (7/12): gráficos por día con el período anterior, dónde está la plata, embudo, prospección y ángulos ──
+// Tooltip al pasar el mouse: cualquier elemento con data-tip (HTML ya escapado)
+(function () {
+  let tip = null;
+  const mover = e => {
+    const el = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (!tip) { tip = document.createElement("div"); tip.id = "tip"; document.body.appendChild(tip); }
+    if (!el) { tip.style.display = "none"; return; }
+    if (tip._el !== el) { tip.innerHTML = el.getAttribute("data-tip"); tip._el = el; }
+    tip.style.display = "block";
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  };
+  document.addEventListener("mousemove", mover);
+  document.addEventListener("mouseleave", () => { if (tip) tip.style.display = "none"; });
+})();
+const tipFila = (k, v) => `<div class="tr"><span>${k}</span><b>${v}</b></div>`;
+function tipDia(d, ant) {
+  const roas = div(d.value, d.spend), cpm = d.impressions ? d.spend / d.impressions * 1000 : null;
+  const dd = new Date(d.d + "T12:00"), dia = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][dd.getDay()];
+  let h = `<div class="tt">${dia} ${fechaCorta(d.d)}</div>` + tipFila("Gasto", fmtM(d.spend)) + tipFila("Facturación", fmtM(d.value)) +
+    tipFila("ROAS", METRICAS.roas.f(roas)) + tipFila("Compras", fmtN(d.purchases, 0)) + tipFila("CPA", fmtM(div(d.spend, d.purchases))) +
+    tipFila("CPM", fmtM(cpm)) + tipFila("CTR (enlace)", pct(d.impressions ? d.clicks / d.impressions * 100 : null));
+  if (ant) { const ra = div(ant.value, ant.spend); h += `<div class="tn">Mismo día del período anterior (${fechaCorta(ant.d)}): gasto ${fmtM(ant.spend)} · ROAS ${METRICAS.roas.f(ra)}</div>`; }
+  return esc(h);
+}
 function ejeTicks(max) { const p = Math.pow(10, Math.floor(Math.log10(max || 1))), m = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => max / k <= 2) || 10 * p; return [0, m, 2 * m]; }
 function fmtEje(v) { return v >= 1e6 ? fmtN(v / 1e6, v % 1e6 ? 1 : 0) + " M" : v >= 1e3 ? fmtN(v / 1e3, 0) + " k" : fmtN(v, v < 10 && v % 1 ? 1 : 0); }
 function grafDia(dias, n, f, tipo, fmt, linea) {
@@ -670,15 +701,17 @@ function grafDia(dias, n, f, tipo, fmt, linea) {
     g += `<polyline points="${tramo(0, corte + 1)}" fill="none" stroke="#94a3b8" stroke-width="2"/><polyline points="${tramo(corte, dias.length)}" fill="none" stroke="#6366f1" stroke-width="2.4"/>`;
     g += pts.map((p, i) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${i === dias.length - 1 ? 4 : 2.5}" fill="${i >= corte ? "#6366f1" : "#94a3b8"}"><title>${fechaCorta(dias[i].d)}: ${fmt(v[i])}</title></circle>` : "").join("");
   }
+  g = g.replace(/<title>[^<]*<\/title>/g, "");
   if (linea) g += `<line x1="${L}" x2="${W - 8}" y1="${y(linea)}" y2="${y(linea)}" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - 10}" y="${y(linea) - 5}" font-size="11" fill="#b45309" text-anchor="end">Break-even ${fmtN(linea, 2)}</text>`;
+  g += dias.map((d, i) => `<rect class="hz" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" data-tip="${tipDia(d, i >= corte && i - n >= 0 ? dias[i - n] : null)}"/>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
 }
 function tablaDias(dias) {
   return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">Ver tabla por día</summary><div class="scroll" style="max-height:260px;margin-top:6px"><table><thead><tr><th>Día</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPM</th></tr></thead><tbody>
     ${dias.slice().reverse().map(d => `<tr><td>${fechaCorta(d.d)}</td><td class="num">${fmtM(d.spend)}</td><td class="num">${METRICAS.roas.f(div(d.value, d.spend))}</td><td class="num">${fmtN(d.purchases, 0)}</td><td class="num">${fmtM(d.impressions ? d.spend / d.impressions * 1000 : null)}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
-function barraH(nombre, val, max, txt, sub, click) {
-  return `<div style="display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px;align-items:start;padding:7px 0;${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""}>
+function barraH(nombre, val, max, txt, sub, click, tip) {
+  return `<div ${tip ? `data-tip="${esc(tip)}"` : ""} style="display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px;align-items:start;padding:7px 0;${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""}>
     <div style="font-size:13px;line-height:1.3;overflow-wrap:anywhere">${esc(nombre)}</div>
     <div><div style="display:flex;align-items:center;gap:8px"><div style="height:12px;border-radius:4px;background:#6366f1;width:${Math.max(2, val / (max || 1) * 72)}%"></div><b style="font-size:13px;white-space:nowrap">${txt}</b></div>
     <div style="font-size:12px;color:var(--sub);margin-top:3px">${sub}</div></div></div>`;
@@ -693,13 +726,16 @@ function cajasHome(fs, t) {
     ["Muy malos", "#dc2626", x => x.spend >= umbral && (x.roas || 0) < be * 0.7],
     ["Regulares", "#ca8a04", x => x.spend >= umbral], ["En prueba", "#8b5cf6", () => true]];
   const usados = new Set(), carp = cs.map(([n, col, f]) => { const l = fs.filter(x => !usados.has(x.id) && f(x)); l.forEach(x => usados.add(x.id)); return Object.assign(sumar(l), { n, col, cant: l.length }); });
+  const tipG = (titulo, g, extra) => `<div class="tt">${esc(titulo)}</div>` + tipFila("Gasto", fmtM(g.spend)) + tipFila("Parte del gasto", fmtN(g.spend / total * 100, 1) + " %") + tipFila("ROAS", METRICAS.roas.f(g.roas)) +
+    tipFila("Compras", fmtN(g.purchases, 0)) + tipFila("CPA", fmtM(g.cpa)) + tipFila("CTR (enlace)", pct(g.ctr_link)) + tipFila("CPM", fmtM(g.cpm)) + (extra || "");
   const plata = `<div class="box"><h3>Dónde está la plata</h3><p class="desc" style="margin:-4px 0 10px;font-size:12.5px">Cada creativo va a su carpeta por cómo rindió en este período: winner o muy malo desde ${fmtM(umbral)} gastados; abajo de eso, en prueba.</p>
-    <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:10px">${carp.filter(c => c.spend > 0).map(c => `<div title="${c.n}" style="background:${c.col};width:${c.spend / total * 100}%;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;padding-left:6px">${c.spend / total >= .08 ? fmtN(c.spend / total * 100, 0) + "%" : ""}</div>`).join("")}</div>
-    <table><thead><tr><th>Carpeta</th><th class="num">Gasto</th><th class="num">Parte</th><th class="num">ROAS</th></tr></thead><tbody>${carp.map(c => `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.col};margin-right:7px"></i>${c.n} <span style="color:var(--sub);font-size:12px">${c.cant}</span></td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.spend / total * 100, 0)}%</td><td class="num" style="font-weight:600;${roasCol(c.roas)}">${c.roas == null ? "—" : fmtN(c.roas, 2)}</td></tr>`).join("")}</tbody></table></div>`;
+    <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:10px">${carp.filter(c => c.spend > 0).map(c => `<div data-tip="${esc(tipG(c.n, c, tipFila("Creativos", c.cant)))}" style="background:${c.col};width:${c.spend / total * 100}%;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;padding-left:6px">${c.spend / total >= .08 ? fmtN(c.spend / total * 100, 0) + "%" : ""}</div>`).join("")}</div>
+    <table><thead><tr><th>Carpeta</th><th class="num">Gasto</th><th class="num">Parte</th><th class="num">ROAS</th></tr></thead><tbody>${carp.map(c => `<tr data-tip="${esc(tipG(c.n, c, tipFila("Creativos", c.cant)))}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.col};margin-right:7px"></i>${c.n} <span style="color:var(--sub);font-size:12px">${c.cant}</span></td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.spend / total * 100, 0)}%</td><td class="num" style="font-weight:600;${roasCol(c.roas)}">${c.roas == null ? "—" : fmtN(c.roas, 2)}</td></tr>`).join("")}</tbody></table></div>`;
   // Del clic a la compra
   const pasos = [["Clics en el enlace", t.clicks, "por clic"], ["Vistas de la landing", t.lpv, "por visita"], ["Carritos", t.atc, "por carrito"], ["Pagos iniciados", t.ic, "por pago"], ["Compras", t.purchases, "CPA"]].filter(p => p[1] > 0);
   const embudo = `<div class="box"><h3>Del clic a la compra</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">${fmtN(t.impressions, 0)} impresiones · CPM ${fmtM(t.cpm)}. Cuánto pasa de un paso al otro y cuánto cuesta cada uno.</p>
-    ${pasos.length ? pasos.map((p, i) => barraH(p[0], p[1], pasos[0][1], fmtN(p[1], 0), `${fmtM(t.spend / p[1])} ${p[2]}${i ? ` · ${fmtN(p[1] / pasos[i - 1][1] * 100, 1)} % del paso anterior` : ""}`)).join("") : `<div class="vacio">Sin clics en el período.</div>`}</div>`;
+    ${pasos.length ? pasos.map((p, i) => barraH(p[0], p[1], pasos[0][1], fmtN(p[1], 0), `${fmtM(t.spend / p[1])} ${p[2]}${i ? ` · ${fmtN(p[1] / pasos[i - 1][1] * 100, 1)} % del paso anterior` : ""}`, null,
+      `<div class="tt">${p[0]}</div>` + tipFila("Cantidad", fmtN(p[1], 0)) + tipFila("Costo", fmtM(t.spend / p[1])) + (i ? tipFila("Pasa del paso anterior", fmtN(p[1] / pasos[i - 1][1] * 100, 1) + " %") + tipFila("De cada 100 clics", fmtN(p[1] / pasos[0][1] * 100, 1)) : tipFila("De cada 100 impresiones", fmtN(p[1] / (t.impressions || 1) * 100, 2))))).join("") : `<div class="vacio">Sin clics en el período.</div>`}</div>`;
   // Prospección (frecuencia baja)
   // El corte de frecuencia se ajusta a la cuenta (con períodos largos la frecuencia sube sola): el 25 % más bajo, entre 1,15 y 1,30
   const umP = Math.max(cpaCta || 0, total * 0.005), fq = fs.filter(x => x.frecuencia != null && x.spend >= umP).map(x => x.frecuencia).sort((a, b) => a - b);
@@ -710,13 +746,15 @@ function cajasHome(fs, t) {
     <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;letter-spacing:-.02em">${fmtN(tp.spend / total * 100, 0)}%</b><span style="color:var(--sub)">del gasto</span></div>
     <div style="height:8px;border-radius:5px;background:#e4e4e7;margin:8px 0 12px"><div style="height:8px;border-radius:5px;background:#6366f1;width:${Math.min(100, tp.spend / total * 100)}%"></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px"><div>Prospectan<br><b style="color:var(--txt);font-size:14px">${pros.length} (${pros.filter(x => x.activos > 0).length} activos)</b></div><div>ROAS<br><b style="font-size:14px;${roasCol(tp.roas)}">${tp.roas == null ? "—" : fmtN(tp.roas, 2)}</b></div><div>Costo por carrito<br><b style="color:var(--txt);font-size:14px">${fmtM(tp.costo_atc)}</b></div></div>
-    ${pros.slice(0, 4).map(x => barraH(x.nombre, x.spend, pros[0].spend, fmtM(x.spend), `ROAS ${x.roas == null ? "—" : fmtN(x.roas, 2)} · frecuencia ${fmtN(x.frecuencia, 2)}`, `detalleId(${esc(JSON.stringify(x.id))})`)).join("") || `<div class="vacio">Ningún creativo prospectando con ese gasto.</div>`}</div>`;
+    ${pros.slice(0, 4).map(x => barraH(x.nombre, x.spend, pros[0].spend, fmtM(x.spend), `ROAS ${x.roas == null ? "—" : fmtN(x.roas, 2)} · frecuencia ${fmtN(x.frecuencia, 2)}`, `detalleId(${esc(JSON.stringify(x.id))})`,
+      tipG(x.nombre, x, tipFila("Frecuencia", fmtN(x.frecuencia, 2)) + tipFila("Hook rate", pct(x.hook_rate)) + tipFila("Costo por carrito", fmtM(x.costo_atc)) + `<div class="tn">Clic para abrir el creativo</div>`))).join("") || `<div class="vacio">Ningún creativo prospectando con ese gasto.</div>`}</div>`;
   // Ángulos
   const clave = fs.some(x => x.tags?.angulo) ? "angulo" : "tema_mensaje";
   const ang = agruparPor(fs, x => x.tags?.[clave]).filter(g => g.clave !== "(sin etiqueta)").sort((a, b) => b.spend - a.spend).slice(0, 6);
   const angs = `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${clave === "angulo" ? "Ángulos" : "Temas de mensaje"}</h3><a href="javascript:void 0" onclick="ir('${PATRONES[clave] ? "p:" + clave : "temas"}')" style="font-size:12.5px">Ver todos</a></div>
     <p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Los motivos de compra con más gasto en este período (los etiqueta la IA).</p>
-    ${ang.length ? ang.map(g => barraH(g.clave, g.spend, ang[0].spend, fmtM(g.spend), `ROAS ${g.roas == null ? "—" : fmtN(g.roas, 2)} · ${fmtN(g.purchases, 0)} compras · ${g.n} creativo${g.n === 1 ? "" : "s"}`)).join("") : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}</div>`;
+    ${ang.length ? ang.map(g => barraH(g.clave, g.spend, ang[0].spend, fmtM(g.spend), `ROAS ${g.roas == null ? "—" : fmtN(g.roas, 2)} · ${fmtN(g.purchases, 0)} compras · ${g.n} creativo${g.n === 1 ? "" : "s"}`, null,
+      tipG(g.clave, g, tipFila("Creativos", g.n) + tipFila("Acierto", fmtN(g.acierto * 100, 0) + " %") + tipFila("Frecuencia", fmtN(g.frecuencia, 2))))).join("") : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}</div>`;
   return `<div class="grid2 g11">${plata}${embudo}</div><div class="grid2 g11">${prosp}${angs}</div>`;
 }
 function pantallaHome() {
@@ -731,7 +769,7 @@ function pantallaHome() {
     const mx = Math.max(...v), mn = Math.min(...v), r = mx - mn || 1, W = 200, H = 42;
     const pts = v.map((y, i) => [i / (v.length - 1) * W, H - 4 - (y - mn) / r * (H - 14)]);
     const l = pts.map(p => p.map(z => z.toFixed(1)).join(",")).join(" "), id = "g" + color.slice(1);
-    return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#${id})"/><polyline points="${l}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
+    return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#${id})"/><polyline points="${l}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${v.length === serie.length ? serie.map((d, i) => `<rect class="hz" x="${(i - .5) / (v.length - 1) * W}" y="0" width="${W / (v.length - 1)}" height="${H}" data-tip="${tipDia(d)}"/>`).join("") : ""}</svg>`; };
   const hk = (tit, color, v, m, menor, sp) => `<div class="hk"><div class="t"><i style="background:${color}"></i>${tit}</div><div class="v">${v}</div><div class="hpie">${pie(m, menor)}</div>${sp ? `<div class="sp-pad"></div>${sp}` : ""}</div>`;
   const roasOk = t.roas != null && t.roas >= be, rmax = Math.max(be * 2, (t.roas || 0) * 1.1);
   const hkRoas = `<div class="hk ${t.roas == null ? "" : roasOk ? "ok" : "mal"}"><div class="t"><i style="background:${roasOk ? "#16a34a" : "#dc2626"}"></i>ROAS</div>
