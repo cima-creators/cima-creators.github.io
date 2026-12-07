@@ -151,6 +151,8 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .cerrar{float:right}
 .aviso{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
 .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.grid2.g11{grid-template-columns:1fr 1fr;margin-bottom:16px;align-items:stretch}
+@media(max-width:900px){.grid2.g11{grid-template-columns:1fr}}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
 .box h3{margin:0 0 10px;font-size:14px}
@@ -562,7 +564,7 @@ function sombra(m, v, fs) {
   return top >= .9 ? "verde3" : top >= .75 ? "verde2" : top >= .6 ? "verde1" : "";
 }
 function sumar(lista) {
-  const t = { spend: 0, value: 0, purchases: 0, impressions: 0, reach: 0, clicks: 0, atc: 0, ic: 0, v3: 0, thru: 0, p25: 0, p50: 0, p75: 0, p100: 0 };
+  const t = { spend: 0, value: 0, purchases: 0, impressions: 0, reach: 0, clicks: 0, lpv: 0, atc: 0, ic: 0, v3: 0, thru: 0, p25: 0, p50: 0, p75: 0, p100: 0 };
   for (const x of lista) for (const k in t) t[k] += x[k] || 0;
   return calcular(t);
 }
@@ -649,6 +651,74 @@ function rangoPeriodo() { if (est.preset === "today") return [inicioDia(0), Infi
 // "Hoy" está a medio día: gasto, facturación y compras no se comparan contra el día entero de ayer
 const parcial = () => est.preset === "today" || (est.preset === "this_month" && DIAS.this_month === 1), SUMABLES = ["spend", "value", "purchases"];
 const vsAntes = n => est.preset === "this_month" ? "vs. los mismos días del mes pasado" : n === 1 ? "vs. el día anterior" : `vs. los ${n} días anteriores`;
+// ── Home v2 (7/12): gráficos por día con el período anterior, dónde está la plata, embudo, prospección y ángulos ──
+function ejeTicks(max) { const p = Math.pow(10, Math.floor(Math.log10(max || 1))), m = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => max / k <= 2) || 10 * p; return [0, m, 2 * m]; }
+function fmtEje(v) { return v >= 1e6 ? fmtN(v / 1e6, v % 1e6 ? 1 : 0) + " M" : v >= 1e3 ? fmtN(v / 1e3, 0) + " k" : fmtN(v, v < 10 && v % 1 ? 1 : 0); }
+function grafDia(dias, n, f, tipo, fmt, linea) {
+  const v = dias.map(f); if (dias.length < 2 || v.every(x => x == null)) return `<div class="vacio">Todavía no hay días para graficar.</div>`;
+  const W = 560, H = 190, L = 44, B = 22, T = 8, iw = W - L - 8, ih = H - B - T;
+  const mx = Math.max(...v.filter(x => x != null), linea || 0) * 1.08 || 1, tk = ejeTicks(mx), top = tk[2];
+  const y = val => T + ih - Math.min(1, val / top) * ih, bw = iw / dias.length, x = i => L + i * bw + bw / 2, corte = dias.length - n;
+  let g = `<rect x="${L + corte * bw}" y="${T}" width="${n * bw}" height="${ih}" fill="#eef2ff" rx="4"/>`;
+  g += tk.map(k => `<line x1="${L}" x2="${W - 8}" y1="${y(k)}" y2="${y(k)}" stroke="#e4e4e7"/><text x="${L - 6}" y="${y(k) + 4}" font-size="10.5" fill="#71717a" text-anchor="end">${fmtEje(k)}</text>`).join("");
+  const paso = Math.max(1, Math.ceil(dias.length / 6));
+  g += dias.map((d, i) => (dias.length - 1 - i) % paso ? "" : `<text x="${x(i)}" y="${H - 6}" font-size="10.5" fill="#71717a" text-anchor="middle">${fechaCorta(d.d)}</text>`).join("");
+  if (tipo === "barras") g += dias.map((d, i) => v[i] == null ? "" : `<rect x="${x(i) - bw * .36}" y="${y(v[i])}" width="${bw * .72}" height="${T + ih - y(v[i])}" rx="3" fill="${i >= corte ? "#6366f1" : "#cbd5e1"}"><title>${fechaCorta(d.d)}: ${fmt(v[i])}</title></rect>`).join("");
+  else {
+    const pts = v.map((val, i) => val == null ? null : [x(i), y(val)]);
+    const tramo = (a, b) => pts.slice(a, b).filter(Boolean).map(p => p.map(z => z.toFixed(1)).join(",")).join(" ");
+    g += `<polyline points="${tramo(0, corte + 1)}" fill="none" stroke="#94a3b8" stroke-width="2"/><polyline points="${tramo(corte, dias.length)}" fill="none" stroke="#6366f1" stroke-width="2.4"/>`;
+    g += pts.map((p, i) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${i === dias.length - 1 ? 4 : 2.5}" fill="${i >= corte ? "#6366f1" : "#94a3b8"}"><title>${fechaCorta(dias[i].d)}: ${fmt(v[i])}</title></circle>` : "").join("");
+  }
+  if (linea) g += `<line x1="${L}" x2="${W - 8}" y1="${y(linea)}" y2="${y(linea)}" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - 10}" y="${y(linea) - 5}" font-size="11" fill="#b45309" text-anchor="end">Break-even ${fmtN(linea, 2)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
+}
+function tablaDias(dias) {
+  return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">Ver tabla por día</summary><div class="scroll" style="max-height:260px;margin-top:6px"><table><thead><tr><th>Día</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPM</th></tr></thead><tbody>
+    ${dias.slice().reverse().map(d => `<tr><td>${fechaCorta(d.d)}</td><td class="num">${fmtM(d.spend)}</td><td class="num">${METRICAS.roas.f(div(d.value, d.spend))}</td><td class="num">${fmtN(d.purchases, 0)}</td><td class="num">${fmtM(d.impressions ? d.spend / d.impressions * 1000 : null)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+function barraH(nombre, val, max, txt, sub, click) {
+  return `<div style="display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px;align-items:start;padding:7px 0;${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""}>
+    <div style="font-size:13px;line-height:1.3;overflow-wrap:anywhere">${esc(nombre)}</div>
+    <div><div style="display:flex;align-items:center;gap:8px"><div style="height:12px;border-radius:4px;background:#6366f1;width:${Math.max(2, val / (max || 1) * 72)}%"></div><b style="font-size:13px;white-space:nowrap">${txt}</b></div>
+    <div style="font-size:12px;color:var(--sub);margin-top:3px">${sub}</div></div></div>`;
+}
+function cajasHome(fs, t) {
+  const be = est.conexion?.breakEven || 2, total = t.spend || 1;
+  const cpaCta = t.purchases ? t.spend / t.purchases : null, umbral = Math.max(cpaCta ? cpaCta * 3 : 0, total * 0.01);
+  const roasCol = r => r == null ? "" : r >= be * 1.2 ? "color:#16a34a" : r >= be ? "color:#ca8a04" : "color:#dc2626";
+  // Dónde está la plata
+  const cs = [["Winners activos", "#16a34a", x => x.spend >= umbral && (x.roas || 0) >= be && x.activos > 0],
+    ["Winners pausados", "#0284c7", x => x.spend >= umbral && (x.roas || 0) >= be],
+    ["Muy malos", "#dc2626", x => x.spend >= umbral && (x.roas || 0) < be * 0.7],
+    ["Regulares", "#ca8a04", x => x.spend >= umbral], ["En prueba", "#8b5cf6", () => true]];
+  const usados = new Set(), carp = cs.map(([n, col, f]) => { const l = fs.filter(x => !usados.has(x.id) && f(x)); l.forEach(x => usados.add(x.id)); return Object.assign(sumar(l), { n, col, cant: l.length }); });
+  const plata = `<div class="box"><h3>Dónde está la plata</h3><p class="desc" style="margin:-4px 0 10px;font-size:12.5px">Cada creativo va a su carpeta por cómo rindió en este período: winner o muy malo desde ${fmtM(umbral)} gastados; abajo de eso, en prueba.</p>
+    <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:10px">${carp.filter(c => c.spend > 0).map(c => `<div title="${c.n}" style="background:${c.col};width:${c.spend / total * 100}%;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;padding-left:6px">${c.spend / total >= .08 ? fmtN(c.spend / total * 100, 0) + "%" : ""}</div>`).join("")}</div>
+    <table><thead><tr><th>Carpeta</th><th class="num">Gasto</th><th class="num">Parte</th><th class="num">ROAS</th></tr></thead><tbody>${carp.map(c => `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.col};margin-right:7px"></i>${c.n} <span style="color:var(--sub);font-size:12px">${c.cant}</span></td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.spend / total * 100, 0)}%</td><td class="num" style="font-weight:600;${roasCol(c.roas)}">${c.roas == null ? "—" : fmtN(c.roas, 2)}</td></tr>`).join("")}</tbody></table></div>`;
+  // Del clic a la compra
+  const pasos = [["Clics en el enlace", t.clicks, "por clic"], ["Vistas de la landing", t.lpv, "por visita"], ["Carritos", t.atc, "por carrito"], ["Pagos iniciados", t.ic, "por pago"], ["Compras", t.purchases, "CPA"]].filter(p => p[1] > 0);
+  const embudo = `<div class="box"><h3>Del clic a la compra</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">${fmtN(t.impressions, 0)} impresiones · CPM ${fmtM(t.cpm)}. Cuánto pasa de un paso al otro y cuánto cuesta cada uno.</p>
+    ${pasos.length ? pasos.map((p, i) => barraH(p[0], p[1], pasos[0][1], fmtN(p[1], 0), `${fmtM(t.spend / p[1])} ${p[2]}${i ? ` · ${fmtN(p[1] / pasos[i - 1][1] * 100, 1)} % del paso anterior` : ""}`)).join("") : `<div class="vacio">Sin clics en el período.</div>`}</div>`;
+  // Prospección (frecuencia baja)
+  // El corte de frecuencia se ajusta a la cuenta (con períodos largos la frecuencia sube sola): el 25 % más bajo, entre 1,15 y 1,30
+  const umP = Math.max(cpaCta || 0, total * 0.005), fq = fs.filter(x => x.frecuencia != null && x.spend >= umP).map(x => x.frecuencia).sort((a, b) => a - b);
+  const corteF = Math.min(1.3, Math.max(1.15, fq.length ? fq[Math.floor(fq.length * .25)] : 1.15));
+  const pros = fs.filter(x => x.frecuencia != null && x.frecuencia <= corteF && x.spend >= umP).sort((a, b) => b.spend - a.spend), tp = sumar(pros);
+  const prosp = `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Prospección</h3><a href="javascript:void 0" onclick="ir('r:frecuencia')" style="font-size:12.5px">Ver todo</a></div>
+    <p class="desc" style="margin:-4px 0 8px;font-size:12.5px">Creativos con frecuencia de hasta ${fmtN(corteF, 2)} (llegan casi siempre a gente nueva) y más de ${fmtM(umP)} gastados.</p>
+    <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;letter-spacing:-.02em">${fmtN(tp.spend / total * 100, 0)}%</b><span style="color:var(--sub)">del gasto</span></div>
+    <div style="height:8px;border-radius:5px;background:#e4e4e7;margin:8px 0 12px"><div style="height:8px;border-radius:5px;background:#6366f1;width:${Math.min(100, tp.spend / total * 100)}%"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px"><div>Prospectan<br><b style="color:var(--txt);font-size:14px">${pros.length} (${pros.filter(x => x.activos > 0).length} activos)</b></div><div>ROAS<br><b style="font-size:14px;${roasCol(tp.roas)}">${tp.roas == null ? "—" : fmtN(tp.roas, 2)}</b></div><div>Costo por carrito<br><b style="color:var(--txt);font-size:14px">${fmtM(tp.costo_atc)}</b></div></div>
+    ${pros.slice(0, 4).map(x => barraH(x.nombre, x.spend, pros[0].spend, fmtM(x.spend), `ROAS ${x.roas == null ? "—" : fmtN(x.roas, 2)} · frecuencia ${fmtN(x.frecuencia, 2)}`, `detalleId(${esc(JSON.stringify(x.id))})`)).join("") || `<div class="vacio">Ningún creativo prospectando con ese gasto.</div>`}</div>`;
+  // Ángulos
+  const clave = fs.some(x => x.tags?.angulo) ? "angulo" : "tema_mensaje";
+  const ang = agruparPor(fs, x => x.tags?.[clave]).filter(g => g.clave !== "(sin etiqueta)").sort((a, b) => b.spend - a.spend).slice(0, 6);
+  const angs = `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${clave === "angulo" ? "Ángulos" : "Temas de mensaje"}</h3><a href="javascript:void 0" onclick="ir('${PATRONES[clave] ? "p:" + clave : "temas"}')" style="font-size:12.5px">Ver todos</a></div>
+    <p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Los motivos de compra con más gasto en este período (los etiqueta la IA).</p>
+    ${ang.length ? ang.map(g => barraH(g.clave, g.spend, ang[0].spend, fmtM(g.spend), `ROAS ${g.roas == null ? "—" : fmtN(g.roas, 2)} · ${fmtN(g.purchases, 0)} compras · ${g.n} creativo${g.n === 1 ? "" : "s"}`)).join("") : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}</div>`;
+  return `<div class="grid2 g11">${plata}${embudo}</div><div class="grid2 g11">${prosp}${angs}</div>`;
+}
 function pantallaHome() {
   const fs = base(), t = sumar(fs), a = est.datos?.totalAntes ? calcular(Object.assign({}, est.datos.totalAntes)) : null;
   const be = est.conexion?.breakEven || 2, n = DIAS[est.preset];
@@ -672,14 +742,20 @@ function pantallaHome() {
   const [desde, hasta] = rangoPeriodo(), lanzados = fs.filter(f => f.lanzado && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta);
   const top = fs.slice().sort((x, y) => y.spend - x.spend)[0];
   const temas = agruparPor(fs, x => x.tags?.tema_mensaje).filter(g => g.clave !== "(sin etiqueta)").sort((x, y) => y.spend - x.spend).slice(0, 6);
-  const dias = (est.datos?.diaria || []).slice(-Math.max(n, 7));
+  const nP = Math.min(n, 45), dias = (est.datos?.diaria || []).slice(-Math.min(90, Math.max(nP * 2, 14)));
+  const cpmD = d => d.impressions ? d.spend / d.impressions * 1000 : null;
   const atajos = ["mejores", "activos", "lanzamientos", "hooks", "frecuencia", "clics", "copies"];
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
     <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}</div>
-    <div class="grid2">
-      <div class="box"><h3>Gasto y ROAS por día</h3>${grafico(dias)}</div>
+    <div class="grid2 g11">
+      <div class="box"><h3>ROAS por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be)}</div>
+      <div class="box"><h3>Gasto por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM)}${tablaDias(dias)}</div>
+    </div>
+    ${cajasHome(fs, t)}
+    <div class="grid2 g11">
+      <div class="box"><h3>CPM por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Cuánto cuesta mostrar el anuncio 1.000 veces. Si sube y el ROAS no, la cuenta se está saturando.</p>${grafDia(dias, nP, cpmD, "linea", fmtM)}</div>
       <div class="box"><h3>El creativo de más gasto</h3>${top ? `<div class="fila" onclick='detalleId(${JSON.stringify(top.id)})'><img class="mini" src="${esc(top.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(top.nombre)}</span></div>
         <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi">Gasto<b>${fmtM(top.spend)}</b><small>${delta(top.spend, top.prev?.spend)}</small></div>
         <div class="kpi ${sombra("roas", top.roas, [])}">ROAS<b>${METRICAS.roas.f(top.roas)}</b><small>${top.prev ? delta(top.roas, div(top.prev.value, top.prev.spend)) : ""}</small></div></div>
