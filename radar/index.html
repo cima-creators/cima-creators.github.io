@@ -62,6 +62,9 @@ h2{font-size:18px;margin:30px 0 6px}
 .menu.on{display:block}
 .menu label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .menu label:hover{background:var(--chip)}
+.fcond{display:flex;flex-direction:column;gap:6px;padding:4px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;min-width:250px}
+.fcond select,.fcond input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;width:100%;box-sizing:border-box}
+.fcond .btn{justify-content:center}
 .caja{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .barra .sp{flex:1}
@@ -449,10 +452,10 @@ function aplicarFiltros(p) {
   const f = { preset: "last_14d", minGasto: 0, formatos: TODOS_FMT, ...(INICIO[p] || {}), ...(est.filtros[p] || {}) };
   // Nacho 7/12: «Mejores creativos» abre SIEMPRE en 7 días, por gasto y con gasto mínimo de $300.000 (se puede cambiar, pero al volver a entrar arranca así)
   if (INICIO[p]?.fijo) { f.preset = INICIO[p].preset; f.minGasto = INICIO[p].minGasto; f.minRoas = INICIO[p].minRoas; }
-  est.minRoas = f.minRoas || 0;
+  est.minRoas = f.minRoas || 0; est.conds = (f.conds || []).slice();
   est.preset = PRESETS[f.preset] ? f.preset : "last_14d"; est.minGasto = f.minGasto; est.formatos = f.formatos; if (f.vista) est.vista = f.vista;
 }
-function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista }; guardar("filtros2", est.filtros); }
+function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista, conds: est.conds || [] }; guardar("filtros2", est.filtros); }
 aplicarFiltros(est.pantalla);
 function fmtN(v, d) { return Number(v || 0).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function fmtM(v) { if (v == null || !isFinite(v)) return "—"; return "$ " + fmtN(v, Math.abs(v) >= 1000 ? 0 : 2); }
@@ -579,7 +582,62 @@ function sumar(lista) {
 }
 function base() {
   if (!est.datos) return [];
-  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && f.spend >= est.minGasto && (!est.minRoas || (f.roas || 0) >= est.minRoas));
+  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && f.spend >= est.minGasto && (!est.minRoas || (f.roas || 0) >= est.minRoas) && pasaConds(f));
+}
+// ── Filtros libres (7/12, como el Radar original): cualquier métrica, texto, estado, etiqueta de la IA o fecha de lanzamiento ──
+const CAMPOS_TXT = { nombre: "Nombre del creativo", campana: "Campaña", copy: "Texto del anuncio", titulo: "Titular", link: "Landing" };
+const OPS = { num: [["gt", "mayor a"], ["lt", "menor a"], ["ge", "mayor o igual a"], ["le", "menor o igual a"]], txt: [["has", "contiene"], ["not", "no contiene"]],
+  tag: [["is", "es"], ["isnt", "no es"]], est: [["is", "es"]], fecha: [["after", "después del"], ["before", "antes del"]] };
+function tipoCampo(c) { return METRICAS[c] ? "num" : CAMPOS_TXT[c] ? "txt" : TAGS[c] ? "tag" : c === "estado" ? "est" : c === "lanzado" ? "fecha" : null; }
+function nombreCampo(c) { return METRICAS[c]?.n || CAMPOS_TXT[c] || TAGS[c] || (c === "estado" ? "Estado" : c === "lanzado" ? "Fecha de lanzamiento" : c); }
+function textoCampo(f, c) { return c === "campana" ? (f.campanas || []).join(" · ") : String(f[c] || ""); }
+function pasaConds(f) {
+  for (const k of est.conds || []) {
+    const t = tipoCampo(k.c), v = k.v;
+    if (t === "num") { const x = f[k.c]; if (x == null || !isFinite(x)) return false; if (k.op === "gt" && !(x > v) || k.op === "lt" && !(x < v) || k.op === "ge" && !(x >= v) || k.op === "le" && !(x <= v)) return false; }
+    else if (t === "txt") { const h = textoCampo(f, k.c).toLowerCase().includes(String(v).toLowerCase()); if (k.op === "has" ? !h : h) return false; }
+    else if (t === "tag") { const h = (f.tags?.[k.c] || "") === v; if (k.op === "is" ? !h : h) return false; }
+    else if (t === "est") { const on = f.activos > 0; if ((v === "activo") !== on) return false; }
+    else if (t === "fecha") { if (!f.lanzado) return false; const d = f.lanzado.slice(0, 10); if (k.op === "after" ? d < v : d > v) return false; }
+  }
+  return true;
+}
+function txtCond(k) {
+  const t = tipoCampo(k.c), op = (OPS[t] || []).find(o => o[0] === k.op)?.[1] || "";
+  const val = t === "num" ? (["spend", "cpa", "cpc_link", "cpm", "costo_atc", "purchase_value", "aov"].includes(k.c) ? fmtM(k.v) : fmtN(k.v, k.v % 1 ? 2 : 0) + (["ctr_link", "hook_rate", "hold_rate", "conv_clic", "r25", "r50", "r75", "r100"].includes(k.c) ? " %" : ""))
+    : t === "fecha" ? fechaCorta(k.v) : t === "est" ? (k.v === "activo" ? "Activo" : "Pausado") : "«" + esc(k.v) + "»";
+  return `${esc(nombreCampo(k.c))} ${op} <b>${val}</b>`;
+}
+function sacarCond(i) { est.conds.splice(i, 1); guardarFiltros(); dibujar(); }
+function formCond() {
+  const c = $("#fc-campo")?.value || "frecuencia", t = tipoCampo(c);
+  $("#fc-op").innerHTML = OPS[t].map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+  let val;
+  if (t === "num") val = `<input id="fc-val" type="text" inputmode="decimal" placeholder="${["ctr_link", "hook_rate", "hold_rate"].includes(c) ? "ej. 1,5 (en %)" : c === "frecuencia" ? "ej. 1,3" : "ej. 100000"}">`;
+  else if (t === "txt") val = `<input id="fc-val" type="text" placeholder="texto a buscar">`;
+  else if (t === "tag") { const vs = [...new Set(derivar(est.datos?.filas || []).map(f => f.tags?.[c]).filter(Boolean))].sort(); val = `<select id="fc-val">${vs.map(x => `<option>${esc(x)}</option>`).join("")}</select>`; }
+  else if (t === "est") val = `<select id="fc-val"><option value="activo">Activo</option><option value="pausado">Pausado</option></select>`;
+  else val = `<input id="fc-val" type="date">`;
+  $("#fc-valbox").innerHTML = val;
+  const iv = $("#fc-val"); if (iv && iv.tagName === "INPUT") iv.onkeydown = e => { if (e.key === "Enter") agregarCond(); };
+  setTimeout(() => $("#fc-val")?.focus(), 0);
+}
+function agregarCond() {
+  const c = $("#fc-campo").value, t = tipoCampo(c), op = $("#fc-op").value; let v = $("#fc-val").value;
+  if (t === "num") { v = Number(String(v).replace(/\./g, "").replace(",", ".")); if (!isFinite(v) || String($("#fc-val").value).trim() === "") return; }
+  else if (!String(v).trim()) return;
+  est.conds = [...(est.conds || []), { c, op, v }]; guardarFiltros(); dibujar();
+}
+function menuCond() {
+  const num = Object.keys(METRICAS).filter(m => m !== "seg"), opt = (k, n) => `<option value="${k}">${esc(n)}</option>`;
+  return `<div class="mt">Filtrar por</div>
+    <div class="fcond"><select id="fc-campo" onchange="formCond()">
+      <optgroup label="Métricas">${opt("frecuencia", "Frecuencia")}${num.filter(m => m !== "frecuencia").map(m => opt(m, METRICAS[m].n)).join("")}${opt("seg", "Duración (s)")}</optgroup>
+      <optgroup label="Texto">${Object.entries(CAMPOS_TXT).map(([k, n]) => opt(k, n)).join("")}</optgroup>
+      <optgroup label="Estado y fecha">${opt("estado", "Estado (activo / pausado)")}${opt("lanzado", "Fecha de lanzamiento")}</optgroup>
+      <optgroup label="Etiquetas de la IA">${Object.entries(TAGS).map(([k, n]) => opt(k, n)).join("")}</optgroup></select>
+    <select id="fc-op"></select><span id="fc-valbox"></span>
+    <button class="btn" onclick="agregarCond()">Agregar filtro</button></div>`;
 }
 
 // ── marco ──────────────────────────────────────────────────────────
@@ -638,11 +696,12 @@ function chipsFiltro(extra) {
   const todos = Object.keys(FORMATOS), fuera = todos.filter(k => !est.formatos.includes(k));
   const txtFmt = fuera.length === 0 ? "" : fuera.length === 1 ? `no es <b>${FORMATOS[fuera[0]]}</b>` : est.formatos.length <= 2 ? `es <b>${est.formatos.map(k => FORMATOS[k]).join(" o ")}</b>` : `no es <b>${fuera.map(k => FORMATOS[k]).join(" ni ")}</b>`;
   return `${selectorPeriodo()}${extra || ""}
+    ${(est.conds || []).map((k, i) => `<span class="chip filt">${txtCond(k)}<span class="x" title="Sacar" onclick="event.stopPropagation();sacarCond(${i})">✕</span></span>`).join("")}
     ${est.minRoas ? `<span class="chip filt">ROAS mínimo es <b>${fmtN(est.minRoas, 2)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();est.minRoas=0;dibujar()">✕</span></span>` : ""}
     ${est.minGasto ? `<span class="chip filt" onclick="abrir(event,'mgasto')">Gasto mínimo es <b>${fmtM(est.minGasto)}</b><span class="x" title="Sacar" onclick="event.stopPropagation();setGasto(0)">✕</span>${menuGasto("mgasto")}</span>` : ""}
     ${txtFmt ? `<span class="chip filt" onclick="abrir(event,'mfmt')">Tipo de anuncio ${txtFmt}<span class="x" title="Sacar" onclick="event.stopPropagation();todosFmt()">✕</span>${menuFmt("mfmt")}</span>` : ""}
-    <span class="chip" onclick="abrir(event,'mfil')">＋ Filtro
-      <div class="menu" id="mfil" onclick="event.stopPropagation()">${[0, ...GASTOS].map(v => `<label><input type="radio" name="mfil" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> Gasto mínimo ${v ? fmtM(v) : "— sin mínimo"}</label>`).join("")}
+    <span class="chip" onclick="abrir(event,'mfil');formCond()">＋ Filtro
+      <div class="menu" id="mfil" onclick="event.stopPropagation()">${menuCond()}<div class="mt">Gasto mínimo</div>${[0, ...GASTOS].map(v => `<label><input type="radio" name="mfil" ${est.minGasto === v ? "checked" : ""} onchange="setGasto(${v})"> Gasto mínimo ${v ? fmtM(v) : "— sin mínimo"}</label>`).join("")}
       <div class="mt">Tipo de anuncio</div>${Object.entries(FORMATOS).map(([k, v]) => `<label><input type="checkbox" ${est.formatos.includes(k) ? "checked" : ""} onchange="togFmt('${k}',this.checked)"> ${v}</label>`).join("")}</div></span>`;
 }
 function avisos() {
@@ -1111,7 +1170,7 @@ function pantallaLanzamientos() {
   if (!d || !d.filas.length) return cab + `</div><div class="vacio">Cargando los lanzamientos…</div>`;
   const todos = derivar(d.filas), total = todos.reduce((s_, f) => s_ + f.spend, 0) || 1, umbral = total * 0.02;
   const [desde, hasta] = rangoPeriodo();
-  let fs = todos.filter(f => f.lanzado && est.formatos.includes(f.formato) && f.spend >= est.minGasto && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta);
+  let fs = todos.filter(f => f.lanzado && est.formatos.includes(f.formato) && f.spend >= est.minGasto && +new Date(f.lanzado) >= desde && +new Date(f.lanzado) < hasta && pasaConds(f));
   const cm = fs.filter(f => f.impressions >= 1000), p90 = (m) => { const v = cm.map(f => f[m]).filter(x => x != null).sort((x, y) => x - y); return v.length >= 5 ? v[Math.floor(v.length * .9)] : Infinity; };
   const tc = p90("ctr_link"), tr = p90("hold_rate");
   for (const f of fs) { f.escalo = f.spend >= umbral; f.gano = f.escalo && (f.roas || 0) >= be;
