@@ -239,7 +239,7 @@ footer .caja{background:var(--glass); border:1px solid var(--line); border-radiu
   <div class="grid" id="gridV"><div class="vacio" style="color:var(--muted);padding:30px">Cargando la biblioteca…</div></div>
 </div>
 <footer>
-  <div class="caja"><b>Fuentes:</b> reportes pro de todas las marcas (Mi Luz, MagneLab, Lagos, Ramón Ramírez, NoxaLab, Drenová sin animados de historia, Paperblanks, Modern Clix, Mente &amp; Propósito, Nala, Valca con sus dos cuentas) · Radar de Giuliano con el historial completo de Lagos y Ramón Ramírez (gasto real por creativo) · Biblioteca del panel de Uniderma (últimos 30 días). Sin estáticos: solo video. Todos los gastos se muestran en u$s: lo gastado en pesos se convierte a u$s 1 = $1.450. El hook rate del Radar es Thumbstop; el de los reportes pro es la métrica del dashboard de cada marca. Algunos links de video de Facebook pueden estar caídos (los anuncios viejos se despublican).</div>
+  <div class="caja"><b>Fuentes:</b> reportes pro de todas las marcas (Mi Luz, MagneLab, Lagos, Ramón Ramírez, NoxaLab, Drenová sin animados de historia, Paperblanks, Modern Clix, Mente &amp; Propósito, Nala, Valca con sus dos cuentas) · Radar de Giuliano con el historial completo de Lagos y Ramón Ramírez (gasto real por creativo) · Biblioteca del panel de Uniderma (últimos 30 días). Sin estáticos: solo video. Todos los gastos se muestran en u$s: lo gastado en pesos se convierte a u$s 1 = $1.550. El hook rate del Radar es Thumbstop; el de los reportes pro es la métrica del dashboard de cada marca. Algunos links de video de Facebook pueden estar caídos (los anuncios viejos se despublican).</div>
   <div class="caja"><b>Regla de la casa:</b> la plantilla da la forma; las palabras salen del VOC de cada marca (método de Mark: cita textual + conteo). El fill-in-the-blank no reemplaza el calco del ganador: lo alimenta.</div>
   <div class="caja"><b>El método (video de referencia):</b> Spencer Pawliw — <a href="https://www.youtube.com/watch?v=C-52QlREUlw" target="_blank" rel="noopener">How 160M+ ad operator actually uses AI</a>, capítulo «Turning 100+ winning ads into hook templates» (min 17:54).</div>
 </footer>
@@ -250,7 +250,7 @@ const IMGS=[{"marca": "Altiér", "titular": "Cuando sumás Dermodeluxe, le das a
 const GH=location.hostname.endsWith('github.io');
 const COLORES={"Llamado al avatar":["#d3c0ff","rgba(124,58,237,.17)"],"Pregunta":["#9cd6f6","rgba(3,105,161,.2)"],"Curiosidad negativa / pattern interrupt":["#ffa6a6","rgba(185,28,28,.18)"],"Confesión personal":["#fab5d8","rgba(190,24,93,.17)"],"Rompe-creencia":["#ffc28e","rgba(194,65,12,.18)"],"Secreto / insider":["#e0c7ff","rgba(109,40,217,.18)"],"Demostración visual":["#93e7bf","rgba(4,120,87,.18)"],"Objeción / comentario":["#84e7f6","rgba(14,116,144,.2)"],"Oferta directa":["#ffe27a","rgba(161,98,7,.2)"],"Si X (condicional)":["#cff087","rgba(77,124,15,.2)"],"Personificación":["#eed3ff","rgba(147,51,234,.17)"],"Fundador a cámara":["#aecdff","rgba(29,78,216,.2)"],"Reto / experimento":["#80e6d8","rgba(15,118,110,.2)"],"Advertencia":["#ffb8b8","rgba(220,38,38,.17)"],"Retargeting":["#ded9d1","rgba(120,113,108,.22)"],"Historia / novela":["#f5b8fd","rgba(162,28,175,.17)"],"Presentación directa":["#ded9d1","rgba(87,83,78,.24)"],"Prueba social":["#84e7f6","rgba(14,116,144,.2)"]};
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const gastoUsd=r=>r.mon==='USD'?r.gasto:r.gasto/1450;
+const gastoUsd=r=>r.mon==='USD'?r.gasto:r.gasto/1550;
 const gastoFmt=r=>'u$s '+Math.round(gastoUsd(r)).toLocaleString('es-AR');
 const hrNum=r=>parseFloat((r.hr||'').replace(',','.'))||0;
 let sel={marcas:new Set(),tipos:new Set()};
@@ -336,7 +336,7 @@ if(IMGS.length){
   ['ordenI','fventasI','fgastoI','froasI'].forEach(id=>document.getElementById(id).addEventListener('change',()=>pintaI()));
   function pintaI(){
     const vm=+document.getElementById('fventasI').value, gm=+document.getElementById('fgastoI').value, rm=+document.getElementById('froasI').value;
-    const gAr=r=>r.mon==='USD'?r.gasto*1450:r.gasto;
+    const gAr=r=>r.mon==='USD'?r.gasto*1550:r.gasto;
     let f=IMGS.filter(r=>(!selI.size||selI.has(r.marca))&&r.ventas>=vm&&gAr(r)>=gm&&r.roas>=rm);
     const o=document.getElementById('ordenI').value;
     f.sort((a,b)=>o==='ventas'?b.ventas-a.ventas:o==='roas'?b.roas-a.roas:gAr(b)-gAr(a));
@@ -352,7 +352,7 @@ if(IMGS.length){
         (r.naming?'<div class="nm">'+esc(r.naming)+'</div>':'')+'</div>';
       d.querySelector('img').onclick=()=>abrirFoto(r.img);
       g.appendChild(d)});
-    document.getElementById('cntI').textContent=f.length+' de '+IMGS.length+' imágenes';
+    document.getElementById('cntI').textContent=f.length+' de '+IMGS.length+' imágenes · u$s '+Math.round(f.reduce((a,r)=>a+gAr(r),0)/1550).toLocaleString('es-AR')+' gastados';
   }
 }
 function vista(k){[['hooks','vista-hooks','tab-hooks'],['imgs','vista-imgs','tab-imgs'],['vids','vista-vids','tab-vids']].forEach(([n,v,t])=>{document.getElementById(v).hidden=n!==k;document.getElementById(t).classList.toggle('on',n===k)})}
