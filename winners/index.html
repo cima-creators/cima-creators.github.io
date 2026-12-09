@@ -298,9 +298,11 @@ function pinta(){
       try{navigator.clipboard.writeText(r.tpl).then(ok).catch(()=>{const s=window.getSelection();const rg=document.createRange();rg.selectNodeContents(b.closest('td').querySelector('.t'));s.removeAllRanges();s.addRange(rg)})}catch(e){}};
     tb.appendChild(tr)});
   document.getElementById('cnt').textContent=f.length+' de '+DATA.length+' hooks';
-  const g=f.reduce((a,r)=>a+gastoUsd(r),0), v=f.reduce((a,r)=>a+r.ventas,0);
+  const v=f.reduce((a,r)=>a+r.ventas,0);
+  const gImgU=r=>r.mon==='USD'?r.gasto:r.gasto/1550;   // 1 solo número para TODO el reporte (Nacho): hooks + estáticos
+  const gTot=DATA.reduce((a,r)=>a+gastoUsd(r),0)+IMGS.reduce((a,r)=>a+gImgU(r),0);
   document.getElementById('stats').innerHTML=
-    '<div class="stat"><div class="l">Gasto detrás de estos hooks</div><div class="v">u$s '+Math.round(g).toLocaleString('es-AR')+'</div></div>'+
+    '<div class="stat"><div class="l">Gasto total del reporte · hooks + estáticos</div><div class="v">u$s '+Math.round(gTot).toLocaleString('es-AR')+'</div></div>'+
     '<div class="stat"><div class="l">Ventas que trajeron</div><div class="v">'+v.toLocaleString('es-AR')+'</div></div>'+
     '<div class="stat"><div class="l">Marcas</div><div class="v">'+new Set(f.map(r=>r.marca)).size+'</div></div>'+
     '<div class="stat"><div class="l">Tipos de hook</div><div class="v">'+new Set(f.map(r=>r.tipo)).size+'</div></div>';
