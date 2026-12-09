@@ -31,3 +31,5 @@ jobs:
           path: .
       - id: d
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000   # el sitio pesa ~3 GB: el deploy tarda más de los 10 min por defecto
