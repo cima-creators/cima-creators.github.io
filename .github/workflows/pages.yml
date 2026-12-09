@@ -1,8 +1,8 @@
 # Publica cima-creators.github.io con fila (9/12/2026, chat «Guiones · Altiér», OK de Nacho).
-# El builder «legacy» cancelaba el deploy en curso con cada push; con chats y bots pusheando cada 2-3 min y deploys de ~4,5 min
-# no terminaba ninguno. cancel-in-progress: false → el que corre termina y queda en espera solo el último push.
-# Para activarlo: (1) `gh auth refresh -h github.com -s workflow` (Nacho, en el navegador) · (2) copiar a
-# multicuenta/_links/.github/workflows/pages.yml y pushear · (3) gh api -X PUT repos/cima-creators/cima-creators.github.io/pages -f build_type=workflow
+# El builder «legacy» cancelaba el deploy en curso con cada push; con chats y bots pusheando cada 2-3 min no terminaba ninguno.
+# cancel-in-progress: false → el que corre termina y queda en espera solo el último push. Dos jobs (armar → publicar), como la
+# plantilla oficial de GitHub: con un solo job, deploy-pages a veces no encontraba el artefacto recién subido.
+# 🛑 Nada de videos en este repo (.gitignore *.mp4): Pages tiene tope de 1 GB; los videos de las Salas van por Firebase Storage.
 name: Publicar Pages
 on:
   push:
@@ -16,10 +16,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
+  armar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +26,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+  publicar:
+    needs: armar
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: d
         uses: actions/deploy-pages@v4
         with:
-          timeout: 1800000   # el sitio pesa ~3 GB: el deploy tarda más de los 10 min por defecto
+          timeout: 600000
