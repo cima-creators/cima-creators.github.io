@@ -1,0 +1,5 @@
+
+# Videos NO van al repo de Pages (rompen el build >1GB): van a Firebase Storage
+*/guiones/v/*.mp4
+**/guiones/v/*.mp4
+*.mp4
