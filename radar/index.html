@@ -666,7 +666,7 @@ function arrSobre(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b
   const r = b.getBoundingClientRect(), abajo = ev.clientY > r.top + r.height / 2; b.classList.toggle("arr-b", abajo); b.classList.toggle("arr-a", !abajo); }
 function arrSoltar(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b.dataset.g !== _arr.dataset.g) return; ev.preventDefault();
   const abajo = b.classList.contains("arr-b"); b.classList.remove("arr-a", "arr-b"); b.parentNode.insertBefore(_arr, abajo ? b.nextSibling : b);
-  guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => x.dataset.id.replace(/^[rpn]:/, ""))); }
+  guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => b.dataset.g === "top" ? x.dataset.id : x.dataset.id.replace(/^[rpn]:/, ""))); }
 function arrFin() { if (_arr) _arr.classList.remove("arr-mov"); document.querySelectorAll(".arr-a,.arr-b").forEach(x => x.classList.remove("arr-a", "arr-b")); _arr = null; }
 function navBtn(id, e, t) { if (!visible(id)) return ""; return `<button class="nav ${est.pantalla === id ? "on" : ""} ${ocultos().includes(id) ? "oc" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}${ojo(id)}</button>`; }
 function marco(contenido, titulo) {
@@ -676,7 +676,7 @@ function marco(contenido, titulo) {
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
     <button class="nav" style="color:var(--sub);font-size:12px" onclick="togEditMenu()" title="Elegir qué reportes se ven en el menú"><span class="e">${est.editMenu ? "✓" : "👁"}</span>${est.editMenu ? "Listo (tocá el ojo de cada uno)" : ocultos().length ? `Mostrar / ocultar reportes <small>${ocultos().length} ocultos</small>` : "Mostrar / ocultar reportes"}</button>
-    ${navBtn("home", "🏠", "Home")}${navBtn("r:tendencia", "📅", "Tendencia semanal")}${navBtn("salud", "🩺", "Salud de la cuenta")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
+    <div>${enOrden("top", ["home", "n:perf", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
     ${enOrden("grp", ["rep", "pat", "nm"]).map(g => bloqueGrupo(g)).join("")}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     ${navBtn("embudo", "🧲", "Embudo de la tienda")}`)}
@@ -1181,13 +1181,21 @@ function tarjetaHit(fs) {
   const be = est.conexion?.breakEven || 2, u = umb(), c = { MEGA: 0, WINNER: 0, ACEPTABLE: 0, PROMESA: 0 };
   for (const f of fs) { const n = nivel(f); if (n) c[n]++; }
   const hit = fs.length ? (c.MEGA + c.WINNER + c.ACEPTABLE) / fs.length : 0, win = fs.length ? (c.MEGA + c.WINNER) / fs.length : 0;
-  const inp = (k, v) => `<input style="width:110px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
-  return `<div class="caja" style="padding:14px 16px;margin:14px 0"><div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
-    <div><div style="font-size:12px;color:var(--sub)">Hit rate (aceptable o más)</div><b style="font-size:30px">${fmtN(hit * 100, 1)} %</b></div>
-    <div><div style="font-size:12px;color:var(--sub)">Win rate (WINNER o MEGA)</div><b style="font-size:30px">${fmtN(win * 100, 1)} %</b></div>
-    <div style="font-size:13px">${["MEGA", "WINNER", "ACEPTABLE", "PROMESA"].map(n => `<span class="chipe" style="background:${NIV_COLOR[n]}1a;color:${NIV_COLOR[n]};font-weight:600;margin-right:6px">${n} ${c[n]}</span>`).join("")}<span class="mas">de ${fs.length} creativos</span></div></div>
-    <div style="font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.9">Aceptable: gasto ≥ ${inp("acept", u.acept)} y ROAS ≥ break-even (${fmtN(be, 2)}) · WINNER: gasto ≥ ${inp("win", u.win)} y ROAS ≥ break-even × ${inp("x", u.x)} (= ${fmtN(be * u.x, 2)}) · MEGA: gasto ≥ ${inp("mega", u.mega)}<br>
-    Promesa = ROAS arriba del break-even con poco gasto: darle presupuesto para confirmar. El gasto es el del período elegido arriba.</div></div>`;
+  const inp = (k, v) => `<input style="width:105px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
+  const grande = (t, v, sub) => `<div style="flex:1;min-width:150px"><div style="font-size:12.5px;color:var(--sub)">${t}</div><b style="font-size:32px;letter-spacing:-.02em">${fmtN(v * 100, 1)} %</b><div style="font-size:12px;color:var(--sub)">${sub}</div></div>`;
+  const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
+  return `<div class="caja" style="padding:16px 18px;margin:14px 0">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+      ${grande("Hit rate", hit, "llegaron a aceptable o más")}${grande("Win rate", win, "llegaron a WINNER o MEGA")}
+      <div style="flex:2;min-width:260px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${nv("MEGA", "MEGA")}${nv("WINNER", "WINNER")}${nv("ACEPTABLE", "ACEPTABLE")}${nv("PROMESA", "PROMESA")}</div></div>
+    <div style="font-size:12px;color:var(--sub);margin-top:10px">Sobre ${fmtN(fs.length, 0)} creativos con gasto en el período elegido.</div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">⚙️ Qué cuenta como cada nivel</summary>
+      <table style="margin-top:8px;max-width:620px"><thead><tr><th>Nivel</th><th class="num">Gasto mínimo</th><th class="num">ROAS mínimo</th></tr></thead><tbody>
+        <tr><td><b style="color:${NIV_COLOR.ACEPTABLE}">Aceptable</b></td><td class="num">${inp("acept", u.acept)}</td><td class="num">break-even · ${fmtN(be, 2)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.WINNER}">WINNER</b></td><td class="num">${inp("win", u.win)}</td><td class="num">break-even × ${inp("x", u.x)} = ${fmtN(be * u.x, 2)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.MEGA}">MEGA</b></td><td class="num">${inp("mega", u.mega)}</td><td class="num">el del WINNER · ${fmtN(be * u.x, 2)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.PROMESA}">Promesa</b></td><td class="num">menos que aceptable</td><td class="num">break-even, con 2+ compras</td></tr></tbody></table>
+      <div style="font-size:12px;color:var(--sub);margin-top:6px">Promesa = buen ROAS con poca plata: darle presupuesto para confirmar. Los cambios quedan guardados en este navegador.</div></details></div>`;
 }
 
 // ── Naming completo (lo que tenía el reporte de naming) ──
@@ -1205,7 +1213,7 @@ function pantallaNamingPerf(fs) {
       <polyline fill="none" stroke="#16a34a" stroke-width="2" points="${ks.map((k, i) => x(i) + "," + yH(lz[k].a / lz[k].n)).join(" ")}"/>${ks.map((k, i) => `<circle cx="${x(i)}" cy="${yH(lz[k].a / lz[k].n)}" r="4" fill="#16a34a"/><text x="${x(i)}" y="${yH(lz[k].a / lz[k].n) - 8}" text-anchor="middle" fill="#16a34a" font-weight="600">${fmtN(lz[k].a / lz[k].n * 100, 0)}%</text>`).join("")}</svg></div>` : "";
   const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano"), sS = sin.reduce((s, f) => s + f.spend, 0);
   return `<h1>📊 Performance del naming</h1><p class="desc">Métricas clave, hit rate por mes y qué hacer esta semana, sacado del naming de ${esc(est.nm.marca)}.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
-    <div class="kpis">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["CTR", pct(t.ctr_link)], ["CPM", fmtM(t.cpm)], ["CVR (compras / clics)", pct(t.conv_clic)], ["Creativos", fmtN(fs.length, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     ${tarjetaHit(fs)}<!--C-->${graf}
     <h2>Qué hacer esta semana</h2><p class="desc">Sale solo del naming y de los niveles de ganador.</p><div class="caja" style="padding:6px 18px"><ol style="line-height:1.6">${accionesNaming(fs).map(x => `<li style="margin:8px 0">${x}</li>`).join("") || "<li>Sin datos suficientes.</li>"}</ol></div>
     ${sin.length ? `<h2>Sin naming bien puesto</h2><p class="desc">${sin.length} creativos (${fmtN(t.spend ? sS / t.spend * 100 : 0, 0)} % del gasto). Ángulo, persona, formato y awareness los completa la IA; creadora, guion y batch se pierden. Lista completa en <a href="#" onclick="ir('n:control');return false">Control de naming</a>.</p>` : ""}`;
@@ -1297,7 +1305,7 @@ function pantallaNamingPrincipal(fs) {
   return `<h1>🏷️ Naming</h1><p class="desc">El reporte de naming de ${esc(est.nm.marca)} adentro del Radar: hit rate, ranking, cortes por cada campo del nombre, cruce y qué hacer. ${sin.length ? `${sin.length} de ${fs.length} creativos no tienen el naming puesto: sus campos los completa la IA (<a href="#" onclick="ir('n:control');return false">ver cuáles</a>).` : ""}</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>
     ${tarjetaHit(fs)}
-    <div class="kpis">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["CPM", fmtM(t.cpm)], ["CVR", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     <h2>Ranking de creativos</h2>${despues(pantallaNamingRanking(fs))}
     <h2>Cortes por naming</h2><p class="desc">Gasto, winners y hit rate por cada código. Tocá una fila para ver los creativos. Todos los campos tienen su pantalla en el menú.</p>
     <div class="grid2 g11">${cortes.map(k => tarjetaCorte(fs, k)).join("")}</div>
@@ -1311,7 +1319,7 @@ function bloqueGrupo(g) {
   const flechas = est.editMenu ? `<span style="float:right;margin-top:-22px;position:relative;z-index:2"><button class="btn" style="padding:0 6px;font-size:11px" onclick="event.stopPropagation();moverGrupo('${g}',-1)">▲</button> <button class="btn" style="padding:0 6px;font-size:11px" onclick="event.stopPropagation();moverGrupo('${g}',1)">▼</button></span>` : "";
   if (g === "rep") return grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join("")) + flechas;
   if (g === "pat") { const it = enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""); return it ? grupo("pat", "Patrones creativos", it) + flechas : ""; }
-  if (g === "nm" && est.nm) return grupo("nm", "Naming", enOrden("nm", ["perf", "ranking", ...nmSlots(), "cruce", "audiencia", "dicc", "control", ...(INTERNO ? ["nuestros"] : [])]).map(k => { const X = NM_EXTRA[k]; return navArr("nm", "n:" + k, X ? X[0] : NM_EMOJI[k] || "🏷️", X ? X[1] : nmNombre(k)); }).join("")) + flechas;
+  if (g === "nm" && est.nm) return grupo("nm", "Naming", enOrden("nm", ["ranking", ...nmSlots(), "cruce", "audiencia", "dicc", "control", ...(INTERNO ? ["nuestros"] : [])]).map(k => { const X = NM_EXTRA[k]; return navArr("nm", "n:" + k, X ? X[0] : NM_EMOJI[k] || "🏷️", X ? X[1] : nmNombre(k)); }).join("")) + flechas;
   return "";
 }
 function moverGrupo(g, d) { const o = enOrden("grp", ["rep", "pat", "nm"]), i = o.indexOf(g), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; guardar("orden_grp", o); dibujar(); }
