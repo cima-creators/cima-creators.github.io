@@ -675,12 +675,10 @@ function marco(contenido, titulo) {
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
     <button class="nav" style="color:var(--sub);font-size:12px" onclick="togEditMenu()" title="Elegir qué reportes se ven en el menú"><span class="e">${est.editMenu ? "✓" : "👁"}</span>${est.editMenu ? "Listo (tocá el ojo de cada uno)" : ocultos().length ? `Mostrar / ocultar reportes <small>${ocultos().length} ocultos</small>` : "Mostrar / ocultar reportes"}</button>
-    ${navBtn("home", "🏠", "Home")}${navBtn("salud", "🩺", "Salud de la cuenta")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
-    ${grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES)).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join(""))}
-    ${grupo("pat", "Patrones creativos", enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""))}
-    ${est.nm ? grupo("nm", "Naming", enOrden("nm", ["perf", "ranking", ...nmSlots(), "cruce", "audiencia", "dicc", "control", ...(INTERNO ? ["nuestros"] : [])]).map(k => { const X = NM_EXTRA[k]; return navArr("nm", "n:" + k, X ? X[0] : NM_EMOJI[k] || "🏷️", X ? X[1] : nmNombre(k)); }).join("")) : ""}
+    ${navBtn("home", "🏠", "Home")}${navBtn("r:tendencia", "📅", "Tendencia semanal")}${navBtn("salud", "🩺", "Salud de la cuenta")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
+    ${enOrden("grp", ["rep", "pat", "nm"]).map(g => bloqueGrupo(g)).join("")}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
-    <button class="nav" disabled><span class="e">🧲</span>Embudo de la tienda <small>pronto</small></button>`)}
+    ${navBtn("embudo", "🧲", "Embudo de la tienda")}`)}
     <div class="pie">${est.conexion?.usuario ? "Conectado como <b>" + esc(est.conexion.usuario) + "</b><br>" : ""}Radar · CIMA UGC</div>
   </aside>
   <main>
@@ -1306,6 +1304,40 @@ function pantallaNamingPrincipal(fs) {
     ${despues(pantallaNamingPerf(fs))}`;
 }
 
+
+// Grupos del menú ordenables (10/12): Reportes · Patrones creativos · Naming, con ▲▼ en modo editar (👁)
+function bloqueGrupo(g) {
+  const flechas = est.editMenu ? `<span style="float:right;margin-top:-22px;position:relative;z-index:2"><button class="btn" style="padding:0 6px;font-size:11px" onclick="event.stopPropagation();moverGrupo('${g}',-1)">▲</button> <button class="btn" style="padding:0 6px;font-size:11px" onclick="event.stopPropagation();moverGrupo('${g}',1)">▼</button></span>` : "";
+  if (g === "rep") return grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join("")) + flechas;
+  if (g === "pat") { const it = enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""); return it ? grupo("pat", "Patrones creativos", it) + flechas : ""; }
+  if (g === "nm" && est.nm) return grupo("nm", "Naming", enOrden("nm", ["perf", "ranking", ...nmSlots(), "cruce", "audiencia", "dicc", "control", ...(INTERNO ? ["nuestros"] : [])]).map(k => { const X = NM_EXTRA[k]; return navArr("nm", "n:" + k, X ? X[0] : NM_EMOJI[k] || "🏷️", X ? X[1] : nmNombre(k)); }).join("")) + flechas;
+  return "";
+}
+function moverGrupo(g, d) { const o = enOrden("grp", ["rep", "pat", "nm"]), i = o.indexOf(g), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; guardar("orden_grp", o); dibujar(); }
+// Ocultos de entrada (Nacho 10/12): copies, duración, landings, tipos y todos los patrones creativos. Se vuelven a mostrar con el 👁.
+(function () { if (leer("ocultos_v", 0) >= 2) return; const o = new Set(leer("ocultos", [])); ["r:copies", "r:duracion", "r:landings", "r:tipos", "temas", ...Object.keys(PATRONES).map(k => "p:" + k)].forEach(x => o.add(x)); guardar("ocultos", [...o]); guardar("ocultos_v", 2); })();
+// Embudo de la tienda con los eventos del píxel de Meta (impresión → clic → visita a la landing → carrito → checkout → compra)
+function pantallaEmbudo() {
+  const fs = base(), t = sumar(fs), a = est.datos?.totalAntes ? calcular(Object.assign({}, est.datos.totalAntes)) : null, be = est.conexion?.breakEven || 2;
+  const pasos = [["Impresiones", "impressions"], ["Clics en el enlace", "clicks"], ["Visitas a la landing", "lpv"], ["Agregaron al carrito", "atc"], ["Iniciaron el pago", "ic"], ["Compraron", "purchases"]];
+  const max = t.impressions || 1;
+  const filas = pasos.map(([n, k], i) => { const v = t[k] || 0, prev = i ? t[pasos[i - 1][1]] || 0 : null, tasa = prev ? v / prev : null, va = a ? a[k] || 0 : null, pa = a && i ? a[pasos[i - 1][1]] || 0 : null, tA = pa ? va / pa : null;
+    return `<tr><td><b style="font-weight:500">${n}</b></td><td style="width:40%"><div class="barrita" style="width:100%"><i style="width:${Math.max(1, Math.pow(v / max, .35) * 100)}%"></i></div></td><td class="num">${fmtN(v, 0)}</td>
+      <td class="num">${tasa == null ? "" : fmtN(tasa * 100, tasa < .1 ? 2 : 1) + " %"}</td><td class="num">${tasa != null && tA != null ? delta(tasa, tA) : ""}</td><td class="num">${i ? fmtM(v ? t.spend / v : null) : fmtM(t.cpm) + " CPM"}</td></tr>`; }).join("");
+  // dónde se cae más: la tasa que más bajó contra el período anterior
+  const caidas = a ? pasos.slice(1).map(([n, k], i) => { const p0 = pasos[i][1], x = t[p0] ? t[k] / t[p0] : null, y = a[p0] ? a[k] / a[p0] : null; return { n, d: x != null && y ? (x - y) / y : null }; }).filter(x => x.d != null).sort((p, q) => p.d - q.d) : [];
+  const porLanding = agruparPor(fs, x => x.link || "(sin link)").map(g => Object.assign(g, { lpvR: g.clicks ? g.lpv / g.clicks : null, atcR: g.lpv ? g.atc / g.lpv : null, compR: g.lpv ? g.purchases / g.lpv : null })).sort((p, q) => q.spend - p.spend).slice(0, 15);
+  return `<h1>🧲 Embudo de la tienda</h1><p class="desc">Lo que pasa después del anuncio, con los eventos del píxel de Meta: de cada paso, cuántos pasan al siguiente y cuánto cuesta cada uno. Comparado con el período anterior del mismo largo.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>
+    ${caidas[0] && caidas[0].d < -.1 ? `<div class="aviso">👉 Donde más se cae: <b>${esc(caidas[0].n)}</b>, ${fmtN(-caidas[0].d * 100, 0)} % peor que el período anterior. ${/landing/i.test(caidas[0].n) ? "La página tarda o el link no coincide con el anuncio." : /carrito/i.test(caidas[0].n) ? "La landing no convence: precio, oferta, prueba social o lo que promete el anuncio." : /pago/i.test(caidas[0].n) ? "Algo frena en el carrito: envío, costo final o pasos de más." : /Compraron/i.test(caidas[0].n) ? "Se cae en el checkout: medios de pago, cuotas, errores." : "El anuncio engancha menos."}</div>` : ""}
+    <div class="caja"><div class="scroll"><table><thead><tr><th>Paso</th><th></th><th class="num">Personas / eventos</th><th class="num">Pasan al siguiente</th><th class="num">vs. antes</th><th class="num">Costo por paso</th></tr></thead><tbody>${filas}</tbody></table></div></div>
+    <div class="kpis">${[["Clic → compra", pct(t.conv_clic)], ["Landing → compra", t.lpv ? fmtN(t.purchases / t.lpv * 100, 2) + " %" : "—"], ["Carrito → compra", t.atc ? fmtN(t.purchases / t.atc * 100, 1) + " %" : "—"], ["AOV (ticket promedio)", fmtM(t.aov)], ["ROAS", METRICAS.roas.f(t.roas)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <h2>Por landing</h2><p class="desc">La misma cuenta, separada por la página a la que manda cada anuncio.</p>
+    <div class="caja"><div class="scroll"><table><thead><tr><th>Landing</th><th class="num">Gasto</th><th class="num">Clic → visita</th><th class="num">Visita → carrito</th><th class="num">Visita → compra</th><th class="num">ROAS</th></tr></thead><tbody>
+    ${porLanding.map(g => `<tr><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(g.clave)}">${esc(g.clave.replace(/^https?:\/\/(www\.)?/, ""))}</td><td class="num">${fmtM(g.spend)}</td><td class="num">${g.lpvR == null ? "—" : fmtN(g.lpvR * 100, 0) + " %"}</td><td class="num">${g.atcR == null ? "—" : fmtN(g.atcR * 100, 1) + " %"}</td><td class="num">${g.compR == null ? "—" : fmtN(g.compR * 100, 2) + " %"}</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td></tr>`).join("")}</tbody></table></div></div>
+    <p class="desc" style="margin-top:12px">Para ver lo que el píxel no ve (visitas desde otros lados, clientes nuevos contra recurrentes, abandono real de carrito) hay que conectar la tienda: Shopify o Tiendanube.</p>`;
+}
+
 function verCelda(k) { const l = window._celdas[k]; if (!l) return; window._grupos = [Object.assign(sumar(l), { clave: k.replace("|", " × "), items: l.slice().sort((a, b) => b.spend - a.spend), n: l.length, share: 0, acierto: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length })]; verGrupo(0); }
 function pantallaNamingSlot(slot, fs) {
   const total = sumar(fs), porFam = leer("nmfam", {})[slot] && Object.values(est.nm.codigos[slot] || {}).some(v => v.familia);
@@ -1761,6 +1793,7 @@ function dibujar() {
   else if (p === "temas") { html = pantallaTemas(); titulo = "Temas de mensaje"; }
   else if (p.startsWith("p:") && PATRONES[p.slice(2)]) { html = pantallaPatron(p.slice(2)); titulo = PATRONES[p.slice(2)].t; }
   else if (p === "salud") { html = pantallaSalud(); titulo = "Salud de la cuenta"; }
+  else if (p === "embudo") { html = pantallaEmbudo(); titulo = "Embudo de la tienda"; }
   else if (p.startsWith("n:")) { html = pantallaNaming(p.slice(2)); titulo = NM_EXTRA[p.slice(2)]?.[1] || "Naming · " + nmNombre(p.slice(2)); }
   else if (p.startsWith("r:") && REPORTES[p.slice(2)]) { html = pantallaReporte(p.slice(2)); titulo = REPORTES[p.slice(2)].t; }
   else { est.pantalla = "home"; return dibujar(); }
