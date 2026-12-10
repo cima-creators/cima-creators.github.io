@@ -533,6 +533,7 @@ function calcular(x) {
 function derivar(filas) {
   const be = est.conexion?.breakEven || 2, total = filas.reduce((s, f) => s + f.spend, 0) || 1;
   const out = filas.map(f => calcular(Object.assign({}, f)));
+  for (const x of out) x.nm = nmDe(x);
   for (const x of out) {
     const dias = x.lanzado ? (Date.now() - new Date(x.lanzado)) / 864e5 : 99, share = x.spend / total;
     const sube = x.prev && x.prev.spend ? (x.spend - x.prev.spend) / x.prev.spend : null;
@@ -654,7 +655,7 @@ function arrSobre(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b
   const r = b.getBoundingClientRect(), abajo = ev.clientY > r.top + r.height / 2; b.classList.toggle("arr-b", abajo); b.classList.toggle("arr-a", !abajo); }
 function arrSoltar(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b.dataset.g !== _arr.dataset.g) return; ev.preventDefault();
   const abajo = b.classList.contains("arr-b"); b.classList.remove("arr-a", "arr-b"); b.parentNode.insertBefore(_arr, abajo ? b.nextSibling : b);
-  guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => x.dataset.id.replace(/^[rp]:/, ""))); }
+  guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => x.dataset.id.replace(/^[rpn]:/, ""))); }
 function arrFin() { if (_arr) _arr.classList.remove("arr-mov"); document.querySelectorAll(".arr-a,.arr-b").forEach(x => x.classList.remove("arr-a", "arr-b")); _arr = null; }
 function navBtn(id, e, t) { return `<button class="nav ${est.pantalla === id ? "on" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}</button>`; }
 function marco(contenido, titulo) {
@@ -666,6 +667,7 @@ function marco(contenido, titulo) {
     ${navBtn("home", "🏠", "Home")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
     ${grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES)).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join(""))}
     ${grupo("pat", "Patrones creativos", enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""))}
+    ${est.nm ? grupo("nm", "Naming", enOrden("nm", [...nmSlots(), "control"]).map(k => navArr("nm", "n:" + k, k === "control" ? "✅" : NM_EMOJI[k] || "🏷️", k === "control" ? "Control de naming" : nmNombre(k))).join("")) : ""}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     <button class="nav" disabled><span class="e">🧲</span>Embudo de la tienda <small>pronto</small></button>`)}
     <div class="pie">${est.conexion?.usuario ? "Conectado como <b>" + esc(est.conexion.usuario) + "</b><br>" : ""}Radar · CIMA UGC</div>
@@ -1071,6 +1073,72 @@ function pantallaPatron(dim) {
     ${tablaGrupos(grupos, P.t, ["spend", "roas", "purchases", "cpa", "ctr_link", "hook_rate"], total)}`;
 }
 
+
+// ── Naming (10/12): el reporte de naming adentro del Radar. Diccionario = creativos/naming (radar_export.py → naming/<marca>.json).
+// Cada creativo: si el nombre del anuncio trae el naming bien puesto, manda el nombre; si no, lo que clasificó la IA con
+// los mismos códigos (ángulo, persona, formato, awareness). Creadora, guion, batch, editor solo salen del nombre.
+const NM_EMOJI = { angulo: "🧭", persona: "👤", formato: "🎞️", awareness: "🧠", creadora: "🎥", guion: "📝", batch: "📦", editor: "✂️", strategist: "♟️", producto: "🧴", tipo: "🖼️" };
+const NM_ORDEN = ["angulo", "persona", "formato", "awareness", "creadora", "guion", "batch", "editor", "strategist", "producto", "tipo"];
+function nmLeer(nombre) {
+  const D = est.nm; if (!D) return null;
+  let partes = String(nombre || "").trim().split("_"), ver = 1;
+  const mv = partes.length > 1 && /^v(\d+)$/i.exec(partes[partes.length - 1]); if (mv) { ver = +mv[1]; partes = partes.slice(0, -1); }
+  if (partes.length !== D.slots.length || !(D.codigos.marca || {})[partes[0]]) return null;
+  const c = {}, err = [];
+  D.slots.forEach((s, i) => { let v = partes[i]; const info = (D.codigos[s.id] || {})[v];
+    const ok = v === "NA" || (s.patron ? new RegExp(s.patron).test(v) : !!info);
+    if (!ok) err.push(`${s.nombre}: «${v}» no está en el diccionario`); if (info?.alias_de) v = info.alias_de; c[s.id] = v; });
+  return { c, ver, err };
+}
+function nmDe(f) {
+  if (!est.nm) return null;
+  const r = nmLeer(f.nombre);
+  if (r && !r.err.length) return { c: r.c, src: "nombre", err: [] };
+  const ia = f.tags?.nm, c = r ? Object.assign({}, r.c) : {};
+  if (ia) for (const k of ["angulo", "persona", "formato", "awareness"]) if (!c[k] || !(est.nm.codigos[k] || {})[c[k]]) c[k] = ia[k];
+  return { c, src: r ? "mal" : ia ? "ia" : "sin", err: r ? r.err : [] };
+}
+function nmTxt(slot, cod) { if (!cod || cod === "NA") return "(sin dato)"; const d = est.nm?.codigos?.[slot]?.[cod]?.d; return d ? `${cod} · ${d}` : cod; }
+function nmSlots() { if (!est.nm) return []; const ids = est.nm.slots.map(s => s.id); return NM_ORDEN.filter(k => ids.includes(k)); }
+function nmNombre(k) { return est.nm?.slots.find(s => s.id === k)?.nombre || k; }
+function pantallaNaming(slot) {
+  const fs = base(), total = sumar(fs);
+  if (!est.nm) return `<h1>🏷️ Naming</h1><div class="vacio">Esta marca todavía no tiene diccionario de naming.</div>`;
+  if (slot === "control") return pantallaNamingControl(fs);
+  const grupos = ordenarGrupos(agruparPor(fs, x => nmTxt(slot, x.nm?.c?.[slot])), "spend"); window._grupos = grupos;
+  const porNombre = fs.filter(x => x.nm?.src === "nombre").length, porIA = fs.filter(x => x.nm?.src === "ia" || x.nm?.src === "mal").length;
+  const ia = ["angulo", "persona", "formato", "awareness"].includes(slot);
+  const conDatos = grupos.filter(g => g.clave !== "(sin dato)" && g.spend > total.spend * 0.02 && g.roas != null);
+  const mejor = conDatos.slice().sort((a, b) => b.roas - a.roas)[0], peor = conDatos.slice().sort((a, b) => a.roas - b.roas)[0];
+  // Cruce con el formato: dónde todavía no se probó (como Temas × pieza)
+  const otro = slot === "formato" ? "angulo" : "formato";
+  const filasM = grupos.filter(g => g.clave !== "(sin dato)").slice(0, 8).map(g => g.clave);
+  const cols = agruparPor(fs, x => nmTxt(otro, x.nm?.c?.[otro])).filter(g => g.clave !== "(sin dato)").sort((a, b) => b.spend - a.spend).slice(0, 6).map(g => g.clave);
+  const celda = (a, b) => { const l = fs.filter(x => nmTxt(slot, x.nm?.c?.[slot]) === a && nmTxt(otro, x.nm?.c?.[otro]) === b); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtM(s.spend)}</span></td>`; };
+  return `<h1>${NM_EMOJI[slot] || "🏷️"} ${esc(nmNombre(slot))}</h1>
+    <p class="desc">Corte por el naming de ${esc(est.nm.marca)}: ${porNombre} creativos con el nombre bien puesto${ia ? ` y ${porIA} clasificados por la IA con los mismos códigos` : ""}. Acierto = creativos arriba del break-even.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>
+    ${mejor && peor && mejor !== peor ? `<div class="kpis"><div class="kpi verde1">Lo que mejor rinde<b style="font-size:16px">${esc(mejor.clave)}</b><small>ROAS ${METRICAS.roas.f(mejor.roas)} · ${delta(mejor.roas, total.roas)} vs. la cuenta</small></div>
+      <div class="kpi rojo">Lo que peor rinde<b style="font-size:16px">${esc(peor.clave)}</b><small>ROAS ${METRICAS.roas.f(peor.roas)} · ${fmtN(peor.share * 100, 0)} % del gasto</small></div></div>` : ""}
+    ${tablaGrupos(grupos, nmNombre(slot), ["spend", "roas", "purchases", "cpa", "frecuencia", "hook_rate", "ctr_link"], total)}
+    ${filasM.length && cols.length && slot !== otro ? `<h2>${esc(nmNombre(slot))} × ${esc(nmNombre(otro))}</h2><p class="desc">ROAS de cada combinación. «Sin probar» = idea para la próxima tanda.</p>
+      <div class="caja"><div class="scroll"><table class="matriz"><thead><tr><th>${esc(nmNombre(slot))}</th>${cols.map(p => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>${filasM.map(t => `<tr><td>${esc(t)}</td>${cols.map(p => celda(t, p)).join("")}</tr>`).join("")}</tbody></table></div></div>` : ""}`;
+}
+function pantallaNamingControl(fs) {
+  const g = { nombre: [], mal: [], ia: [], sin: [] }; for (const x of fs) (g[x.nm?.src || "sin"] || g.sin).push(x);
+  const tot = fs.reduce((s, x) => s + x.spend, 0) || 1, pc = l => fmtN(l.reduce((s, x) => s + x.spend, 0) / tot * 100, 0) + " %";
+  const lista = l => `<div class="box">${l.slice(0, 120).map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})'><img class="mini" src="${esc(x.mini)}" onerror="this.removeAttribute('src')">
+    <div style="flex:1;min-width:0"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${esc(x.nombre)}</div><div style="font-size:12px;color:var(--sub)">${esc((x.nm?.err || []).join(" · ") || "Sin naming: lo clasificó la IA")}</div></div>
+    <span class="v"><b style="color:var(--txt)">${fmtM(x.spend)}</b></span></div>`).join("")}</div>`;
+  return `<h1>✅ Control de naming</h1><p class="desc">Qué parte del gasto tiene el nombre del anuncio bien puesto (MARCA_PRODUCTO_TIPO_BATCH_AWARENESS_PERSONA_ÁNGULO_FORMATO_STRATEGIST_EDITOR_CREADORA_GUION_vN). Lo que no, lo completa la IA, pero creadora, guion y batch solo salen del nombre.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>
+    <div class="kpis"><div class="kpi verde1">Bien nombrados<b>${g.nombre.length}</b><small>${pc(g.nombre)} del gasto</small></div>
+      <div class="kpi rojo">Naming con errores<b>${g.mal.length}</b><small>${pc(g.mal)} del gasto</small></div>
+      <div class="kpi">Sin naming (los lee la IA)<b>${g.ia.length + g.sin.length}</b><small>${pc([...g.ia, ...g.sin])} del gasto</small></div></div>
+    ${g.mal.length ? `<h2>Con errores: corregir el nombre en Meta</h2>${lista(g.mal.sort((a, b) => b.spend - a.spend))}` : ""}
+    ${g.ia.length + g.sin.length ? `<h2>Sin naming, por gasto</h2>${lista([...g.ia, ...g.sin].sort((a, b) => b.spend - a.spend))}` : ""}`;
+}
+
 // ── Reportes ───────────────────────────────────────────────────────
 function filasReporte(R) {
   let fs = base();
@@ -1316,6 +1384,7 @@ function dibujar() {
   else if (p === "optimizador") { html = pantallaOptimizador(); titulo = "Optimizador"; }
   else if (p === "temas") { html = pantallaTemas(); titulo = "Temas de mensaje"; }
   else if (p.startsWith("p:") && PATRONES[p.slice(2)]) { html = pantallaPatron(p.slice(2)); titulo = PATRONES[p.slice(2)].t; }
+  else if (p.startsWith("n:")) { html = pantallaNaming(p.slice(2)); titulo = p === "n:control" ? "Control de naming" : "Naming · " + nmNombre(p.slice(2)); }
   else if (p.startsWith("r:") && REPORTES[p.slice(2)]) { html = pantallaReporte(p.slice(2)); titulo = REPORTES[p.slice(2)].t; }
   else { est.pantalla = "home"; return dibujar(); }
   const y = scrollY;
@@ -1344,6 +1413,7 @@ async function refrescar() {
   catch (e) { alert("No se pudo actualizar: " + e.message); b.disabled = false; b.textContent = "↻"; }
 }
 async function cargarDatos() {
+  if (est.nm === undefined) est.nm = DEMO ? null : await fetch(`naming/${MARCA}.json?v=${Date.now() >> 22}`).then(r => r.ok ? r.json() : null).catch(() => null);
   const traer = async p => est.cache[p] = est.cache[p] || (DEMO ? demoDatos(p) : await api("datos", { preset: p }));
   est.datos = await traer(est.preset);
   if (est.pantalla === "r:lanzamientos") await traer("last_90d");
