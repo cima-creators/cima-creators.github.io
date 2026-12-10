@@ -144,7 +144,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .bev .barra b{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .bev .barra u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;border-radius:2px}
 .bev .lbl{font-size:11.5px;color:#6b6b6b}
-.tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ececec;border-radius:16px;background:#fff;margin:0 0 18px;overflow:hidden}
+.tira{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #ececec;border-radius:16px;background:#fff;margin:0 0 18px;overflow:hidden}
 .tira>div{padding:14px 18px;border-left:1px solid #f0f0f0}.tira>div:first-child{border-left:0}
 .tira .t{font-size:12px;color:#6b6b6b;font-weight:500}
 .tira .v{font-size:20px;font-weight:650;color:#111;margin:4px 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -588,9 +588,9 @@ function base() {
 // ── Filtros libres (7/12, como el Radar original): cualquier métrica, texto, estado, etiqueta de la IA o fecha de lanzamiento ──
 const CAMPOS_TXT = { nombre: "Nombre del creativo", campana: "Campaña", copy: "Texto del anuncio", titulo: "Titular", link: "Landing" };
 const OPS = { num: [["gt", "mayor a"], ["lt", "menor a"], ["ge", "mayor o igual a"], ["le", "menor o igual a"]], txt: [["has", "contiene"], ["not", "no contiene"]],
-  tag: [["is", "es"], ["isnt", "no es"]], est: [["is", "es"]], fecha: [["after", "después del"], ["before", "antes del"]] };
-function tipoCampo(c) { return METRICAS[c] ? "num" : CAMPOS_TXT[c] ? "txt" : TAGS[c] ? "tag" : c === "estado" ? "est" : c === "lanzado" ? "fecha" : null; }
-function nombreCampo(c) { return METRICAS[c]?.n || CAMPOS_TXT[c] || TAGS[c] || (c === "estado" ? "Estado" : c === "lanzado" ? "Fecha de lanzamiento" : c); }
+  tag: [["is", "es"], ["isnt", "no es"]], nm: [["is", "es"], ["isnt", "no es"]], est: [["is", "es"]], fecha: [["after", "después del"], ["before", "antes del"]] };
+function tipoCampo(c) { return c.startsWith("nm_") ? "nm" : METRICAS[c] ? "num" : CAMPOS_TXT[c] ? "txt" : TAGS[c] ? "tag" : c === "estado" ? "est" : c === "lanzado" ? "fecha" : null; }
+function nombreCampo(c) { if (c.startsWith("nm_")) return "Naming · " + nmNombre(c.slice(3)); return METRICAS[c]?.n || CAMPOS_TXT[c] || TAGS[c] || (c === "estado" ? "Estado" : c === "lanzado" ? "Fecha de lanzamiento" : c); }
 function textoCampo(f, c) { return c === "campana" ? (f.campanas || []).join(" · ") : String(f[c] || ""); }
 function pasaConds(f) {
   for (const k of est.conds || []) {
@@ -598,6 +598,7 @@ function pasaConds(f) {
     if (t === "num") { const x = f[k.c]; if (x == null || !isFinite(x)) return false; if (k.op === "gt" && !(x > v) || k.op === "lt" && !(x < v) || k.op === "ge" && !(x >= v) || k.op === "le" && !(x <= v)) return false; }
     else if (t === "txt") { const h = textoCampo(f, k.c).toLowerCase().includes(String(v).toLowerCase()); if (k.op === "has" ? !h : h) return false; }
     else if (t === "tag") { const h = (f.tags?.[k.c] || "") === v; if (k.op === "is" ? !h : h) return false; }
+    else if (t === "nm") { const h = pasaNm(f, k); if (k.op === "is" ? !h : h) return false; }
     else if (t === "est") { const on = f.activos > 0; if ((v === "activo") !== on) return false; }
     else if (t === "fecha") { if (!f.lanzado) return false; const d = f.lanzado.slice(0, 10); if (k.op === "after" ? d < v : d > v) return false; }
   }
@@ -606,7 +607,7 @@ function pasaConds(f) {
 function txtCond(k) {
   const t = tipoCampo(k.c), op = (OPS[t] || []).find(o => o[0] === k.op)?.[1] || "";
   const val = t === "num" ? (["spend", "cpa", "cpc_link", "cpm", "costo_atc", "purchase_value", "aov"].includes(k.c) ? fmtM(k.v) : fmtN(k.v, k.v % 1 ? 2 : 0) + (["ctr_link", "hook_rate", "hold_rate", "conv_clic", "r25", "r50", "r75", "r100"].includes(k.c) ? " %" : ""))
-    : t === "fecha" ? fechaCorta(k.v) : t === "est" ? (k.v === "activo" ? "Activo" : "Pausado") : "«" + esc(k.v) + "»";
+    : t === "nm" ? "«" + esc(nmTxt(k.c.slice(3), k.v)) + "»" : t === "fecha" ? fechaCorta(k.v) : t === "est" ? (k.v === "activo" ? "Activo" : "Pausado") : "«" + esc(k.v) + "»";
   return `${esc(nombreCampo(k.c))} ${op} <b>${val}</b>`;
 }
 function sacarCond(i) { est.conds.splice(i, 1); guardarFiltros(); dibujar(); }
@@ -616,6 +617,7 @@ function formCond() {
   let val;
   if (t === "num") val = `<input id="fc-val" type="text" inputmode="decimal" placeholder="${["ctr_link", "hook_rate", "hold_rate"].includes(c) ? "ej. 1,5 (en %)" : c === "frecuencia" ? "ej. 1,3" : "ej. 100000"}">`;
   else if (t === "txt") val = `<input id="fc-val" type="text" placeholder="texto a buscar">`;
+  else if (t === "nm") { const sl = c.slice(3), vs = [...new Set(derivar(est.datos?.filas || []).map(f => f.nm?.c?.[sl]).filter(x => x && x !== "NA"))].sort(); val = `<select id="fc-val">${vs.map(x => `<option value="${esc(x)}">${esc(nmTxt(sl, x))}</option>`).join("")}</select>`; }
   else if (t === "tag") { const vs = [...new Set(derivar(est.datos?.filas || []).map(f => f.tags?.[c]).filter(Boolean))].sort(); val = `<select id="fc-val">${vs.map(x => `<option>${esc(x)}</option>`).join("")}</select>`; }
   else if (t === "est") val = `<select id="fc-val"><option value="activo">Activo</option><option value="pausado">Pausado</option></select>`;
   else val = `<input id="fc-val" type="date">`;
@@ -636,6 +638,7 @@ function menuCond() {
       <optgroup label="Métricas">${opt("frecuencia", "Frecuencia")}${num.filter(m => m !== "frecuencia").map(m => opt(m, METRICAS[m].n)).join("")}${opt("seg", "Duración (s)")}</optgroup>
       <optgroup label="Texto">${Object.entries(CAMPOS_TXT).map(([k, n]) => opt(k, n)).join("")}</optgroup>
       <optgroup label="Estado y fecha">${opt("estado", "Estado (activo / pausado)")}${opt("lanzado", "Fecha de lanzamiento")}</optgroup>
+      ${est.nm ? `<optgroup label="Naming">${nmSlots().map(k => opt("nm_" + k, nmNombre(k))).join("")}</optgroup>` : ""}
       <optgroup label="Etiquetas de la IA">${Object.entries(TAGS).map(([k, n]) => opt(k, n)).join("")}</optgroup></select>
     <select id="fc-op"></select><span id="fc-valbox"></span>
     <button class="btn" onclick="agregarCond()">Agregar filtro</button></div>`;
@@ -664,10 +667,10 @@ function marco(contenido, titulo) {
   return `<div class="app">
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
-    ${navBtn("home", "🏠", "Home")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
+    ${navBtn("home", "🏠", "Home")}${navBtn("salud", "🩺", "Salud de la cuenta")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
     ${grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES)).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join(""))}
     ${grupo("pat", "Patrones creativos", enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""))}
-    ${est.nm ? grupo("nm", "Naming", enOrden("nm", [...nmSlots(), "control"]).map(k => navArr("nm", "n:" + k, k === "control" ? "✅" : NM_EMOJI[k] || "🏷️", k === "control" ? "Control de naming" : nmNombre(k))).join("")) : ""}
+    ${est.nm ? grupo("nm", "Naming", enOrden("nm", ["perf", "ranking", ...nmSlots(), "cruce", "audiencia", "dicc", "control", ...(INTERNO ? ["nuestros"] : [])]).map(k => { const X = NM_EXTRA[k]; return navArr("nm", "n:" + k, X ? X[0] : NM_EMOJI[k] || "🏷️", X ? X[1] : nmNombre(k)); }).join("")) : ""}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     <button class="nav" disabled><span class="e">🧲</span>Embudo de la tienda <small>pronto</small></button>`)}
     <div class="pie">${est.conexion?.usuario ? "Conectado como <b>" + esc(est.conexion.usuario) + "</b><br>" : ""}Radar · CIMA UGC</div>
@@ -866,7 +869,7 @@ function pantallaHome() {
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
-    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}</div>
+    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const ok = fs.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = fs.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate", fs.length ? fmtN(ok / fs.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('n:perf');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
     <div class="grid2 g11">
       <div class="box"><h3>ROAS por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be)}</div>
       <div class="box"><h3>Gasto por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM)}${tablaDias(dias)}</div>
@@ -882,7 +885,7 @@ function pantallaHome() {
     </div>
     <h2>Temas de mensaje que estás probando</h2><p class="desc">Lo agrupa la IA mirando cada creativo. Acierto = creativos con ROAS arriba del break-even.</p>
     ${temas.length ? `<div class="grid3">${temas.map(g => `<div class="box" style="cursor:pointer" onclick="ir('temas')"><h3>${esc(g.clave)}</h3>
-      <div class="v" style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.acierto * 100, 0)} % de acierto</div>
+      <div class="v" style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.acierto * 100, 0)} % de hit rate · ${g.wins || 0} winners</div>
       <div style="display:flex;gap:16px;margin-top:8px"><span>Gasto <b>${fmtM(g.spend)}</b></span><span class="${sombra("roas", g.roas, [])}" style="border-radius:6px;padding:0 6px">ROAS <b>${METRICAS.roas.f(g.roas)}</b></span></div></div>`).join("")}</div>`
       : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}
     <h2>Tus reportes</h2><div class="atajos">${atajos.map(r => `<div class="atajo" onclick="ir('r:${r}')"><div>${REPORTES[r].e}</div><b>${REPORTES[r].t}</b></div>`).join("")}</div>`;
@@ -1016,17 +1019,17 @@ function agruparPor(fs, fnClave) {
   for (const x of fs) { const c = fnClave(x) || "(sin etiqueta)"; (g[c] = g[c] || []).push(x); }
   return Object.entries(g).map(([clave, l]) => Object.assign(sumar(l), {
     clave, items: l.sort((a, b) => b.spend - a.spend), n: l.length, share: l.reduce((s, x) => s + x.spend, 0) / total,
-    acierto: l.filter(x => (x.roas || 0) >= be && x.spend > 0).length / l.length,
+    acierto: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length, wins: l.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length,
   }));
 }
 function tablaGrupos(grupos, nombreCol, metricas, totalCuenta) {
   if (!grupos.length) return `<div class="vacio">Nada para mostrar con estos filtros.</div>`;
   const th = (k, n) => `<th class="num ${est.orden?.m === k ? "ord" : ""}" onclick="ordenarG('${k}')">${n}${est.orden?.m === k ? (est.orden.dir === "desc" ? " ↓" : " ↑") : ""}</th>`;
-  return `<div class="caja"><div class="scroll"><table><thead><tr><th>${nombreCol}</th><th class="num">Creativos</th><th>Peso en el gasto</th>${metricas.map(m => th(m, METRICAS[m].n)).join("")}<th class="num">Acierto</th>${totalCuenta ? "<th class='num'>ROAS vs. cuenta</th>" : ""}</tr></thead><tbody>
+  return `<div class="caja"><div class="scroll"><table><thead><tr><th>${nombreCol}</th><th class="num">Creativos</th><th>Peso en el gasto</th>${metricas.map(m => th(m, METRICAS[m].n)).join("")}<th class="num" title="Aceptable o más (gasto ≥ ${fmtM(umb().acept)} y ROAS ≥ break-even)">Hit rate</th><th class="num" title="WINNER o MEGA">Winners</th>${totalCuenta ? "<th class='num'>ROAS vs. cuenta</th>" : ""}</tr></thead><tbody>
   ${grupos.map((g, i) => `<tr><td><div class="crea texto" style="max-width:420px" onclick="verGrupo(${i})"><div style="display:flex;margin-right:4px">${g.items.slice(0, 3).map(x => `<img class="mini" style="width:30px;height:30px;margin-right:-8px;border:2px solid #fff" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'">`).join("")}</div><span style="margin-left:10px">${esc(g.clave)}</span></div></td>
     <td class="num">${g.n}</td><td><div class="barrita"><i style="width:${Math.max(2, g.share * 100)}%"></i></div><span class="mas">${fmtN(g.share * 100, 0)} %</span></td>
     ${metricas.map(m => `<td class="num ${sombra(m, g[m], grupos)}">${METRICAS[m].f(g[m])}</td>`).join("")}
-    <td class="num">${fmtN(g.acierto * 100, 0)} %</td>${totalCuenta ? `<td class="num">${delta(g.roas, totalCuenta.roas)}</td>` : ""}</tr>`).join("")}
+    <td class="num">${g.n ? fmtN(g.acierto * 100, 0) + " %" : "—"}</td><td class="num">${g.wins || 0}</td>${totalCuenta ? `<td class="num">${delta(g.roas, totalCuenta.roas)}</td>` : ""}</tr>`).join("")}
   </tbody></table></div></div>`;
 }
 function ordenarGrupos(gs, def) {
@@ -1077,6 +1080,8 @@ function pantallaPatron(dim) {
 // ── Naming (10/12): el reporte de naming adentro del Radar. Diccionario = creativos/naming (radar_export.py → naming/<marca>.json).
 // Cada creativo: si el nombre del anuncio trae el naming bien puesto, manda el nombre; si no, lo que clasificó la IA con
 // los mismos códigos (ángulo, persona, formato, awareness). Creadora, guion, batch, editor solo salen del nombre.
+const INTERNO = q.get("interno") === "1";
+const NM_EXTRA = { perf: ["🏷️", "Naming (resumen)"], ranking: ["🏆", "Ranking por naming"], cruce: ["🧩", "Cruce de dos dimensiones"], audiencia: ["🌎", "Plataforma y audiencia"], dicc: ["📖", "Diccionario"], control: ["✅", "Control de naming"], nuestros: ["🤝", "Nuestros contra la marca"] };
 const NM_EMOJI = { angulo: "🧭", persona: "👤", formato: "🎞️", awareness: "🧠", creadora: "🎥", guion: "📝", batch: "📦", editor: "✂️", strategist: "♟️", producto: "🧴", tipo: "🖼️" };
 const NM_ORDEN = ["angulo", "persona", "formato", "awareness", "creadora", "guion", "batch", "editor", "strategist", "producto", "tipo"];
 function nmLeer(nombre) {
@@ -1092,6 +1097,7 @@ function nmLeer(nombre) {
 }
 function nmDe(f) {
   if (!est.nm) return null;
+  if (f.tags?.nmMano) return { c: Object.assign({}, f.tags.nmMano), src: "mano", err: [] };
   const r = nmLeer(f.nombre);
   if (r && !r.err.length) return { c: r.c, src: "nombre", err: [] };
   const ia = f.tags?.nm, c = r ? Object.assign({}, r.c) : {};
@@ -1105,10 +1111,17 @@ function pantallaNaming(slot) {
   const fs = base(), total = sumar(fs);
   if (!est.nm) return `<h1>🏷️ Naming</h1><div class="vacio">Esta marca todavía no tiene diccionario de naming.</div>`;
   if (slot === "control") return pantallaNamingControl(fs);
-  const grupos = ordenarGrupos(agruparPor(fs, x => nmTxt(slot, x.nm?.c?.[slot])), "spend"); window._grupos = grupos;
+  if (slot === "perf") return pantallaNamingPrincipal(fs);
+  if (slot === "ranking") return pantallaNamingRanking(fs);
+  if (slot === "cruce") return pantallaNamingCruce(fs);
+  if (slot === "audiencia") return pantallaAudiencia();
+  if (slot === "dicc") return pantallaDiccionario();
+  if (slot === "nuestros") return pantallaNuestros(fs);
+  const grupos = pantallaNamingSlot(slot, fs);
+  const hayFam = Object.values(est.nm.codigos[slot] || {}).some(v => v.familia);
   const porNombre = fs.filter(x => x.nm?.src === "nombre").length, porIA = fs.filter(x => x.nm?.src === "ia" || x.nm?.src === "mal").length;
   const ia = ["angulo", "persona", "formato", "awareness"].includes(slot);
-  const conDatos = grupos.filter(g => g.clave !== "(sin dato)" && g.spend > total.spend * 0.02 && g.roas != null);
+  const conDatos = grupos.filter(g => g.clave !== "(sin dato)" && g.n && g.spend > total.spend * 0.02 && g.roas != null);
   const mejor = conDatos.slice().sort((a, b) => b.roas - a.roas)[0], peor = conDatos.slice().sort((a, b) => a.roas - b.roas)[0];
   // Cruce con el formato: dónde todavía no se probó (como Temas × pieza)
   const otro = slot === "formato" ? "angulo" : "formato";
@@ -1116,10 +1129,11 @@ function pantallaNaming(slot) {
   const cols = agruparPor(fs, x => nmTxt(otro, x.nm?.c?.[otro])).filter(g => g.clave !== "(sin dato)").sort((a, b) => b.spend - a.spend).slice(0, 6).map(g => g.clave);
   const celda = (a, b) => { const l = fs.filter(x => nmTxt(slot, x.nm?.c?.[slot]) === a && nmTxt(otro, x.nm?.c?.[otro]) === b); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtM(s.spend)}</span></td>`; };
   return `<h1>${NM_EMOJI[slot] || "🏷️"} ${esc(nmNombre(slot))}</h1>
-    <p class="desc">Corte por el naming de ${esc(est.nm.marca)}: ${porNombre} creativos con el nombre bien puesto${ia ? ` y ${porIA} clasificados por la IA con los mismos códigos` : ""}. Acierto = creativos arriba del break-even.</p>${avisos()}
-    <div class="filtros">${chipsFiltro()}</div>
+    <p class="desc">Corte por el naming de ${esc(est.nm.marca)}: ${porNombre} creativos con el nombre bien puesto${ia ? ` y ${porIA} clasificados por la IA con los mismos códigos` : ""}. Hit rate = creativos aceptables o más; winners = WINNER o MEGA.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}${hayFam ? `<span class="chip ${leer("nmfam", {})[slot] ? "filt" : ""}" onclick="togFam('${slot}')">Sumar por familia</span>` : ""}</div>
     ${mejor && peor && mejor !== peor ? `<div class="kpis"><div class="kpi verde1">Lo que mejor rinde<b style="font-size:16px">${esc(mejor.clave)}</b><small>ROAS ${METRICAS.roas.f(mejor.roas)} · ${delta(mejor.roas, total.roas)} vs. la cuenta</small></div>
       <div class="kpi rojo">Lo que peor rinde<b style="font-size:16px">${esc(peor.clave)}</b><small>ROAS ${METRICAS.roas.f(peor.roas)} · ${fmtN(peor.share * 100, 0)} % del gasto</small></div></div>` : ""}
+    ${tarjetaHit(fs)}
     ${tablaGrupos(grupos, nmNombre(slot), ["spend", "roas", "purchases", "cpa", "frecuencia", "hook_rate", "ctr_link"], total)}
     ${filasM.length && cols.length && slot !== otro ? `<h2>${esc(nmNombre(slot))} × ${esc(nmNombre(otro))}</h2><p class="desc">ROAS de cada combinación. «Sin probar» = idea para la próxima tanda.</p>
       <div class="caja"><div class="scroll"><table class="matriz"><thead><tr><th>${esc(nmNombre(slot))}</th>${cols.map(p => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>${filasM.map(t => `<tr><td>${esc(t)}</td>${cols.map(p => celda(t, p)).join("")}</tr>`).join("")}</tbody></table></div></div>` : ""}`;
@@ -1138,6 +1152,359 @@ function pantallaNamingControl(fs) {
     ${g.mal.length ? `<h2>Con errores: corregir el nombre en Meta</h2>${lista(g.mal.sort((a, b) => b.spend - a.spend))}` : ""}
     ${g.ia.length + g.sin.length ? `<h2>Sin naming, por gasto</h2>${lista([...g.ia, ...g.sin].sort((a, b) => b.spend - a.spend))}` : ""}`;
 }
+
+
+// ── Niveles de ganador (10/12, Nacho): aceptable = gastó 500.000 con ROAS ≥ break-even · WINNER = 2.000.000 con ROAS ≥
+// break-even × 1,2 (Altiér 2,1 → 2,52) · MEGA = 10.000.000 con ese ROAS · promesa = ROAS ≥ BE con menos de 500.000 y 2+ compras.
+// Se editan por marca (en este navegador) desde la tarjeta de hit rate. El gasto es el del período elegido.
+const UMB_DEF = { acept: 500000, win: 2000000, mega: 10000000, x: 1.2 };
+function umb() { return Object.assign({}, UMB_DEF, leer("umbral_" + MARCA, {})); }
+function nivel(f) {
+  const be = est.conexion?.breakEven || 2, u = umb(), r = f.roas || 0, s = f.spend || 0;
+  if (s >= u.mega && r >= be * u.x) return "MEGA";
+  if (s >= u.win && r >= be * u.x) return "WINNER";
+  if (s >= u.acept && r >= be) return "ACEPTABLE";
+  if (s > 0 && s < u.acept && r >= be && (f.purchases || 0) >= 2) return "PROMESA";
+  return null;
+}
+const NIV_COLOR = { MEGA: "#7c3aed", WINNER: "#16a34a", ACEPTABLE: "#0284c7", PROMESA: "#ca8a04" };
+function chipNivel(f) { const n = nivel(f); return n ? `<span class="chipe" style="background:${NIV_COLOR[n]}1a;color:${NIV_COLOR[n]};font-weight:600">${n === "MEGA" ? "MEGA WINNER" : n}</span>` : ""; }
+function setUmb(k, v) { const u = umb(); u[k] = Number(String(v).replace(/\./g, "").replace(",", ".")) || UMB_DEF[k]; guardar("umbral_" + MARCA, u); dibujar(); }
+function tarjetaHit(fs) {
+  const be = est.conexion?.breakEven || 2, u = umb(), c = { MEGA: 0, WINNER: 0, ACEPTABLE: 0, PROMESA: 0 };
+  for (const f of fs) { const n = nivel(f); if (n) c[n]++; }
+  const hit = fs.length ? (c.MEGA + c.WINNER + c.ACEPTABLE) / fs.length : 0, win = fs.length ? (c.MEGA + c.WINNER) / fs.length : 0;
+  const inp = (k, v) => `<input style="width:110px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
+  return `<div class="caja" style="padding:14px 16px;margin:14px 0"><div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
+    <div><div style="font-size:12px;color:var(--sub)">Hit rate (aceptable o más)</div><b style="font-size:30px">${fmtN(hit * 100, 1)} %</b></div>
+    <div><div style="font-size:12px;color:var(--sub)">Win rate (WINNER o MEGA)</div><b style="font-size:30px">${fmtN(win * 100, 1)} %</b></div>
+    <div style="font-size:13px">${["MEGA", "WINNER", "ACEPTABLE", "PROMESA"].map(n => `<span class="chipe" style="background:${NIV_COLOR[n]}1a;color:${NIV_COLOR[n]};font-weight:600;margin-right:6px">${n} ${c[n]}</span>`).join("")}<span class="mas">de ${fs.length} creativos</span></div></div>
+    <div style="font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.9">Aceptable: gasto ≥ ${inp("acept", u.acept)} y ROAS ≥ break-even (${fmtN(be, 2)}) · WINNER: gasto ≥ ${inp("win", u.win)} y ROAS ≥ break-even × ${inp("x", u.x)} (= ${fmtN(be * u.x, 2)}) · MEGA: gasto ≥ ${inp("mega", u.mega)}<br>
+    Promesa = ROAS arriba del break-even con poco gasto: darle presupuesto para confirmar. El gasto es el del período elegido arriba.</div></div>`;
+}
+
+// ── Naming completo (lo que tenía el reporte de naming) ──
+function nmSlot(f, s) { return f.nm?.c?.[s] || "NA"; }
+function pasaNm(f, k) { return (f.nm?.c?.[k.c.slice(3)] || "") === k.v; }
+function fam(slot, cod) { return est.nm?.codigos?.[slot]?.[cod]?.familia || cod; }
+function pantallaNamingPerf(fs) {
+  const t = sumar(fs), lz = {};
+  for (const f of fs) { if (!f.lanzado) continue; const m = f.lanzado.slice(0, 7), x = lz[m] = lz[m] || { n: 0, w: 0, a: 0 }; x.n++; const n = nivel(f); if (n === "WINNER" || n === "MEGA") x.w++; if (n && n !== "PROMESA") x.a++; }
+  const ks = Object.keys(lz).sort().slice(-12), MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const maxN = Math.max(1, ...ks.map(k => lz[k].n)), W = 760, H = 220, pl = 30, pb = 36, bw = Math.min(56, (W - 60) / Math.max(1, ks.length) * .55);
+  const x = i => pl + (W - 2 * pl) * (i + .5) / ks.length, yN = n => H - pb - (H - 30 - pb) * n / maxN, yH = h => H - pb - (H - 30 - pb) * .9 * h;
+  const graf = ks.length ? `<h2>Creativos lanzados por mes y hit rate del mes</h2><p class="desc">Barras: creativos que arrancaron ese mes (con gasto en el período). Línea: qué parte terminó aceptable o más. La meta es que el volumen suba sin que la línea baje.</p>
+    <div class="caja" style="padding:10px"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-size:11px">${ks.map((k, i) => `<rect x="${x(i) - bw / 2}" y="${yN(lz[k].n)}" width="${bw}" height="${H - pb - yN(lz[k].n)}" rx="3" fill="#e4e4e7" data-tip="${esc(`<div class="tt">${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}</div>` + tipFila("Lanzados", lz[k].n) + tipFila("Aceptables o más", lz[k].a) + tipFila("WINNER o MEGA", lz[k].w))}"/><text x="${x(i)}" y="${yN(lz[k].n) - 5}" text-anchor="middle" fill="#71717a">${lz[k].n}</text><text x="${x(i)}" y="${H - pb + 16}" text-anchor="middle" fill="#71717a">${MES[+k.slice(5) - 1]} ${k.slice(2, 4)}</text>`).join("")}
+      <polyline fill="none" stroke="#16a34a" stroke-width="2" points="${ks.map((k, i) => x(i) + "," + yH(lz[k].a / lz[k].n)).join(" ")}"/>${ks.map((k, i) => `<circle cx="${x(i)}" cy="${yH(lz[k].a / lz[k].n)}" r="4" fill="#16a34a"/><text x="${x(i)}" y="${yH(lz[k].a / lz[k].n) - 8}" text-anchor="middle" fill="#16a34a" font-weight="600">${fmtN(lz[k].a / lz[k].n * 100, 0)}%</text>`).join("")}</svg></div>` : "";
+  const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano"), sS = sin.reduce((s, f) => s + f.spend, 0);
+  return `<h1>📊 Performance del naming</h1><p class="desc">Métricas clave, hit rate por mes y qué hacer esta semana, sacado del naming de ${esc(est.nm.marca)}.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
+    <div class="kpis">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["CTR", pct(t.ctr_link)], ["CPM", fmtM(t.cpm)], ["CVR (compras / clics)", pct(t.conv_clic)], ["Creativos", fmtN(fs.length, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    ${tarjetaHit(fs)}<!--C-->${graf}
+    <h2>Qué hacer esta semana</h2><p class="desc">Sale solo del naming y de los niveles de ganador.</p><div class="caja" style="padding:6px 18px"><ol style="line-height:1.6">${accionesNaming(fs).map(x => `<li style="margin:8px 0">${x}</li>`).join("") || "<li>Sin datos suficientes.</li>"}</ol></div>
+    ${sin.length ? `<h2>Sin naming bien puesto</h2><p class="desc">${sin.length} creativos (${fmtN(t.spend ? sS / t.spend * 100 : 0, 0)} % del gasto). Ángulo, persona, formato y awareness los completa la IA; creadora, guion y batch se pierden. Lista completa en <a href="#" onclick="ir('n:control');return false">Control de naming</a>.</p>` : ""}`;
+}
+function accionesNaming(fs) {
+  const out = [], be = est.conexion?.breakEven || 2, u = umb(), con = fs.filter(f => f.nm);
+  const wins = fs.filter(f => ["WINNER", "MEGA"].includes(nivel(f))).sort((a, b) => b.spend - a.spend), act = wins.filter(f => f.activos > 0);
+  if (wins.length) { const l = (act.length ? act : wins).slice(0, 3); out.push(`<b>Darle volumen</b> a ${l.map(f => `<a href="#" onclick='detalleId(${JSON.stringify(f.id)});return false'>${esc(f.nombre.slice(0, 60))}</a> (ROAS ${METRICAS.roas.f(f.roas)})`).join(", ")}.<br><span class="mas">${act.length ? "Son WINNER y siguen prendidos." : "Son WINNER pero están apagados: volver a prenderlos o duplicarlos."}</span>`); }
+  const g = (slot) => agruparPor(con, x => nmSlot(x, slot)).filter(x => x.clave !== "NA");
+  const angs = g("angulo").filter(x => x.roas >= be).sort((a, b) => b.spend - a.spend);
+  if (angs[0]) out.push(`<b>Iterar el ángulo ${esc(nmTxt("angulo", angs[0].clave))}</b>: ${fmtN(angs[0].share * 100, 0)} % del gasto con ROAS ${METRICAS.roas.f(angs[0].roas)}.<br><span class="mas">3 a 5 variantes que cambian el formato o la creadora y heredan intacto lo que lo hizo ganar.</span>`);
+  const fmts = g("formato").filter(x => x.spend >= u.acept).sort((a, b) => b.roas - a.roas).map(x => x.clave), prob = new Set(con.map(f => nmSlot(f, "angulo") + "|" + nmSlot(f, "formato"))), h = [];
+  for (const a of angs.slice(0, 3)) for (const fm of fmts.slice(0, 4)) if (!prob.has(a.clave + "|" + fm)) h.push(`${a.clave} × ${fm}`);
+  if (h.length) out.push(`<b>Llenar huecos:</b> ${esc(h.slice(0, 4).join(" · "))}.<br><span class="mas">Ángulos que ganan en los formatos que mejor ROAS dan en la cuenta, que todavía no se probaron.</span>`);
+  const prom = fs.filter(f => nivel(f) === "PROMESA").sort((a, b) => b.roas - a.roas).slice(0, 3);
+  if (prom.length) out.push(`<b>Confirmar promesas:</b> ${prom.map(f => `<a href="#" onclick='detalleId(${JSON.stringify(f.id)});return false'>${esc(f.nombre.slice(0, 50))}</a> (ROAS ${METRICAS.roas.f(f.roas)} con ${fmtM(f.spend)})`).join(", ")}.<br><span class="mas">Buen ROAS con poco gasto: darles presupuesto para ver si escalan.</span>`);
+  if (est.nm.codigos.awareness) { const aw = g("awareness").sort((a, b) => b.spend - a.spend), S = aw.reduce((s, x) => s + x.spend, 0), vac = Object.keys(est.nm.codigos.awareness).filter(k => !est.nm.codigos.awareness[k].alias_de && !est.nm.codigos.awareness[k].oculto && !aw.some(x => x.clave === k));
+    if ((aw[0] && S && aw[0].spend / S > .6) || vac.length) out.push(`<b>Abrir awareness:</b> ${aw[0] && S ? `${fmtN(aw[0].spend / S * 100, 0)} % del gasto le habla a ${esc(nmTxt("awareness", aw[0].clave))}` : ""}${vac.length ? `${aw[0] ? "; " : ""}sin anuncios en ${esc(vac.join(", "))}` : ""}.<br><span class="mas">Las marcas se estancan hablándole siempre al mismo nivel: el próximo batch prueba el que falta.</span>`); }
+  const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano");
+  if (sin.length) out.push(`<b>Renombrar ${sin.length} anuncios</b> con el naming.<br><span class="mas">Lo que no tiene naming no enseña creadora, guion ni batch.</span>`);
+  return out;
+}
+let _rk = { g: "concepto", q: "", pag: 0, n: 30 };
+function pantallaNamingRanking(fs) {
+  const opciones = [["nombre", "Anuncio (nombre completo, con versión)"], ["concepto", "Concepto (sin versión)"], ...est.nm.slots.filter(s => s.id !== "marca").map(s => [s.id, s.nombre])];
+  const clave = f => _rk.g === "nombre" ? f.nombre : _rk.g === "concepto" ? (f.nm?.src === "nombre" || f.nm?.src === "mano" ? f.nombre.replace(/_v\d+$/i, "") : f.nombre) : nmTxt(_rk.g, nmSlot(f, _rk.g));
+  let grupos = ordenarGrupos(agruparPor(fs, clave), "spend");
+  const q = _rk.q.trim().toLowerCase(); if (q) grupos = grupos.filter(g => g.clave.toLowerCase().includes(q));
+  window._grupos = grupos;
+  const pags = Math.max(1, Math.ceil(grupos.length / _rk.n)); if (_rk.pag >= pags) _rk.pag = pags - 1;
+  const desde = _rk.pag * _rk.n, vis = grupos.slice(desde, desde + _rk.n);
+  const be = est.conexion?.breakEven || 2;
+  return `<h1>🏆 Ranking por naming</h1><p class="desc">Cada fila suma todos los anuncios que comparten ese nombre o código. Tocá una fila para ver los creativos.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
+    ${tarjetaHit(fs)}<!--C-->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><span class="mas">Agrupar por</span><select class="chip" onchange="_rk.g=this.value;_rk.pag=0;dibujar()">${opciones.map(([v, t]) => `<option value="${v}" ${_rk.g === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <input class="chip" placeholder="Buscar…" value="${esc(_rk.q)}" onchange="_rk.q=this.value;_rk.pag=0;dibujar()"><span class="mas">Mostrar</span><select class="chip" onchange="_rk.n=+this.value;dibujar()">${[10, 20, 30, 50, 100].map(n => `<option ${_rk.n === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th></th>${["spend", "purchase_value", "roas", "purchases", "cpa", "ctr_link", "cpm", "conv_clic", "frecuencia"].map(m => `<th class="num" onclick="ordenarG('${m}')">${METRICAS[m].n}${est.orden?.m === m ? (est.orden.dir === "desc" ? " ↓" : " ↑") : ""}</th>`).join("")}</tr></thead><tbody>
+    ${vis.map((g, j) => { const i = desde + j, n = nivel(g); return `<tr onclick="verGrupo(${i})" style="cursor:pointer"><td><div class="crea texto" style="max-width:460px"><img class="mini" src="${esc(g.items[0]?.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;word-break:break-all">${esc(g.clave)}</span></div></td>
+      <td style="white-space:nowrap">${n ? `<span class="chipe" style="background:${NIV_COLOR[n]}1a;color:${NIV_COLOR[n]};font-weight:600">${n}</span>` : ""}${g.items.some(x => x.activos > 0) ? `<span class="chipe">activo</span>` : ""}${g.n > 1 ? `<span class="chipe">×${g.n}</span>` : ""}${g.items.every(x => x.nm && x.nm.src !== "nombre" && x.nm.src !== "mano") && _rk.g === "nombre" ? `<span class="chipe r">sin naming</span>` : ""}</td>
+      ${["spend", "purchase_value", "roas", "purchases", "cpa", "ctr_link", "cpm", "conv_clic", "frecuencia"].map(m => `<td class="num ${m === "roas" ? ((g.roas || 0) >= be ? "sube" : "cae") : ""}">${m === "frecuencia" ? (g.frecuencia == null ? "—" : fmtN(g.frecuencia, 2)) : METRICAS[m].f(g[m])}</td>`).join("")}</tr>`; }).join("") || `<tr><td colspan="11"><div class="vacio">Nada con estos filtros.</div></td></tr>`}
+    </tbody></table></div></div>
+    <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:10px 0;font-size:13px;color:var(--sub)">${fmtN(desde + 1, 0)}–${fmtN(Math.min(grupos.length, desde + _rk.n), 0)} de ${fmtN(grupos.length, 0)}
+      <button class="btn" ${_rk.pag === 0 ? "disabled" : ""} onclick="_rk.pag--;dibujar()">‹</button>${_rk.pag + 1} / ${pags}<button class="btn" ${_rk.pag >= pags - 1 ? "disabled" : ""} onclick="_rk.pag++;dibujar()">›</button></div>`;
+}
+let _cr = leer("cruce", { f: "angulo", c: "formato", m: "roas", h: true });
+function pantallaNamingCruce(fs) {
+  const S = est.nm.slots.filter(s => s.id !== "marca"), f = _cr.f, c = _cr.c, mt = _cr.m, be = est.conexion?.breakEven || 2, u = umb();
+  const orden = sl => agruparPor(fs, x => nmSlot(x, sl)).filter(g => g.clave !== "NA").sort((a, b) => b.spend - a.spend).map(g => g.clave);
+  const filas = orden(f).slice(0, 14), cols = orden(c).slice(0, 10), cel = {};
+  for (const x of fs) (cel[nmSlot(x, f) + "|" + nmSlot(x, c)] = cel[nmSlot(x, f) + "|" + nmSlot(x, c)] || []).push(x);
+  const val = l => { const s = sumar(l); return { roas: s.roas, spend: s.spend, cpa: s.cpa, purchases: s.purchases, ctr_link: s.ctr_link, n: l.length, hit: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length }[mt]; };
+  const vals = Object.keys(cel).filter(k => filas.includes(k.split("|")[0]) && cols.includes(k.split("|")[1])).map(k => val(cel[k])).filter(isFinite), lo = Math.min(...vals), hi = Math.max(...vals);
+  const fmt = v => mt === "roas" ? METRICAS.roas.f(v) : mt === "spend" || mt === "cpa" ? fmtM(v) : mt === "ctr_link" ? pct(v) : mt === "hit" ? fmtN(v * 100, 0) + " %" : fmtN(v, 0);
+  const ganaF = new Set(filas.filter(r => { const s = sumar(fs.filter(x => nmSlot(x, f) === r)); return (s.roas || 0) >= be; }));
+  const mejC = new Set(agruparPor(fs, x => nmSlot(x, c)).filter(g => g.clave !== "NA" && g.spend >= u.acept / 2).sort((a, b) => b.roas - a.roas).slice(0, 4).map(g => g.clave));
+  const huecos = []; window._celdas = {};
+  const cuerpo = filas.map(r => `<tr><td title="${esc(nmTxt(f, r))}"><b>${esc(r)}</b> <span class="mas">${esc(est.nm.codigos[f]?.[r]?.d || "")}</span></td>${cols.map(col => { const l = cel[r + "|" + col];
+    if (!l) { if (_cr.h && ganaF.has(r) && mejC.has(col)) { huecos.push(r + " × " + col); return `<td><span class="chipe" style="background:#fef3c7;color:#92400e">probar</span></td>`; } return `<td style="color:#d4d4d8">—</td>`; }
+    const v = val(l); let t = hi > lo ? (v - lo) / (hi - lo) : .5; if (mt === "cpa") t = 1 - t; const k = r + "|" + col; window._celdas[k] = l;
+    return `<td style="cursor:pointer;background:color-mix(in srgb,#16a34a ${Math.round(8 + t * 60)}%,#fff);color:${t > .6 ? "#fff" : "inherit"}" onclick='verCelda(${JSON.stringify(k)})' data-tip="${esc(`<div class="tt">${esc(r)} × ${esc(col)}</div>` + tipFila("Creativos", l.length) + tipFila("Gasto", fmtM(sumar(l).spend)) + tipFila("ROAS", METRICAS.roas.f(sumar(l).roas)))}">${fmt(v)}</td>`; }).join("")}</tr>`).join("");
+  const opts = sel => S.map(s => `<option value="${s.id}" ${sel === s.id ? "selected" : ""}>${esc(s.nombre)}</option>`).join("");
+  const set = (k, v) => `_cr.${k}=${v};guardar('cruce',_cr);dibujar()`;
+  return `<h1>🧩 Cruce de dos dimensiones</h1><p class="desc">Elegí dos campos del naming y una métrica. Cada celda es la intersección; el color marca la intensidad. «Probar» = lo que gana en las filas, sin cruzar con las 4 columnas de mejor ROAS.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div><!--C-->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><span class="mas">Filas</span><select class="chip" onchange="${set("f", "this.value")}">${opts(f)}</select><span class="mas">Columnas</span><select class="chip" onchange="${set("c", "this.value")}">${opts(c)}</select>
+      <span class="mas">Métrica</span><select class="chip" onchange="${set("m", "this.value")}">${[["roas", "ROAS"], ["spend", "Gasto"], ["cpa", "CPA"], ["purchases", "Compras"], ["ctr_link", "CTR"], ["n", "Creativos"], ["hit", "Hit rate"]].map(([v, t]) => `<option value="${v}" ${mt === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <label class="mas"><input type="checkbox" ${_cr.h ? "checked" : ""} onchange="${set("h", "this.checked")}"> marcar huecos</label></div>
+    ${filas.length && cols.length ? `<div class="caja"><div class="scroll"><table class="matriz"><thead><tr><th>${esc(nmNombre(f))} \\ ${esc(nmNombre(c))}</th>${cols.map(k => `<th title="${esc(nmTxt(c, k))}">${esc(k)}</th>`).join("")}</tr></thead><tbody>${cuerpo}</tbody></table></div></div>` : `<div class="vacio">No hay datos para cruzar.</div>`}
+    ${_cr.h && huecos.length ? `<div class="aviso" style="margin-top:12px"><b>${huecos.length} huecos para probar:</b> ${esc(huecos.slice(0, 10).join(" · "))}</div>` : ""}`;
+}
+
+// Pantalla principal del naming, armada como el reporte de naming (Nacho 10/12): hit rate arriba, ranking, cortes, cruce,
+// lanzados por mes y qué hacer. Cada bloque también existe como pantalla suelta en el menú.
+const despues = h => h.slice(h.indexOf("<!--C-->") + 8);
+function tarjetaCorte(fs, slot) {
+  let gs = agruparPor(fs, x => nmSlot(x, slot)).sort((a, b) => b.spend - a.spend);
+  if (slot === "awareness") { const orden = Object.keys(est.nm.codigos.awareness || {}).filter(k => !est.nm.codigos.awareness[k].alias_de && !est.nm.codigos.awareness[k].oculto), hay = new Map(gs.map(g => [g.clave, g]));
+    gs = orden.map(k => hay.get(k) || { clave: k, vacia: true }).concat(gs.filter(g => !orden.includes(g.clave))); }
+  const max = Math.max(1, ...gs.map(g => g.spend || 0)), be = est.conexion?.breakEven || 2, col = { angulo: "#6366f1", formato: "#0ea5e9", persona: "#f59e0b", awareness: "#8b5cf6", creadora: "#ec4899" }[slot] || "#71717a";
+  window._cortes = window._cortes || {}; window._cortes[slot] = gs;
+  return `<div class="caja" style="padding:12px 0 4px"><div style="padding:0 14px 6px;font-weight:600">Por ${esc(nmNombre(slot).toLowerCase())}</div><div class="scroll"><table><thead><tr><th>${esc(nmNombre(slot))}</th><th></th><th class="num">Gasto</th><th class="num">Creat.</th><th class="num">Winners</th><th class="num">Hit rate</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th></tr></thead><tbody>
+  ${gs.slice(0, 12).map((g, i) => g.vacia ? `<tr><td><b>${esc(g.clave)}</b> <span class="mas">${esc(est.nm.codigos[slot]?.[g.clave]?.d || "")}</span></td><td></td><td colspan="7" style="color:#a1a1aa">sin anuncios en esta etapa: probarla</td></tr>`
+    : `<tr style="cursor:pointer" onclick="verCorte('${slot}',${i})"><td title="${esc(nmTxt(slot, g.clave))}"><b>${esc(g.clave === "NA" ? "(sin dato)" : g.clave)}</b> <span class="mas">${esc((est.nm.codigos[slot]?.[g.clave]?.d || "").slice(0, 38))}</span></td><td><div class="barrita" style="width:70px"><i style="width:${Math.max(3, g.spend / max * 100)}%;background:${g.clave === "NA" ? "#d4d4d8" : col}"></i></div></td>
+      <td class="num">${fmtM(g.spend)}</td><td class="num">${g.n}</td><td class="num">${g.wins || 0}</td><td class="num">${fmtN(g.acierto * 100, 0)} %</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td><td class="num">${fmtN(g.purchases, 0)}</td><td class="num">${fmtM(g.cpa)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function verCorte(slot, i) { const g = window._cortes[slot][i]; window._grupos = [Object.assign({}, g, { clave: nmTxt(slot, g.clave) })]; verGrupo(0); }
+function pantallaNamingPrincipal(fs) {
+  const t = sumar(fs), sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano");
+  const cortes = ["angulo", "formato", "persona", "awareness", "creadora"].filter(k => nmSlots().includes(k));
+  return `<h1>🏷️ Naming</h1><p class="desc">El reporte de naming de ${esc(est.nm.marca)} adentro del Radar: hit rate, ranking, cortes por cada campo del nombre, cruce y qué hacer. ${sin.length ? `${sin.length} de ${fs.length} creativos no tienen el naming puesto: sus campos los completa la IA (<a href="#" onclick="ir('n:control');return false">ver cuáles</a>).` : ""}</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>
+    ${tarjetaHit(fs)}
+    <div class="kpis">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["CPM", fmtM(t.cpm)], ["CVR", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <h2>Ranking de creativos</h2>${despues(pantallaNamingRanking(fs))}
+    <h2>Cortes por naming</h2><p class="desc">Gasto, winners y hit rate por cada código. Tocá una fila para ver los creativos. Todos los campos tienen su pantalla en el menú.</p>
+    <div class="grid2 g11">${cortes.map(k => tarjetaCorte(fs, k)).join("")}</div>
+    <h2>Cruce de dos dimensiones</h2>${despues(pantallaNamingCruce(fs))}
+    ${despues(pantallaNamingPerf(fs))}`;
+}
+
+function verCelda(k) { const l = window._celdas[k]; if (!l) return; window._grupos = [Object.assign(sumar(l), { clave: k.replace("|", " × "), items: l.slice().sort((a, b) => b.spend - a.spend), n: l.length, share: 0, acierto: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length })]; verGrupo(0); }
+function pantallaNamingSlot(slot, fs) {
+  const total = sumar(fs), porFam = leer("nmfam", {})[slot] && Object.values(est.nm.codigos[slot] || {}).some(v => v.familia);
+  let grupos = agruparPor(fs, x => porFam ? fam(slot, nmSlot(x, slot)) : nmSlot(x, slot));
+  if (slot === "awareness") { const orden = Object.keys(est.nm.codigos.awareness || {}).filter(k => !est.nm.codigos.awareness[k].alias_de && !est.nm.codigos.awareness[k].oculto), hay = new Set(grupos.map(g => g.clave));
+    for (const k of orden) if (!hay.has(k)) grupos.push(Object.assign(sumar([]), { clave: k, items: [], n: 0, share: 0, acierto: 0, wins: 0, vacia: true })); }
+  grupos = ordenarGrupos(grupos, "spend"); for (const g of grupos) g.claveCod = g.clave, g.clave = porFam ? g.clave : nmTxt(slot, g.clave);
+  window._grupos = grupos;
+  return grupos;
+}
+function togFam(slot) { const o = leer("nmfam", {}); o[slot] = !o[slot]; guardar("nmfam", o); dibujar(); }
+function pantallaControlCorr() { return ""; }
+function pantallaAudiencia() {
+  const S = est.salud, k = { last_7d: "d7", last_30d: "d30", last_90d: "d90" }[est.preset] || "d30", A = S?.audiencia?.[k];
+  const cab = `<h1>🌎 Plataforma y audiencia</h1><p class="desc">Gasto, compras y ROAS por edad, género, plataforma y ubicación (de toda la cuenta). Períodos: 7, 30 o 90 días.</p><div class="filtros">${selectorPeriodo()}</div>`;
+  if (!A) return cab + `<div class="vacio">Se carga en la próxima actualización.</div>`;
+  const bloque = (t, filas, cols) => { const max = Math.max(1, ...filas.map(f => f.s)), P = filas.reduce((s, f) => s + f.p, 0);
+    return `<div class="caja" style="margin-bottom:14px"><div style="padding:12px 14px 0;font-weight:600">${t}</div><div class="scroll"><table><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join("")}<th></th><th class="num">Gasto</th><th class="num">Compras</th><th class="num">% compras</th><th class="num">ROAS</th></tr></thead><tbody>
+    ${filas.sort((a, b) => b.s - a.s).map(f => `<tr>${cols.map(c => `<td><b style="font-weight:500">${esc(f[c[1]] || "—")}</b></td>`).join("")}<td><div class="barrita"><i style="width:${Math.max(2, f.s / max * 100)}%"></i></div></td><td class="num">${fmtM(f.s)}</td><td class="num">${fmtN(f.p, 0)}</td><td class="num">${P ? fmtN(f.p / P * 100, 1) + " %" : "—"}</td><td class="num">${f.s ? METRICAS.roas.f(f.r / f.s) : "—"}</td></tr>`).join("")}</tbody></table></div></div>`; };
+  const suma = (l, key) => { const m = {}; for (const f of l) { const x = m[f[key]] = m[f[key]] || { [key]: f[key], s: 0, p: 0, r: 0 }; x.s += f.s; x.p += f.p; x.r += f.r; } return Object.values(m); };
+  return cab + `<div class="grid2 g11">${bloque("Por género", suma(A.edad_genero, "genero"), [["Género", "genero"]])}${bloque("Por edad", suma(A.edad_genero, "edad"), [["Edad", "edad"]])}</div>
+    ${bloque("Edad × género", A.edad_genero.slice(), [["Edad", "edad"], ["Género", "genero"]])}${bloque("Plataforma y ubicación", A.plataforma.slice(), [["Plataforma", "plataforma"], ["Ubicación", "ubicacion"]])}`;
+}
+function pantallaDiccionario() {
+  return `<h1>📖 Diccionario de naming</h1><p class="desc">El formato del nombre de cada anuncio y qué significa cada código. Un código nuevo se suma al diccionario antes de usarlo.</p>
+    <div class="caja" style="padding:12px 16px;font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all">${est.nm.slots.map(s => s.nombre.toUpperCase()).join("_")}_vN</div>
+    ${est.nm.slots.map(s => { const cods = Object.entries(est.nm.codigos[s.id] || {}).filter(([, v]) => !v.alias_de && !v.oculto);
+      return `<h2>${s.n} · ${esc(s.nombre)}</h2>${s.patron ? `<p class="desc">Formato libre: <code>${esc(s.patron)}</code></p>` : ""}${cods.length ? `<div class="caja"><div class="scroll"><table><tbody>${cods.map(([k, v]) => `<tr><td style="width:160px"><b>${esc(k)}</b></td><td>${esc(v.d || "")}${v.familia ? ` <span class="mas">familia ${esc(v.familia)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}`; }).join("")}`;
+}
+function pantallaNuestros(fs) {
+  const es = f => f.nm?.c?.editor === "CIMA" || f.nm?.c?.strategist === "NACHO";
+  const n = sumar(fs.filter(es)), t = sumar(fs), m = sumar(fs.filter(f => !es(f))), d = DIAS[est.preset] || 30;
+  const fila = (l, o) => `<tr><td>${l}</td><td class="num">${fmtM(o.spend)}</td><td class="num">${fmtM(o.spend / d)}</td><td class="num">${t.spend ? fmtN(o.spend / t.spend * 100, 0) + " %" : "—"}</td><td class="num">${METRICAS.roas.f(o.roas)}</td><td class="num">${fmtN(o.purchases, 0)}</td></tr>`;
+  return `<h1>🤝 Nuestros contra la marca</h1><p class="desc">Solo interno. Nuestros = naming con editor CIMA o strategist NACHO.</p><div class="filtros">${chipsFiltro()}</div>
+    <div class="caja"><table><thead><tr><th></th><th class="num">Invertido</th><th class="num">Por día</th><th class="num">% del gasto</th><th class="num">ROAS</th><th class="num">Compras</th></tr></thead><tbody>${fila("Nuestros anuncios", n)}${fila("Anuncios de la marca", m)}${fila("<b>Cuenta</b>", t)}</tbody></table></div>`;
+}
+// Editor del naming desde la ficha (como el reporte de naming): gana sobre el nombre y la IA
+function bloqueNamingFicha(f) {
+  if (!est.nm || !f.nm) return "";
+  const src = { nombre: "leído del nombre del anuncio", mano: "cambiado a mano", ia: "lo clasificó la IA (el anuncio no tiene naming)", mal: "el nombre tiene errores: lo completó la IA", sin: "todavía sin clasificar" }[f.nm.src] || "";
+  const S = est.nm.slots.filter(s => s.id !== "marca");
+  return `<div class="mtar"><div class="pad"><h4>Naming <span class="chipe">${esc(src)}</span></h4>
+    ${f.nm.err?.length ? `<div style="font-size:12px;color:#b91c1c;margin-bottom:6px">${esc(f.nm.err.join(" · "))}</div>` : ""}
+    <div style="font-size:11.5px;color:#71717a;margin-bottom:8px;word-break:break-all">En Meta se llama: ${esc(f.nombre)}</div>
+    ${S.map(s => { const cods = Object.entries(est.nm.codigos[s.id] || {}).filter(([, v]) => !v.alias_de && !v.oculto), v = f.nm.c?.[s.id] || "";
+      return `<div class="mfila"><span>${esc(s.nombre)}</span>${cods.length ? `<select data-nm="${s.id}" style="max-width:60%;font:inherit;font-size:12.5px"><option value="">—</option>${cods.map(([k, x]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(k)} · ${esc((x.d || "").slice(0, 40))}</option>`).join("")}</select>` : `<input data-nm="${s.id}" value="${esc(v === "NA" ? "" : v)}" style="width:120px;font:inherit;font-size:12.5px">`}</div>`; }).join("")}
+    ${f.nm.c?.guion && f.nm.c.guion !== "NA" ? `<div style="margin-top:8px;font-size:12.5px"><a target="_blank" rel="noopener" href="https://cima-creators.github.io/${MARCA}/guiones/#g-${esc(f.nm.c.guion.replace(/^G/, ""))}">📝 Ver el guion ${esc(f.nm.c.guion)}</a></div>` : ""}
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn negro" onclick='guardarNaming(${JSON.stringify(f.id)})'>Guardar naming</button>${f.nm.src === "mano" ? `<button class="btn" onclick='guardarNaming(${JSON.stringify(f.id)},true)'>Volver al automático</button>` : ""}</div></div></div>`;
+}
+async function guardarNaming(id, borrar) {
+  const campos = {}; if (!borrar) document.querySelectorAll("[data-nm]").forEach(el => { if (el.value) campos[el.dataset.nm] = el.value; });
+  try { await api("naming", { asset: id, campos: JSON.stringify(campos) }); } catch (e) { alert("No se pudo guardar: " + e.message); return; }
+  for (const p in est.cache) for (const f of est.cache[p]?.filas || []) if (f.id === id) { f.tags = Object.assign({}, f.tags); if (borrar) delete f.tags.nmMano; else f.tags.nmMano = campos; }
+  dibujar(); detalleId(id);
+}
+
+// ── 🩺 Salud de la cuenta (10/12) ───────────────────────────────────
+// Frecuencia real (alcance deduplicado de Meta, días completos) · alcance nuevo de la semana · gasto en baja repetición y en
+// fatiga · concentración · alertas · plan de producción. Umbrales = hipótesis operativas, se calibran con la historia de la marca.
+const COL = { verde: "#16a34a", amarillo: "#ca8a04", naranja: "#ea580c", rojo: "#dc2626", gris: "#a1a1aa" };
+const freqDe = r => r && r.reach ? r.imp / r.reach : null;
+const cambio = (a, b) => a != null && b ? (a - b) / Math.abs(b) : null;
+function escala(v, puntos) { if (v == null || !isFinite(v)) return null; for (let i = 0; i < puntos.length - 1; i++) { const [x0, y0] = puntos[i], [x1, y1] = puntos[i + 1]; if ((v - x0) * (v - x1) <= 0) return y0 + (y1 - y0) * (v - x0) / (x1 - x0); } return v < puntos[0][0] === puntos[0][0] < puntos[puntos.length - 1][0] ? puntos[0][1] : puntos[puntos.length - 1][1]; }
+function calibrar(fs30) {
+  // Con la historia de 30 días: ROAS de los creativos por tramo de frecuencia; desde dónde el ROAS cae abajo del break-even
+  const be = est.conexion?.breakEven || 2, tramos = [[1, 1.3], [1.3, 1.6], [1.6, 2], [2, 2.5], [2.5, 3], [3, 4], [4, 99]], tot = fs30.reduce((s, f) => s + f.spend, 0) || 1;
+  const filas = tramos.map(([a, b]) => { const l = fs30.filter(f => f.frecuencia != null && f.frecuencia >= a && f.frecuencia < b && f.impressions >= 3000); const s = sumar(l); return { a, b, n: l.length, share: s.spend / tot, roas: s.roas, cpa: s.cpa, ctr: s.ctr_link }; });
+  const corte = filas.find(t => t.share >= .03 && t.n >= 3 && t.roas != null && t.roas < be && t.a >= 1.6);
+  return { filas, fatiga: corte ? Math.max(2, corte.a) : 2.5 };
+}
+function estadoCreativo(f, ctx) {
+  const dias = f.lanzado ? (Date.now() - new Date(f.lanzado)) / 864e5 : 99, be = ctx.be, fr = f.frecuencia;
+  const p = f.prev, ctrA = p && p.impressions ? p.clicks / p.impressions * 100 : null, cpaA = p && p.purchases ? p.spend / p.purchases : null, roasA = p && p.spend ? p.value / p.spend : null;
+  const dCtr = cambio(f.ctr_link, ctrA), dCpa = cambio(f.cpa, cpaA), dRoas = cambio(f.roas, roasA), conf = (f.purchases || 0) >= ctx.minComp && (p?.purchases || 0) >= ctx.minComp;
+  f._d = { dCtr, dCpa, dRoas, conf };
+  if (!(f.impressions >= ctx.minImp && f.spend >= ctx.cpaObj)) return dias < 7 ? ["Nuevo / en testing", "gris", "Esperar: todavía no tiene distribución para evaluarlo."] : ["Distribución insuficiente", "gris", "Meta no le da plata: si es nuevo, esperar; si no, no cuenta como creativo que trabaja."];
+  if (fr >= ctx.fatiga && dCtr != null && dCtr <= -.2 && ((dCpa != null && dCpa >= .25) || (dRoas != null && dRoas <= -.2))) return conf ? ["Probable fatiga", "rojo", "Renovar el concepto: otro ángulo o formato, no solo otro hook."] : ["Posible deterioro (preliminar)", "naranja", "Pocas compras para confirmarlo: observar y preparar variantes."];
+  if (dCtr != null && dCtr <= -.1 && dCpa != null && dCpa >= .15) return ["Posible deterioro", "naranja", "Preparar variantes del concepto antes de que caiga."];
+  if ((f.roas || 0) >= be && fr >= ctx.fatiga) return ["Frecuencia alta pero rentable", "amarillo", "No apagarlo por la frecuencia: preparar conceptos nuevos de forma preventiva."];
+  if (["WINNER", "MEGA"].includes(nivel(f)) && fr < 2) return ["Winner con potencial de escalado", "verde", "Darle más presupuesto y replicarlo con otras creadoras y formatos."];
+  if ((f.roas || 0) >= be) return ["Saludable", "verde", "Mantener."];
+  if (fr < 1.6) return ["Baja efectividad creativa", "naranja", "No es saturación: revisar hook, ángulo, oferta y landing."];
+  return ["En observación", "amarillo", "Rinde abajo del break-even con repetición media: dar unos días o reemplazar."];
+}
+let _cap = leer("capacidad", 50);
+function pantallaSalud() {
+  const S = est.salud, be = est.conexion?.breakEven || 2;
+  if (!S || S.error || !S.cuenta?.d7) return `<h1>🩺 Salud de la cuenta</h1><div class="vacio">${S?.error ? "No se pudo leer: " + esc(S.error) : "Se carga en la próxima actualización de la cuenta (botón ↻ arriba)."}</div>`;
+  const fs7 = derivar(est.cache.last_7d?.filas || []), fs30 = derivar(est.cache.last_30d?.filas || []);
+  const C = S.cuenta, P = S.prospeccion || C, R = S.retargeting, t7 = C.d7, t7a = C.d7a;
+  const cal = calibrar(fs30), cpaObj = t7.comp ? (t7.val / t7.comp) / be : 0;
+  const ctx = { be, minImp: 3000, cpaObj, minComp: 10, fatiga: cal.fatiga };
+  const ev = [], insuf = [];
+  for (const f of fs7) { f._e = estadoCreativo(f, ctx); (f._e[1] === "gris" ? insuf : ev).push(f); }
+  const tot = fs7.reduce((s, f) => s + f.spend, 0) || 1, sp = l => l.reduce((s, f) => s + f.spend, 0);
+  const baja = ev.filter(f => f.frecuencia < 1.6), alta = ev.filter(f => f.frecuencia >= ctx.fatiga), fat = ev.filter(f => f._e[0].startsWith("Probable fatiga"));
+  const rent = ev.filter(f => (f.roas || 0) >= be), top = fs7.slice().sort((a, b) => b.spend - a.spend), top5 = sp(top.slice(0, 5)) / tot;
+  const concepto = f => f.nm?.c ? [nmSlot(f, "angulo"), nmSlot(f, "formato"), nmSlot(f, "persona")].join("·") : f.id;
+  const conceptos = new Set(ev.map(concepto)), conceptosRent = new Set(rent.map(concepto));
+  const fP3 = freqDe(P.d3), fP3a = freqDe(P.d3a), fP7 = freqDe(P.d7), fP7a = freqDe(P.d7a), fC3 = freqDe(C.d3), fC7 = freqDe(C.d7), fC7a = freqDe(C.d7a);
+  const incr = C.d14 && C.d7 && C.d7a && C.d7.reach ? (C.d14.reach - C.d7a.reach) / C.d7.reach : null;
+  const roas7 = t7.spend ? t7.val / t7.spend : null, roas7a = t7a?.spend ? t7a.val / t7a.spend : null, cpa7 = t7.comp ? t7.spend / t7.comp : null, cpa7a = t7a?.comp ? t7a.spend / t7a.comp : null;
+  const ctr7 = t7.imp ? t7.clicks / t7.imp : null, ctr7a = t7a?.imp ? t7a.clicks / t7a.imp : null, cvr7 = t7.clicks ? t7.comp / t7.clicks : null, cvr7a = t7a?.clicks ? t7a.comp / t7a.clicks : null;
+  const lfsr = sp(baja) / tot, fcsr = sp(fat) / tot, lfcr = ev.length ? baja.length / ev.length : null;
+  // Puntaje (0-100 por componente; si falta uno, se recalcula con los que hay)
+  const comp = [
+    ["Frecuencia de prospección (7 días)", 20, escala(fP7, [[1.5, 100], [2, 80], [2.5, 55], [3, 30], [3.5, 10]]), fP7 == null ? "—" : fmtN(fP7, 2)],
+    ["Gasto en creativos con fatiga", 20, escala(fcsr * 100, [[0, 100], [10, 90], [20, 70], [30, 45], [40, 20], [60, 0]]), fmtN(fcsr * 100, 0) + " %"],
+    ["Alcance nuevo de la semana", 15, incr == null ? null : escala(incr * 100, [[10, 5], [20, 30], [35, 55], [50, 75], [70, 100]]), incr == null ? "—" : fmtN(incr * 100, 0) + " %"],
+    ["Diversificación (top 5)", 15, escala(top5 * 100, [[30, 100], [45, 80], [60, 55], [80, 25], [95, 5]]), fmtN(top5 * 100, 0) + " %"],
+    ["Gasto en baja repetición", 15, escala(lfsr * 100, [[5, 10], [20, 45], [35, 75], [50, 100]]), fmtN(lfsr * 100, 0) + " %"],
+    ["Evolución del ROAS (7 días)", 15, roas7a ? escala(cambio(roas7, roas7a) * 100, [[-35, 5], [-20, 40], [-10, 70], [0, 90], [10, 100]]) : null, roas7a ? (cambio(roas7, roas7a) > 0 ? "+" : "") + fmtN(cambio(roas7, roas7a) * 100, 0) + " %" : "—"]];
+  const conDato = comp.filter(c => c[2] != null), peso = conDato.reduce((s, c) => s + c[1], 0);
+  const score = peso ? Math.round(conDato.reduce((s, c) => s + c[2] * c[1], 0) / peso) : null;
+  const est5 = score == null ? ["Datos insuficientes", "gris"] : score >= 85 ? ["Excelente", "verde"] : score >= 70 ? ["Saludable", "verde"] : score >= 55 ? ["Requiere atención", "amarillo"] : score >= 40 ? ["Deterioro creativo", "naranja"] : ["Crítico", "rojo"];
+  // Alertas (escenarios), de mayor a menor impacto
+  const al = [], sig = l => `<a href="#" onclick='verLista(${JSON.stringify(l.map(f => f.id))});return false'>ver ${l.length} anuncios</a>`;
+  const dCpa = cambio(cpa7, cpa7a), dCtr = cambio(ctr7, ctr7a), dRoas = cambio(roas7, roas7a), conf7 = t7.comp >= 10 && (t7a?.comp || 0) >= 10;
+  if (fP3 != null && fP3 > 2.5 && dCpa > .25 && dCtr < -.2) al.push([1, "rojo", "Probable fatiga de la prospección", `Frecuencia de prospección a 3 días ${fmtN(fP3, 2)} (antes ${fmtN(fP3a, 2)}), CPA ${fmtN(dCpa * 100, 0)} % arriba y CTR ${fmtN(dCtr * 100, 0)} %.`, "Renovar con conceptos completamente distintos (ángulo, avatar, formato). No alcanza con cambiar hooks.", fcsr * tot]);
+  else if (fP3 != null && fP3 > 2 && dCpa > .15 && dCtr < -.1) al.push([2, "naranja", "La prospección pierde eficiencia", `Frecuencia a 3 días ${fmtN(fP3, 2)} mientras el CPA sube ${fmtN(dCpa * 100, 0)} % y el CTR baja ${fmtN(-dCtr * 100, 0)} %.`, "Priorizar ángulos, formatos y avatares nuevos para público frío.", tot * .5]);
+  if (fcsr >= .2) al.push([fcsr >= .3 ? 1 : 2, fcsr >= .3 ? "rojo" : "naranja", "Plata en creativos con fatiga", `${fmtN(fcsr * 100, 0)} % del gasto (${fmtM(sp(fat))}) va a creativos con frecuencia alta, CTR que cae y CPA que sube. ${sig(fat)}`, "Renovar primero los conceptos que más gastan y se están deteriorando.", sp(fat)]);
+  if (top5 > .6) al.push([2, top5 > .8 ? "rojo" : "naranja", "Dependencia de pocos winners", `${fmtN(top5 * 100, 0)} % del gasto depende de 5 creativos. ${sig(top.slice(0, 5))}`, "Aunque hoy rindan, buscar winners nuevos y diversificar conceptos.", sp(top.slice(0, 5))]);
+  if (incr != null && incr < .35) al.push([2, incr < .2 ? "rojo" : "naranja", "Poca renovación de audiencia", `Solo el ${fmtN(incr * 100, 0)} % de la gente alcanzada esta semana no se había alcanzado la semana anterior.`, "Más conceptos de prospección con ángulos y avatares nuevos para abrir público.", tot * .4]);
+  if (ev.length && insuf.length > ev.length * 2) al.push([3, "amarillo", "Muchos creativos sin distribución", `Hay ${fs7.filter(f => f.activos > 0).length} creativos activos, pero solo ${ev.length} reciben suficiente plata para evaluarlos.`, "El problema no es la cantidad: los nuevos no le ganan presupuesto a los viejos. Mejorar hooks y conceptos antes que producir más.", 0]);
+  if (lfcr != null && lfcr >= .6 && lfsr < .25) al.push([3, "amarillo", "Creativos de baja repetición sin plata", `${fmtN(lfcr * 100, 0)} % de los creativos evaluables tiene baja repetición, pero recibe solo el ${fmtN(lfsr * 100, 0)} % del gasto.`, "Revisar si pueden competir por presupuesto. No forzarles plata si no rinden.", 0]);
+  if (fP3 != null && fP3 < 1.5 && cpa7 > cpaObj && dCtr != null && dCtr < 0) al.push([2, "naranja", "Frecuencia baja y baja rentabilidad", `Frecuencia a 3 días ${fmtN(fP3, 2)} y CPA ${fmtM(cpa7)} (el de break-even es ${fmtM(cpaObj)}).`, "No es sobreexposición: revisar hooks, ángulos, propuesta de valor, oferta y landing.", tot * .3]);
+  if (fP7 != null && fP7 < 2 && dCtr != null && dCtr >= -.05 && cvr7a && cambio(cvr7, cvr7a) < -.15) al.push([2, "naranja", "Problema después del clic", `El CTR se sostiene pero la conversión de clic a compra cayó ${fmtN(-cambio(cvr7, cvr7a) * 100, 0)} %.`, "Revisar landing, precio, oferta, velocidad, checkout. Reforzar testimonios, demos, objeciones y garantía.", tot * .3]);
+  const winS = ev.filter(f => f._e[0].startsWith("Winner"));
+  if (winS.length) al.push([3, "verde", "Oportunidad de escalado", `${winS.length} creativos con frecuencia sana, ROAS arriba del break-even y nivel WINNER. ${sig(winS)}`, "Evaluar subirles presupuesto y replicarlos con otras creadoras.", sp(winS)]);
+  if (!al.some(a => a[1] === "rojo" || a[1] === "naranja") && fP7 != null && fP7 < 2 && (roas7 || 0) >= be) al.push([3, "verde", "Prospección saludable", `Frecuencia de prospección a 7 días ${fmtN(fP7, 2)} y ROAS ${fmtN(roas7, 2)} arriba del break-even.`, "Seguir produciendo prospección, variantes de winners y evaluar subir inversión en lo rentable.", 0]);
+  al.sort((a, b) => a[0] - b[0] || b[5] - a[5]);
+  // Plan de producción
+  const escenario = al.some(a => /fatiga|eficiencia|renovación/i.test(a[2]) && a[1] !== "verde") ? "sat" : al.some(a => /después del clic/i.test(a[2])) ? "conv" : top5 > .6 ? "dep" : "sano";
+  const MIX = { sano: [35, 35, 15, 15], sat: [60, 20, 10, 10], conv: [25, 25, 25, 25], dep: [50, 30, 10, 10] }[escenario];
+  const POR = { sano: "La cuenta está sana: mitad para encontrar conceptos nuevos y mitad para exprimir lo que gana.", sat: `La prospección se está saturando${fP3 != null ? ` (frecuencia a 3 días ${fmtN(fP3, 2)})` : ""}${fcsr ? ` y ${fmtN(fcsr * 100, 0)} % del gasto está en creativos con fatiga` : ""}: la mayoría tiene que ser concepto nuevo.`, conv: "El anuncio trae gente pero la tienda no convierte: más consideración y conversión.", dep: `El ${fmtN(top5 * 100, 0)} % del gasto depende de 5 creativos: hay que encontrar winners nuevos.` }[escenario];
+  const n = (p) => Math.round(_cap * p / 100);
+  const angWin = est.nm ? agruparPor(fs30.filter(f => f.nm), f => nmSlot(f, "angulo")).filter(g => g.clave !== "NA" && (g.roas || 0) >= be).sort((a, b) => b.spend - a.spend).slice(0, 3).map(g => nmTxt("angulo", g.clave)) : [];
+  // Frecuencia: distribución de creativos y de gasto
+  const bandas = [["< 1,3", 0, 1.3], ["1,3 – 1,6", 1.3, 1.6], ["1,6 – 2", 1.6, 2], ["2 – 2,5", 2, 2.5], ["2,5 o más", 2.5, 99]];
+  const filasB = bandas.map(([nom, a, b]) => { const l = ev.filter(f => f.frecuencia >= a && f.frecuencia < b), s = sumar(l); return { nom, l, n: l.length, pn: ev.length ? l.length / ev.length : 0, ps: sp(l) / tot, s }; });
+  filasB.push({ nom: "Datos insuficientes", l: insuf, n: insuf.length, pn: null, ps: sp(insuf) / tot, s: sumar(insuf) });
+  window._bandas = filasB;
+  const kpi = (t, v, sub, col, d, click) => `<div class="kpi" style="border-left:4px solid ${COL[col] || COL.gris};${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""} ${d ? `data-tip="${esc(d)}"` : ""}>${t}<b>${v}</b><small>${sub || ""}</small></div>`;
+  const colF = (v, l) => v == null ? "gris" : v < l[0] ? "verde" : v < l[1] ? "amarillo" : v < l[2] ? "naranja" : "rojo";
+  const dlt = (a, b, menor) => b == null || a == null ? "" : delta(a, b, menor) + " vs. semana anterior";
+  const segs = Array.isArray(S.segmentos) ? S.segmentos.filter(x => x.seg && x.seg !== "unknown") : [];
+  const SEG = { prospecting: "Público nuevo", engaged_audience: "Interactuó con la marca", existing_customers: "Clientes" };
+  const tablaCre = ev.concat(insuf.filter(f => f.activos > 0)).sort((a, b) => b.spend - a.spend).slice(0, 60);
+  window._fs = tablaCre;
+  return `<h1>🩺 Salud de la cuenta</h1><p class="desc">¿Estamos abriendo público nuevo o quemando a los que ya nos conocen? Últimos 7 días completos (hasta ayer) contra los 7 anteriores. Frecuencias con el alcance deduplicado de Meta, nunca promediando anuncios.${S.varias ? " Con varias cuentas, el alcance se suma entre cuentas (aproximado)." : ""}</p>${avisos()}
+  <div class="caja" style="padding:18px 20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;border-left:6px solid ${COL[est5[1]]}">
+    <div style="text-align:center"><div style="font-size:12px;color:var(--sub)">Salud creativa</div><b style="font-size:44px;color:${COL[est5[1]]}">${score ?? "—"}</b><div style="font-size:13px;font-weight:600;color:${COL[est5[1]]}">${est5[0]}</div></div>
+    <div style="flex:1;min-width:260px"><div style="font-size:12px;color:var(--sub)">Diagnóstico principal</div><div style="font-size:16px;font-weight:600;margin:2px 0 6px">${esc(al[0]?.[2] || "Sin alertas")}</div><div style="font-size:13.5px">${al[0]?.[3] || ""}</div><div style="font-size:13.5px;margin-top:6px">👉 <b>${esc(al[0]?.[4] || "")}</b></div></div>
+    <div style="min-width:220px;font-size:12px">${comp.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0" title="Pesa ${c[1]} %"><span style="color:var(--sub)">${c[0]}</span><b style="color:${c[2] == null ? COL.gris : c[2] >= 70 ? COL.verde : c[2] >= 45 ? COL.amarillo : COL.rojo}">${c[3]}</b></div>`).join("")}<div style="color:var(--sub);margin-top:4px">${conDato.length < comp.length ? `Confianza menor: faltan ${comp.length - conDato.length} componentes.` : "Métrica interna, no oficial de Meta."}</div></div></div>
+
+  <h2>Prospección y frecuencia</h2>
+  <div class="kpis">
+    ${kpi("Frecuencia de la cuenta · 7 días", fC7 == null ? "—" : fmtN(fC7, 2), dlt(fC7, fC7a, true), colF(fC7, [2, 2.5, 3]), "Impresiones / personas alcanzadas en 7 días, deduplicado por Meta.")}
+    ${kpi("Frecuencia de la cuenta · 3 días", fC3 == null ? "—" : fmtN(fC3, 2), "alerta temprana", colF(fC3, [1.5, 2, 2.5]))}
+    ${kpi("Frecuencia de prospección · 7 días", fP7 == null ? "—" : fmtN(fP7, 2), dlt(fP7, fP7a, true), colF(fP7, [2, 2.5, 3]), R ? "Campañas que no son de retargeting por el nombre." : "No hay campañas de retargeting por nombre: toda la cuenta cuenta como prospección.")}
+    ${kpi("Frecuencia de prospección · 3 días", fP3 == null ? "—" : fmtN(fP3, 2), fP3a ? delta(fP3, fP3a, true) + " vs. 3 días anteriores" : "", colF(fP3, [1.6, 2, 2.5]))}
+    ${kpi("Alcance nuevo de la semana", incr == null ? "—" : fmtN(incr * 100, 0) + " %", "gente que no habíamos alcanzado la semana anterior", incr == null ? "gris" : incr >= .5 ? "verde" : incr >= .35 ? "amarillo" : incr >= .2 ? "naranja" : "rojo", "(alcance 14 días − alcance semana anterior) / alcance esta semana. No es «gente que nunca conoció la marca», es gente que no vimos la semana pasada.")}
+    ${R ? kpi("Frecuencia de retargeting · 7 días", fmtN(freqDe(R.d7), 2), "el retargeting tolera más", "gris") : ""}
+    ${segs.length ? segs.map(x => kpi("Gasto en " + (SEG[x.seg] || x.seg).toLowerCase(), fmtN(x.spend / (segs.reduce((s, y) => s + y.spend, 0) || 1) * 100, 0) + " %", `ROAS ${fmtN(x.spend ? x.val / x.spend : 0, 2)} · ${fmtN(x.comp, 0)} compras`, "gris", "Segmentos de audiencia de Advantage+ (Meta).")).join("") : ""}
+  </div>
+
+  <h2>¿Dónde está la plata?</h2>
+  <div class="kpis">
+    ${kpi("Gasto en baja repetición", fmtN(lfsr * 100, 0) + " %", `${baja.length} creativos con frecuencia < 1,6`, lfsr >= .5 ? "verde" : lfsr >= .35 ? "amarillo" : lfsr >= .2 ? "naranja" : "rojo", "Inversión en creativos evaluables con frecuencia 7 días menor a 1,6.", `verLista(${esc(JSON.stringify(baja.map(f => f.id)))})`)}
+    ${kpi("Gasto en repetición alta", fmtN(sp(alta) / tot * 100, 0) + " %", `${alta.length} creativos con frecuencia ≥ ${fmtN(ctx.fatiga, 1)}`, "gris", "", `verLista(${esc(JSON.stringify(alta.map(f => f.id)))})`)}
+    ${kpi("Gasto en fatiga", fmtN(fcsr * 100, 0) + " %", `${fat.length} creativos`, fcsr < .1 ? "verde" : fcsr < .2 ? "amarillo" : fcsr < .3 ? "naranja" : "rojo", "Frecuencia alta + CTR que cae 20 % + CPA que sube 25 %, con 10 compras o más en cada semana. Nunca solo por la frecuencia.", `verLista(${esc(JSON.stringify(fat.map(f => f.id)))})`)}
+    ${kpi("Top 5 creativos", fmtN(top5 * 100, 0) + " % del gasto", top5 < .3 ? "diversificación alta" : top5 < .45 ? "saludable" : top5 < .6 ? "concentración moderada" : top5 < .8 ? "dependencia alta" : "dependencia muy alta", top5 < .45 ? "verde" : top5 < .6 ? "amarillo" : top5 < .8 ? "naranja" : "rojo", "", `verLista(${esc(JSON.stringify(top.slice(0, 5).map(f => f.id)))})`)}
+    ${kpi("Creativos activos", fmtN(fs7.filter(f => f.activos > 0).length, 0), `${ev.length} evaluables · ${insuf.length} sin distribución`, "gris", `Evaluable = ≥ 3.000 impresiones y gasto ≥ un CPA de break-even (${fmtM(cpaObj)}).`)}
+    ${kpi("Creativos rentables", fmtN(rent.length, 0), `${conceptosRent.size} conceptos distintos de ${conceptos.size}`, "gris", "Concepto = ángulo + formato + persona del naming. 15 variantes del mismo video son un solo concepto.", `verLista(${esc(JSON.stringify(rent.map(f => f.id)))})`)}
+    ${kpi("ROAS · 7 días", fmtN(roas7, 2), dlt(roas7, roas7a), (roas7 || 0) >= be ? "verde" : "rojo")}
+    ${kpi("CPA · 7 días", fmtM(cpa7), dlt(cpa7, cpa7a, true) + (conf7 ? "" : " · pocas compras"), cpa7 <= cpaObj ? "verde" : "naranja")}
+    ${kpi("CTR · 7 días", ctr7 == null ? "—" : fmtN(ctr7 * 100, 2) + " %", dlt(ctr7, ctr7a), "gris")}
+  </div>
+
+  <h2>Creativos y gasto por frecuencia (7 días)</h2><p class="desc">Barra gris = % de creativos evaluables · barra negra = % del gasto. Si hay muchos creativos de baja frecuencia pero poca plata, no les falta cantidad: les falta poder ganar presupuesto.</p>
+  <div class="caja"><div class="scroll"><table><thead><tr><th>Frecuencia</th><th>Creativos</th><th>Gasto</th><th class="num">Anuncios</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead><tbody>
+  ${filasB.map((b, i) => `<tr style="cursor:pointer" onclick="verBanda(${i})"><td><b style="font-weight:500">${b.nom}</b></td><td><div class="barrita"><i style="width:${Math.max(1, (b.pn || 0) * 100)}%;background:#a1a1aa"></i></div><span class="mas">${b.pn == null ? "—" : fmtN(b.pn * 100, 0) + " %"}</span></td><td><div class="barrita"><i style="width:${Math.max(1, b.ps * 100)}%"></i></div><span class="mas">${fmtN(b.ps * 100, 0)} %</span></td>
+    <td class="num">${b.n}</td><td class="num">${fmtM(b.s.spend)}</td><td class="num ${(b.s.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(b.s.roas)}</td><td class="num">${fmtM(b.s.cpa)}</td><td class="num">${pct(b.s.ctr_link)}</td></tr>`).join("")}</tbody></table></div></div>
+
+  <h2>Alertas</h2>
+  ${al.map(a => `<div class="caja" style="padding:12px 16px;margin-bottom:10px;border-left:5px solid ${COL[a[1]]}"><div style="display:flex;gap:8px;align-items:center"><b>${esc(a[2])}</b><span class="chipe" style="background:${COL[a[1]]}1a;color:${COL[a[1]]}">${a[0] === 1 ? "Prioridad alta" : a[0] === 2 ? "Prioridad media" : "Oportunidad / info"}</span>${a[5] ? `<span class="mas">${fmtM(a[5])} involucrados</span>` : ""}</div>
+    <div style="font-size:13.5px;margin-top:4px">${a[3]}</div><div style="font-size:13.5px;margin-top:4px">👉 ${esc(a[4])}</div></div>`).join("") || `<div class="vacio">Sin alertas.</div>`}
+
+  <h2>Plan de producción</h2>
+  <div class="caja" style="padding:14px 18px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Creativos que podemos producir:</span>${[25, 50, 100, 200].map(v => `<button class="btn ${_cap === v ? "negro" : ""}" onclick="_cap=${v};guardar('capacidad',${v});dibujar()">${v}</button>`).join("")}<input class="chip" style="width:80px" value="${_cap}" onchange="_cap=Math.max(1,+this.value||50);guardar('capacidad',_cap);dibujar()"></div>
+    <p style="font-size:13.5px;margin:12px 0 8px">${esc(POR)}</p>
+    <table><tbody>${[["Conceptos nuevos de prospección", MIX[0], "ángulos, avatares y formatos que la cuenta no tiene"], ["Variantes de winners", MIX[1], angWin.length ? "réplicas con otras creadoras y formatos de: " + angWin.join(" · ") : "réplicas con otras creadoras y formatos"], ["Consideración y educación", MIX[2], "demos, comparativas, mecanismo, preguntas frecuentes"], ["Conversión", MIX[3], "testimonios, objeciones, garantía, oferta"]].map(([t, p, d]) => `<tr><td><b>${n(p)}</b></td><td>${t} <span class="mas">${p} %</span><div style="font-size:12px;color:var(--sub)">${esc(d)}</div></td></tr>`).join("")}</tbody></table>
+    <div style="font-size:12px;color:var(--sub);margin-top:8px">Son porcentajes de producción, no de inversión.</div></div>
+
+  <h2>Lo que dice la historia de la marca (30 días)</h2><p class="desc">ROAS de los creativos según cuánto se repitieron. Sirve para saber desde qué frecuencia esta marca empieza a perder plata: hoy el corte de «repetición alta» está en <b>${fmtN(ctx.fatiga, 1)}</b>${ctx.fatiga !== 2.5 ? " (calibrado con su historia)" : " (valor inicial: la historia no muestra un corte claro)"}.</p>
+  <div class="caja"><div class="scroll"><table><thead><tr><th>Frecuencia (30 días)</th><th class="num">Creativos</th><th class="num">% del gasto</th><th class="num">ROAS</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead><tbody>
+  ${cal.filas.map(t => `<tr><td>${fmtN(t.a, 1)} – ${t.b > 50 ? "más" : fmtN(t.b, 1)}</td><td class="num">${t.n}</td><td class="num">${fmtN(t.share * 100, 0)} %</td><td class="num ${(t.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(t.roas)}</td><td class="num">${fmtM(t.cpa)}</td><td class="num">${pct(t.ctr)}</td></tr>`).join("")}</tbody></table></div></div>
+
+  <h2>Creativo por creativo</h2><p class="desc">Ordenado por gasto (impacto en la plata), no por frecuencia. Tocá uno para abrirlo.</p>
+  <div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>Estado</th><th class="num">Gasto</th><th class="num">Frecuencia</th><th class="num">ROAS</th><th class="num">Δ ROAS</th><th class="num">Δ CPA</th><th class="num">Δ CTR</th><th class="num">Compras</th><th>Qué hacer</th></tr></thead><tbody>
+  ${tablaCre.map((f, i) => `<tr style="cursor:pointer" onclick="detalle(${i})"><td><div class="crea texto" style="max-width:300px"><img class="mini" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span></div></td>
+    <td><span class="chipe" style="background:${COL[f._e[1]]}1a;color:${COL[f._e[1]]};white-space:nowrap">${esc(f._e[0])}</span></td><td class="num">${fmtM(f.spend)}</td><td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${METRICAS.roas.f(f.roas)}</td>
+    ${["dRoas", "dCpa", "dCtr"].map(k => { const v = f._d?.[k]; return `<td class="num ${v == null ? "" : (k === "dCpa" ? v < 0 : v > 0) ? "sube" : "cae"}">${v == null ? "—" : (v > 0 ? "+" : "") + fmtN(v * 100, 0) + " %"}</td>`; }).join("")}
+    <td class="num">${fmtN(f.purchases, 0)}</td><td style="font-size:12px;min-width:220px">${esc(f._e[2])}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function verLista(ids) { const fs = derivar(est.cache.last_7d?.filas || []).filter(f => ids.includes(f.id)); window._grupos = [Object.assign(sumar(fs), { clave: fs.length + " creativos", items: fs.sort((a, b) => b.spend - a.spend), n: fs.length, share: 0, acierto: 0 })]; verGrupo(0); }
+function verBanda(i) { const b = window._bandas[i]; window._grupos = [Object.assign(sumar(b.l), { clave: "Frecuencia " + b.nom, items: b.l.slice().sort((a, c) => c.spend - a.spend), n: b.n, share: b.ps, acierto: 0 })]; verGrupo(0); }
 
 // ── Reportes ───────────────────────────────────────────────────────
 function filasReporte(R) {
@@ -1298,7 +1665,7 @@ function detalle(i, tab) {
   const ganador = (f.roas || 0) >= be && f.share >= 0.02;
   let panel = "";
   if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
-      ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${ganador ? `<span class="chipe v">● Ganador</span>` : ""}</div>
+      ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${chipNivel(f)}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
       <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div></div></div>
     <div class="mtar"><div class="pad"><h4>Puntajes</h4>${sugerencia(f) ? `<div style="font-size:13px;margin-bottom:10px">💡 <b>Qué hacer:</b> ${sugerencia(f)}</div>` : ""}
@@ -1306,6 +1673,7 @@ function detalle(i, tab) {
       ${[f.sHook, f.sWatch, f.sClick, f.sConvert].every(v => v == null) ? `<div style="font-size:12.5px;color:#71717a">Todavía tiene pocas impresiones para puntuarlo.</div>` : ""}
       <div style="font-size:11px;color:#a1a1aa;margin-top:6px">Puntaje de 0 a 100 contra los creativos de la cuenta en este período.</div></div></div>
     ${t.angulo || t.nivel_conciencia ? `<div class="mtar"><div class="pad" style="font-size:13px">${t.angulo ? `<span style="color:#71717a">Ángulo</span> <b style="font-weight:500">${esc(t.angulo)}</b>` : ""}${t.nivel_conciencia ? `<div style="color:#71717a;margin-top:4px">Nivel de conciencia: ${esc(t.nivel_conciencia)}</div>` : ""}</div></div>` : ""}
+    ${bloqueNamingFicha(f)}
     ${t.compliance ? `<div class="aviso">⚠️ Compliance: ${esc(t.compliance)}</div>` : ""}
     <div class="mtar"><div class="pad"><h4>Lo que vio la IA</h4>${t.hook ? `<div style="font-size:12px;color:#71717a">Hook (0-3 s)</div><div style="font-size:13px;margin:2px 0 10px">${esc(t.hook)}</div>` : ""}
       ${["tipo_pieza", "tema_mensaje", "quien_habla"].filter(k => t[k]).map(k => fila(TAGS[k] || k, esc(t[k]))).join("") || `<div style="font-size:12.5px;color:#71717a">Se etiqueta en la próxima actualización.</div>`}</div></div>`;
@@ -1384,7 +1752,8 @@ function dibujar() {
   else if (p === "optimizador") { html = pantallaOptimizador(); titulo = "Optimizador"; }
   else if (p === "temas") { html = pantallaTemas(); titulo = "Temas de mensaje"; }
   else if (p.startsWith("p:") && PATRONES[p.slice(2)]) { html = pantallaPatron(p.slice(2)); titulo = PATRONES[p.slice(2)].t; }
-  else if (p.startsWith("n:")) { html = pantallaNaming(p.slice(2)); titulo = p === "n:control" ? "Control de naming" : "Naming · " + nmNombre(p.slice(2)); }
+  else if (p === "salud") { html = pantallaSalud(); titulo = "Salud de la cuenta"; }
+  else if (p.startsWith("n:")) { html = pantallaNaming(p.slice(2)); titulo = NM_EXTRA[p.slice(2)]?.[1] || "Naming · " + nmNombre(p.slice(2)); }
   else if (p.startsWith("r:") && REPORTES[p.slice(2)]) { html = pantallaReporte(p.slice(2)); titulo = REPORTES[p.slice(2)].t; }
   else { est.pantalla = "home"; return dibujar(); }
   const y = scrollY;
@@ -1409,7 +1778,7 @@ async function cambiarPreset(p) { est.preset = p; guardarFiltros(); await cargar
 async function refrescar() {
   if (DEMO) return;
   const b = $("#refrescar"); b.disabled = true; b.textContent = "Actualizando…";
-  try { const r = await api("actualizar"); if (r.esperar) alert("Se actualizó hace menos de 30 minutos. Ya tenés lo último."); est.cache = {}; est.opt = null; await cargarDatos(); dibujar(); abrirDesdeLink(); guardarCopia(); precargar(); }
+  try { const r = await api("actualizar"); if (r.esperar) alert("Se actualizó hace menos de 30 minutos. Ya tenés lo último."); est.cache = {}; est.opt = null; est.salud = null; await cargarDatos(); dibujar(); abrirDesdeLink(); guardarCopia(); precargar(); }
   catch (e) { alert("No se pudo actualizar: " + e.message); b.disabled = false; b.textContent = "↻"; }
 }
 async function cargarDatos() {
@@ -1423,6 +1792,8 @@ async function cargarDatos() {
     api("hoy").then(async r => { if (r.esperar && est.datos?.actualizado && Date.now() - est.datos.actualizado < 20 * 60e3) return;
       delete est.cache.today; delete est.cache.this_month; if (["today", "this_month"].includes(est.preset)) { await cargarDatos(); dibujar(); guardarCopia(); } }).catch(() => {});
   }
+  if ((est.pantalla === "salud" || est.pantalla === "n:audiencia") && !est.salud && !DEMO) est.salud = (await api("salud").catch(() => ({}))).salud || { error: "sin datos" };
+  if (est.pantalla === "salud") { await traer("last_7d"); await traer("last_30d"); }
   if (est.pantalla === "optimizador" && !est.opt) est.opt = DEMO ? { opt: demoOpt() } : await api("optimizador");
 }
 
@@ -1489,7 +1860,7 @@ async function iniciar() {
     est.conexion = c0.conexion; est.cache = c0.cache; await cargarDatos(); dibujar(); abrirDesdeLink();            // al instante, con lo último que vio
     try { const e = await api("estado");
       if (!e.conectada || e.cuenta !== c0.conexion.cuenta || !e.ultimoSync) { localStorage.removeItem("radar_" + CK); location.reload(); return; }
-      if (e.ultimoSync !== c0.conexion.ultimoSync) { est.conexion = e; est.cache = {}; est.opt = null; await cargarDatos(); dibujar(); }
+      if (e.ultimoSync !== c0.conexion.ultimoSync) { est.conexion = e; est.cache = {}; est.opt = null; est.salud = null; await cargarDatos(); dibujar(); }
       else est.conexion = e;
     } catch (_) {}
     guardarCopia(); precargar(); return;
