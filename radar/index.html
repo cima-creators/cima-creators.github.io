@@ -494,12 +494,15 @@ function recordarMarca(n) {
   if (!MARCA || !K || DEMO) return;
   const l = marcasVistas().filter(x => x.m !== MARCA); l.push({ m: MARCA, k: K, n: n || MARCA }); guardar("marcas", l);
 }
+// Nombre del cliente, no la lista de cuentas publicitarias (Nacho 10/12)
+const NOMBRES = { miluz: "Mi Luz", altier: "Altiér", nala: "Nala", drenova: "Drenová", lagos: "Lagos Lab", uniderma: "Uniderma", menlab: "MenLab", magnelab: "MagneLab", noxalab: "NoxaLab", pulso: "Pulso", valca: "Valca", valcachile: "Valca Chile", cima: "CIMA", paperblanks: "Paperblanks", demo: "Marca demo" };
+const nombreMarca = (m, n) => NOMBRES[m] || (n && !/ \+ /.test(n) ? n : (m ? m[0].toUpperCase() + m.slice(1) : n));
 async function abrirMarcas(ev) {
   ev.stopPropagation();
   const box = document.getElementById("mlist"); if (!box.hidden) { box.hidden = true; return; }
   const pintar = l => {
     l = [...new Map(l.map(x => [x.m, x])).values()].filter(x => x.conectada !== false).sort((a, b) => (a.conectada === false) - (b.conectada === false) || (a.m === "cima") - (b.m === "cima") || String(a.n).localeCompare(String(b.n)));
-    box.innerHTML = l.length > 1 ? l.map(x => `<a class="${x.m === MARCA ? "on" : ""}" href="?m=${encodeURIComponent(x.m)}&k=${encodeURIComponent(x.k)}"><i>${esc(String(x.n)[0] || "?").toUpperCase()}</i>${esc(x.n)}${x.conectada === false ? "<small>sin conectar</small>" : ""}</a>`).join("")
+    box.innerHTML = l.length > 1 ? l.map(x => `<a class="${x.m === MARCA ? "on" : ""}" href="?m=${encodeURIComponent(x.m)}&k=${encodeURIComponent(x.k)}"><i>${esc(String(nombreMarca(x.m, x.n))[0] || "?").toUpperCase()}</i>${esc(nombreMarca(x.m, x.n))}${x.conectada === false ? "<small>sin conectar</small>" : ""}</a>`).join("")
       : `<div class="vacio">Abrí una vez el link de Radar de cada marca y quedan acá para cambiar.</div>`;
   };
   box.hidden = false; const vistas = marcasVistas(); pintar(vistas);
@@ -672,12 +675,12 @@ function arrSoltar(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || 
 function arrFin() { if (_arr) _arr.classList.remove("arr-mov"); document.querySelectorAll(".arr-a,.arr-b").forEach(x => x.classList.remove("arr-a", "arr-b")); _arr = null; }
 function navBtn(id, e, t) { if (!visible(id)) return ""; return `<button class="nav ${est.pantalla === id ? "on" : ""} ${ocultos().includes(id) ? "oc" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}${ojo(id)}</button>`; }
 function marco(contenido, titulo) {
-  const nombre = est.conexion?.cuentaNombre || MARCA || "Radar";
+  const nombre = nombreMarca(MARCA, est.conexion?.cuentaNombre) || "Radar";
   if (est.conexion?.cuentaNombre) recordarMarca(nombre);
   return `<div class="app">
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
-    <div>${enOrden("top", ["home", "n:perf", "n:niveles", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], "n:niveles": ["🏆", "Winners por nivel"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
+    <div>${enOrden("top", ["home", "winrate", "n:perf", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], winrate: ["🎯", "Win rate"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
     ${enOrden("grp", ["rep", "pat", "nm"]).map(g => bloqueGrupo(g)).join("")}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     ${navBtn("embudo", "🧲", "Embudo de la tienda")}`)}
@@ -886,7 +889,7 @@ function pantallaHome() {
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
-    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('n:perf');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
+    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
     <div class="grid2 g11">
       <div class="box"><h3 style="display:flex;align-items:center">ROAS por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.roas ? "filt" : ""}" style="font-size:12px" onclick="togSobre('roas')">${est.sobre?.roas ? "✓" : "＋"} Gasto</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.${est.sobre?.roas ? " Barras verdes: gasto por día (eje de la derecha)." : ""}</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be, est.sobre?.roas ? { f: d => d.spend, tipo: "barras", color: "#10b981" } : null)}</div>
       <div class="box"><h3 style="display:flex;align-items:center">Gasto por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.gasto ? "filt" : ""}" style="font-size:12px" onclick="togSobre('gasto')">${est.sobre?.gasto ? "✓" : "＋"} ROAS</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.${est.sobre?.gasto ? " Línea naranja: ROAS por día (eje de la derecha), punteada el break-even." : ""}</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM, null, est.sobre?.gasto ? { f: d => div(d.value, d.spend), tipo: "linea", color: "#ea580c", linea: be, eje: k => fmtN(k, 1) + "×" } : null)}${tablaDias(dias)}</div>
@@ -905,7 +908,7 @@ function pantallaHome() {
       <div class="v" style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.acierto * 100, 0)} % de hit rate · ${g.wins || 0} winners</div>
       <div style="display:flex;gap:16px;margin-top:8px"><span>Gasto <b>${fmtM(g.spend)}</b></span><span class="${sombra("roas", g.roas, [])}" style="border-radius:6px;padding:0 6px">ROAS <b>${METRICAS.roas.f(g.roas)}</b></span></div></div>`).join("")}</div>`
       : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}
-    <h2>Tus reportes</h2><div class="atajos">${[...enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).filter(k => !ocultos().includes("r:" + k)).map(k => ["r:" + k, REPORTES[k].e, REPORTES[k].t, REPORTES[k].d]), ...(est.nm ? [["n:perf", "🏷️", "Naming", "Hit rate, ranking, cortes y cruce"]] : []), ["salud", "🩺", "Salud de la cuenta", "¿Abrimos público nuevo o quemamos el mismo?"], ["embudo", "🧲", "Embudo de la tienda", "Dónde se cae después del clic"]].slice(0, 12).map(([id, e, t, d]) => `<div class="atajo" onclick="ir('${id}')"><div class="ic">${e}</div><div><b>${esc(t)}</b><span class="d">${esc(d || "")}</span></div><span class="fl">›</span></div>`).join("")}</div>`;
+    <h2>Tus reportes</h2><div class="atajos">${[...enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).filter(k => !ocultos().includes("r:" + k)).map(k => ["r:" + k, REPORTES[k].e, REPORTES[k].t, REPORTES[k].d]), ...(est.nm ? [["n:perf", "🏷️", "Naming", "Ranking, cortes y cruce"]] : []), ["winrate", "🎯", "Win rate", "Mega, winners, aceptables y promesas"], ["salud", "🩺", "Salud de la cuenta", "¿Abrimos público nuevo o quemamos el mismo?"], ["embudo", "🧲", "Embudo de la tienda", "Dónde se cae después del clic"]].slice(0, 12).map(([id, e, t, d]) => `<div class="atajo" onclick="ir('${id}')"><div class="ic">${e}</div><div><b>${esc(t)}</b><span class="d">${esc(d || "")}</span></div><span class="fl">›</span></div>`).join("")}</div>`;
 }
 
 // ── Leaderboard ────────────────────────────────────────────────────
@@ -1151,7 +1154,6 @@ function pantallaNaming(slot) {
     <div class="filtros">${chipsFiltro()}${hayFam ? `<span class="chip ${leer("nmfam", {})[slot] ? "filt" : ""}" onclick="togFam('${slot}')">Sumar por familia</span>` : ""}</div>
     ${mejor && peor && mejor !== peor ? `<div class="kpis"><div class="kpi verde1">Lo que mejor rinde<b style="font-size:16px">${esc(mejor.clave)}</b><small>ROAS ${METRICAS.roas.f(mejor.roas)} · ${delta(mejor.roas, total.roas)} vs. la cuenta</small></div>
       <div class="kpi rojo">Lo que peor rinde<b style="font-size:16px">${esc(peor.clave)}</b><small>ROAS ${METRICAS.roas.f(peor.roas)} · ${fmtN(peor.share * 100, 0)} % del gasto</small></div></div>` : ""}
-    ${tarjetaHit(fs)}
     ${tablaGrupos(grupos, nmNombre(slot), ["spend", "roas", "purchases", "cpa", "frecuencia", "hook_rate", "ctr_link"], total)}
     ${filasM.length && cols.length && slot !== otro ? `<h2>${esc(nmNombre(slot))} × ${esc(nmNombre(otro))}</h2><p class="desc">ROAS de cada combinación. «Sin probar» = idea para la próxima tanda.</p>
       <div class="caja"><div class="scroll"><table class="matriz"><thead><tr><th>${esc(nmNombre(slot))}</th>${cols.map(p => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>${filasM.map(t => `<tr><td>${esc(t)}</td>${cols.map(p => celda(t, p)).join("")}</tr>`).join("")}</tbody></table></div></div>` : ""}`;
@@ -1200,7 +1202,7 @@ function tarjetaHit(fs) {
   const R = roasNiv(u), inpR = (k, v) => `<input style="width:80px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${fmtN(v, 2)}" onchange="setUmb('${k}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
   const inp = (k, v) => `<input onkeydown="if(event.key==='Enter')this.blur()" style="width:105px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
   const grande = (t, v, sub) => `<div style="flex:1;min-width:150px"><div style="font-size:12.5px;color:var(--sub)">${t}</div><b style="font-size:32px;letter-spacing:-.02em">${fmtN(v * 100, 1)} %</b><div style="font-size:12px;color:var(--sub)">${sub}</div></div>`;
-  const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px;cursor:pointer" onclick="est.nivelVer='${n}';ir('n:niveles')" title="Ver los ${t}"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
+  const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px;cursor:pointer" onclick="est.nivelVer='${n}';est.pantalla==='winrate'?dibujar():ir('winrate')" title="Ver los ${t}"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
   return `<div class="caja" style="padding:16px 18px;margin:14px 0">
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
       ${grande("Hit rate", hit, "llegaron a aceptable o más")}${grande("Win rate", win, "llegaron a WINNER o MEGA")}
@@ -1231,7 +1233,7 @@ function pantallaNamingPerf(fs) {
   const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano"), sS = sin.reduce((s, f) => s + f.spend, 0);
   return `<h1>📊 Performance del naming</h1><p class="desc">Métricas clave, hit rate por mes y qué hacer esta semana, sacado del naming de ${esc(est.nm.marca)}.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
     <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
-    ${tarjetaHit(fs)}<!--C-->${graf}
+<!--C-->
     <h2>Qué hacer esta semana</h2><p class="desc">Sale solo del naming y de los niveles de ganador.</p><div class="caja" style="padding:6px 18px"><ol style="line-height:1.6">${accionesNaming(fs).map(x => `<li style="margin:8px 0">${x}</li>`).join("") || "<li>Sin datos suficientes.</li>"}</ol></div>
     ${sin.length ? `<h2>Sin naming bien puesto</h2><p class="desc">${sin.length} creativos (${fmtN(t.spend ? sS / t.spend * 100 : 0, 0)} % del gasto). Ángulo, persona, formato y awareness los completa la IA; creadora, guion y batch se pierden. Lista completa en <a href="#" onclick="ir('n:control');return false">Control de naming</a>.</p>` : ""}`;
 }
@@ -1264,7 +1266,7 @@ function pantallaNamingRanking(fs) {
   const desde = _rk.pag * _rk.n, vis = grupos.slice(desde, desde + _rk.n);
   const be = est.conexion?.breakEven || 2;
   return `<h1>🏆 Ranking por naming</h1><p class="desc">Cada fila suma todos los anuncios que comparten ese nombre o código. Tocá una fila para ver los creativos.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
-    ${tarjetaHit(fs)}<!--C-->
+<!--C-->
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><span class="mas">Agrupar por</span><select class="chip" onchange="_rk.g=this.value;_rk.pag=0;dibujar()">${opciones.map(([v, t]) => `<option value="${v}" ${_rk.g === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
       <input class="chip" placeholder="Buscar…" value="${esc(_rk.q)}" onchange="_rk.q=this.value;_rk.pag=0;dibujar()"><span class="mas">Mostrar</span><select class="chip" onchange="_rk.n=+this.value;dibujar()">${[10, 20, 30, 50, 100].map(n => `<option ${_rk.n === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     <div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th></th>${["spend", "purchase_value", "roas", "purchases", "cpa", "ctr_link", "cpm", "conv_clic", "frecuencia"].map(m => `<th class="num" onclick="ordenarG('${m}')">${METRICAS[m].n}${est.orden?.m === m ? (est.orden.dir === "desc" ? " ↓" : " ↑") : ""}</th>`).join("")}</tr></thead><tbody>
@@ -1319,9 +1321,8 @@ function verCorte(slot, i) { const g = window._cortes[slot][i]; window._grupos =
 function pantallaNamingPrincipal(fs) {
   const t = sumar(fs), sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano");
   const cortes = ["angulo", "formato", "persona", "awareness", "creadora"].filter(k => nmSlots().includes(k));
-  return `<h1>🏷️ Naming</h1><p class="desc">El reporte de naming de ${esc(est.nm.marca)} adentro del Radar: hit rate, ranking, cortes por cada campo del nombre, cruce y qué hacer. ${sin.length ? `${sin.length} de ${fs.length} creativos no tienen el naming puesto: sus campos los completa la IA (<a href="#" onclick="ir('n:control');return false">ver cuáles</a>).` : ""}</p>${avisos()}
+  return `<h1>🏷️ Naming</h1><p class="desc">El reporte de naming de ${esc(est.nm.marca)} adentro del Radar: ranking, cortes por cada campo del nombre, cruce y qué hacer. ${sin.length ? `${sin.length} de ${fs.length} creativos no tienen el naming puesto: sus campos los completa la IA (<a href="#" onclick="ir('n:control');return false">ver cuáles</a>).` : ""}</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>
-    ${tarjetaHit(fs)}
     <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     <h2>Ranking de creativos</h2>${despues(pantallaNamingRanking(fs))}
     <h2>Cortes por naming</h2><p class="desc">Gasto, winners y hit rate por cada código. Tocá una fila para ver los creativos. Todos los campos tienen su pantalla en el menú.</p>
@@ -1373,15 +1374,35 @@ function pantallaNiveles(fs) {
   const tab = n => `<button class="btn ${n === sel ? "negro" : ""}" style="${n === sel ? `background:${NIV_COLOR[n]};border-color:${NIV_COLOR[n]}` : `color:${NIV_COLOR[n]}`}" onclick="est.nivelVer='${n}';dibujar()">${n === "MEGA" ? "MEGA WINNERS" : n === "WINNER" ? "WINNERS" : n === "ACEPTABLE" ? "ACEPTABLES" : "PROMESAS"} · ${por[n].length}</button>`;
   const nmc = f => est.nm && f.nm?.c ? ["angulo", "formato", "persona"].map(k => f.nm.c[k]).filter(x => x && x !== "NA").join(" · ") : (f.tags?.tema_mensaje || "");
   const comun = (slot) => { if (!est.nm || !l.length) return ""; const g = agruparPor(l, x => nmSlot(x, slot)).filter(x => x.clave !== "NA").sort((a, b) => b.spend - a.spend).slice(0, 3); return g.map(x => `${esc(nmTxt(slot, x.clave))} <span class="mas">${x.n}</span>`).join(" · "); };
-  return `<h1>🏆 Winners por nivel</h1><p class="desc">Los creativos de cada nivel, para mirarlos y entender qué tienen en común. Los criterios se cambian en la tarjeta de hit rate del <a href="#" onclick="ir('n:perf');return false">resumen de naming</a>.</p>${avisos()}
+  return `<h1>🏆 Winners por nivel</h1><p class="desc">Los creativos de cada nivel, para mirarlos y entender qué tienen en común. Los criterios se cambian en la pantalla <a href="#" onclick="ir('winrate');return false">Win rate</a>.</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>
+<!--C-->
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${N.map(tab).join("")}</div>
     <div class="kpis k4">${[["Creativos", fmtN(l.length, 0)], ["Gasto", fmtM(t.spend) + `<small style="display:block;font-size:12px;color:#9a9a9a;font-weight:400">${fmtN(t.spend / tot * 100, 0)} % del total</small>`], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     ${est.nm && l.length ? `<div class="caja" style="padding:12px 16px;font-size:13px;line-height:1.9;margin-bottom:14px"><b>Qué tienen en común</b><br>Ángulo: ${comun("angulo") || "—"}<br>Formato: ${comun("formato") || "—"}<br>Persona: ${comun("persona") || "—"}${nmSlots().includes("creadora") && comun("creadora") ? `<br>Creadora: ${comun("creadora")}` : ""}</div>` : ""}
-    ${l.length ? `<div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>Naming</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">Frecuencia</th><th class="num">Hook rate</th><th class="num">CTR</th><th>Estado</th></tr></thead><tbody>
+    ${l.length ? `<div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>${est.nm ? "Naming" : "Tema"}</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">Frecuencia</th><th class="num">Hook rate</th><th class="num">CTR</th><th>Estado</th></tr></thead><tbody>
     ${l.map((f, i) => `<tr style="cursor:pointer" onclick="detalle(${i})"><td><div class="crea texto" style="max-width:320px"><img class="mini" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span></div></td>
       <td style="font-size:12px;color:var(--sub);max-width:200px">${esc(nmc(f))}</td><td class="num">${fmtM(f.spend)}</td><td class="num ${(f.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(f.roas)}</td><td class="num">${fmtN(f.purchases, 0)}</td><td class="num">${fmtM(f.cpa)}</td>
       <td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${pct(f.hook_rate)}</td><td class="num">${pct(f.ctr_link)}</td><td>${f.activos > 0 ? `<span class="chipe">activo</span>` : `<span class="chipe r">pausado</span>`}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No hay creativos en este nivel con los filtros y el período elegidos.</div>`}`;
+}
+
+
+// 🎯 Win rate (10/12, Nacho): aparte del naming, para todas las marcas. Hit rate, win rate, niveles y lanzados por mes.
+function graficoMeses(fs) {
+  const lz = {};
+  for (const f of fs) { if (!f.lanzado) continue; const m = f.lanzado.slice(0, 7), x = lz[m] = lz[m] || { n: 0, w: 0, a: 0 }; x.n++; const n = nivel(f); if (n === "WINNER" || n === "MEGA") x.w++; if (n && n !== "PROMESA") x.a++; }
+  const ks = Object.keys(lz).sort().slice(-12), MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  if (!ks.length) return "";
+  const maxN = Math.max(1, ...ks.map(k => lz[k].n)), W = 760, H = 220, pl = 30, pb = 36, bw = Math.min(56, (W - 60) / ks.length * .55);
+  const x = i => pl + (W - 2 * pl) * (i + .5) / ks.length, yN = n => H - pb - (H - 30 - pb) * n / maxN, yH = h => H - pb - (H - 30 - pb) * .9 * Math.min(1, h * 2.5);
+  return `<h2>Creativos lanzados por mes y hit rate del mes</h2><p class="desc">Barras: creativos que arrancaron ese mes (con gasto en el período). Línea: qué parte llegó a aceptable o más. La meta es que el volumen suba sin que la línea baje.</p>
+    <div class="caja" style="padding:10px"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-size:11px">${ks.map((k, i) => `<rect x="${x(i) - bw / 2}" y="${yN(lz[k].n)}" width="${bw}" height="${H - pb - yN(lz[k].n)}" rx="3" fill="#e4e4e7" data-tip="${esc(`<div class="tt">${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}</div>` + tipFila("Lanzados", lz[k].n) + tipFila("Aceptables o más", lz[k].a) + tipFila("WINNER o MEGA", lz[k].w))}"/><text x="${x(i)}" y="${yN(lz[k].n) - 5}" text-anchor="middle" fill="#71717a">${lz[k].n}</text><text x="${x(i)}" y="${H - pb + 16}" text-anchor="middle" fill="#71717a">${MES[+k.slice(5) - 1]} ${k.slice(2, 4)}</text>`).join("")}
+      <polyline fill="none" stroke="#16a34a" stroke-width="2" points="${ks.map((k, i) => x(i) + "," + yH(lz[k].a / lz[k].n)).join(" ")}"/>${ks.map((k, i) => `<circle cx="${x(i)}" cy="${yH(lz[k].a / lz[k].n)}" r="4" fill="#16a34a"/><text x="${x(i)}" y="${yH(lz[k].a / lz[k].n) - 8}" text-anchor="middle" fill="#16a34a" font-weight="600">${fmtN(lz[k].a / lz[k].n * 100, 0)}%</text>`).join("")}</svg></div>`;
+}
+function pantallaWinrate() {
+  const fs = base();
+  return `<h1>🎯 Win rate</h1><p class="desc">Qué parte de los creativos llega a rendir de verdad. Hit rate = aceptable o más · win rate = WINNER o MEGA. Tocá un nivel para ver sus creativos.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>${tarjetaHit(fs)}${despues(pantallaNiveles(fs))}${graficoMeses(fs)}`;
 }
 
 function verCelda(k) { const l = window._celdas[k]; if (!l) return; window._grupos = [Object.assign(sumar(l), { clave: k.replace("|", " × "), items: l.slice().sort((a, b) => b.spend - a.spend), n: l.length, share: 0, acierto: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length })]; verGrupo(0); }
@@ -1851,6 +1872,7 @@ function dibujar() {
   else if (p === "temas") { html = pantallaTemas(); titulo = "Temas de mensaje"; }
   else if (p.startsWith("p:") && PATRONES[p.slice(2)]) { html = pantallaPatron(p.slice(2)); titulo = PATRONES[p.slice(2)].t; }
   else if (p === "salud") { html = pantallaSalud(); titulo = "Salud de la cuenta"; }
+  else if (p === "winrate") { html = pantallaWinrate(); titulo = "Win rate"; }
   else if (p === "embudo") { html = pantallaEmbudo(); titulo = "Embudo de la tienda"; }
   else if (p.startsWith("n:")) { html = pantallaNaming(p.slice(2)); titulo = NM_EXTRA[p.slice(2)]?.[1] || "Naming · " + nmNombre(p.slice(2)); }
   else if (p.startsWith("r:") && REPORTES[p.slice(2)]) { html = pantallaReporte(p.slice(2)); titulo = REPORTES[p.slice(2)].t; }
