@@ -35,6 +35,7 @@ button.marca svg{flex:none;opacity:.5}
 .nav .e{width:18px;text-align:center;flex:none}
 .nav .asa{margin-left:auto;color:#a1a1aa;font-size:11px;letter-spacing:-2px;opacity:0;cursor:grab;padding:0 2px}.nav.arr:hover .asa{opacity:1}
 .nav.arr-mov{opacity:.35}.nav.arr-a{box-shadow:inset 0 2px 0 #6366f1}.nav.arr-b{box-shadow:inset 0 -2px 0 #6366f1}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:800px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nav .ojo{margin-left:auto;font-size:13px;padding:0 4px;cursor:pointer;opacity:.85}.nav.oc{opacity:.45}
 .nav small{margin-left:auto;font-size:10.5px;color:var(--sub);background:var(--chip);border-radius:9px;padding:1px 6px}
 .grupo{font-size:12px;color:var(--sub);padding:14px 10px 4px}
@@ -1441,6 +1442,9 @@ function pantallaSalud() {
   const incr = C.d14 && C.d7 && C.d7a && C.d7.reach ? (C.d14.reach - C.d7a.reach) / C.d7.reach : null;
   const roas7 = t7.spend ? t7.val / t7.spend : null, roas7a = t7a?.spend ? t7a.val / t7a.spend : null, cpa7 = t7.comp ? t7.spend / t7.comp : null, cpa7a = t7a?.comp ? t7a.spend / t7a.comp : null;
   const ctr7 = t7.imp ? t7.clicks / t7.imp : null, ctr7a = t7a?.imp ? t7a.clicks / t7a.imp : null, cvr7 = t7.clicks ? t7.comp / t7.clicks : null, cvr7a = t7a?.clicks ? t7a.comp / t7a.clicks : null;
+  const hayRt = !!(R && R.d7 && R.d7.spend > (t7.spend || 0) * .05), F = hayRt ? P : C;
+  const fF3 = freqDe(F.d3), fF3a = freqDe(F.d3a), fF7 = freqDe(F.d7), fF7a = freqDe(F.d7a);
+  const camps = (S.campanas || []).filter(c => c.spend > 0).slice(0, 10);
   const lfsr = sp(baja) / tot, fcsr = sp(fat) / tot, lfcr = ev.length ? baja.length / ev.length : null;
   // Puntaje (0-100 por componente; si falta uno, se recalcula con los que hay)
   const comp = [
@@ -1458,6 +1462,7 @@ function pantallaSalud() {
   const dCpa = cambio(cpa7, cpa7a), dCtr = cambio(ctr7, ctr7a), dRoas = cambio(roas7, roas7a), conf7 = t7.comp >= 10 && (t7a?.comp || 0) >= 10;
   if (fP3 != null && fP3 > 2.5 && dCpa > .25 && dCtr < -.2) al.push([1, "rojo", "Probable fatiga de la prospección", `Frecuencia de prospección a 3 días ${fmtN(fP3, 2)} (antes ${fmtN(fP3a, 2)}), CPA ${fmtN(dCpa * 100, 0)} % arriba y CTR ${fmtN(dCtr * 100, 0)} %.`, "Renovar con conceptos completamente distintos (ángulo, avatar, formato). No alcanza con cambiar hooks.", fcsr * tot]);
   else if (fP3 != null && fP3 > 2 && dCpa > .15 && dCtr < -.1) al.push([2, "naranja", "La prospección pierde eficiencia", `Frecuencia a 3 días ${fmtN(fP3, 2)} mientras el CPA sube ${fmtN(dCpa * 100, 0)} % y el CTR baja ${fmtN(-dCtr * 100, 0)} %.`, "Priorizar ángulos, formatos y avatares nuevos para público frío.", tot * .5]);
+  if (fF7 != null && fF7 >= 5) al.push([(roas7 || 0) < be ? 1 : 2, (roas7 || 0) < be ? "rojo" : "naranja", "Frecuencia extrema: siempre la misma gente", `Cada persona vio ${fmtN(fF7, 1)} anuncios en 7 días (${fmtN(t7.reach, 0)} personas). ROAS de la semana ${fmtN(roas7, 2)} ${(roas7 || 0) < be ? "abajo" : "arriba"} del break-even.${camps[0] ? ` La campaña que más gasta repite ${fmtN(camps[0].imp / (camps[0].reach || 1), 1)} veces en 30 días.` : ""}`, (roas7 || 0) < be ? "Abrir público: conceptos nuevos para gente fría (ángulos y avatares que la cuenta no tiene) y revisar las campañas con más frecuencia. No subir presupuesto sobre los mismos creativos." : "Rinde, pero está exprimiendo la misma audiencia: preparar conceptos nuevos antes de que caiga.", tot]);
   if (fcsr >= .2) al.push([fcsr >= .3 ? 1 : 2, fcsr >= .3 ? "rojo" : "naranja", "Plata en creativos con fatiga", `${fmtN(fcsr * 100, 0)} % del gasto (${fmtM(sp(fat))}) va a creativos con frecuencia alta, CTR que cae y CPA que sube. ${sig(fat)}`, "Renovar primero los conceptos que más gastan y se están deteriorando.", sp(fat)]);
   if (top5 > .6) al.push([2, top5 > .8 ? "rojo" : "naranja", "Dependencia de pocos winners", `${fmtN(top5 * 100, 0)} % del gasto depende de 5 creativos. ${sig(top.slice(0, 5))}`, "Aunque hoy rindan, buscar winners nuevos y diversificar conceptos.", sp(top.slice(0, 5))]);
   if (incr != null && incr < .35) al.push([2, incr < .2 ? "rojo" : "naranja", "Poca renovación de audiencia", `Solo el ${fmtN(incr * 100, 0)} % de la gente alcanzada esta semana no se había alcanzado la semana anterior.`, "Más conceptos de prospección con ángulos y avatares nuevos para abrir público.", tot * .4]);
@@ -1490,32 +1495,40 @@ function pantallaSalud() {
   return `<h1>🩺 Salud de la cuenta</h1><p class="desc">¿Estamos abriendo público nuevo o quemando a los que ya nos conocen? Últimos 7 días completos (hasta ayer) contra los 7 anteriores. Frecuencias con el alcance deduplicado de Meta, nunca promediando anuncios.${S.varias ? " Con varias cuentas, el alcance se suma entre cuentas (aproximado)." : ""}</p>${avisos()}
   <div class="caja" style="padding:18px 20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;border-left:6px solid ${COL[est5[1]]}">
     <div style="text-align:center"><div style="font-size:12px;color:var(--sub)">Salud creativa</div><b style="font-size:44px;color:${COL[est5[1]]}">${score ?? "—"}</b><div style="font-size:13px;font-weight:600;color:${COL[est5[1]]}">${est5[0]}</div></div>
-    <div style="flex:1;min-width:260px"><div style="font-size:12px;color:var(--sub)">Diagnóstico principal</div><div style="font-size:16px;font-weight:600;margin:2px 0 6px">${esc(al[0]?.[2] || "Sin alertas")}</div><div style="font-size:13.5px">${al[0]?.[3] || ""}</div><div style="font-size:13.5px;margin-top:6px">👉 <b>${esc(al[0]?.[4] || "")}</b></div></div>
+    <div style="flex:1;min-width:260px"><div style="font-size:12px;color:var(--sub)">Diagnóstico principal</div><div style="font-size:16px;font-weight:600;margin:2px 0 6px">${esc(al[0]?.[2] || "Sin alertas")}</div><div style="font-size:13.5px">${al[0]?.[3] || ""}</div><div style="font-size:13.5px;margin-top:6px">👉 <b>${esc(al[0]?.[4] || "")}</b></div>
+      <div style="font-size:12.5px;color:var(--sub);margin-top:10px">Semana: ROAS <b style="color:var(--txt)">${fmtN(roas7, 2)}</b> ${delta(roas7, roas7a)} · CPA <b style="color:var(--txt)">${fmtM(cpa7)}</b> ${delta(cpa7, cpa7a, true)} · CTR <b style="color:var(--txt)">${ctr7 == null ? "—" : fmtN(ctr7 * 100, 2) + " %"}</b> ${delta(ctr7, ctr7a)}</div></div>
     <div style="min-width:220px;font-size:12px">${comp.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0" title="Pesa ${c[1]} %"><span style="color:var(--sub)">${c[0]}</span><b style="color:${c[2] == null ? COL.gris : c[2] >= 70 ? COL.verde : c[2] >= 45 ? COL.amarillo : COL.rojo}">${c[3]}</b></div>`).join("")}<div style="color:var(--sub);margin-top:4px">${conDato.length < comp.length ? `Confianza menor: faltan ${comp.length - conDato.length} componentes.` : "Métrica interna, no oficial de Meta."}</div></div></div>
 
-  <h2>Prospección y frecuencia</h2>
-  <div class="kpis">
-    ${kpi("Frecuencia de la cuenta · 7 días", fC7 == null ? "—" : fmtN(fC7, 2), dlt(fC7, fC7a, true), colF(fC7, [2, 2.5, 3]), "Impresiones / personas alcanzadas en 7 días, deduplicado por Meta.")}
-    ${kpi("Frecuencia de la cuenta · 3 días", fC3 == null ? "—" : fmtN(fC3, 2), "alerta temprana", colF(fC3, [1.5, 2, 2.5]))}
-    ${kpi("Frecuencia de prospección · 7 días", fP7 == null ? "—" : fmtN(fP7, 2), dlt(fP7, fP7a, true), colF(fP7, [2, 2.5, 3]), R ? "Campañas que no son de retargeting por el nombre." : "No hay campañas de retargeting por nombre: toda la cuenta cuenta como prospección.")}
-    ${kpi("Frecuencia de prospección · 3 días", fP3 == null ? "—" : fmtN(fP3, 2), fP3a ? delta(fP3, fP3a, true) + " vs. 3 días anteriores" : "", colF(fP3, [1.6, 2, 2.5]))}
-    ${kpi("Alcance nuevo de la semana", incr == null ? "—" : fmtN(incr * 100, 0) + " %", "gente que no habíamos alcanzado la semana anterior", incr == null ? "gris" : incr >= .5 ? "verde" : incr >= .35 ? "amarillo" : incr >= .2 ? "naranja" : "rojo", "(alcance 14 días − alcance semana anterior) / alcance esta semana. No es «gente que nunca conoció la marca», es gente que no vimos la semana pasada.")}
-    ${R ? kpi("Frecuencia de retargeting · 7 días", fmtN(freqDe(R.d7), 2), "el retargeting tolera más", "gris") : ""}
-    ${segs.length ? segs.map(x => kpi("Gasto en " + (SEG[x.seg] || x.seg).toLowerCase(), fmtN(x.spend / (segs.reduce((s, y) => s + y.spend, 0) || 1) * 100, 0) + " %", `ROAS ${fmtN(x.spend ? x.val / x.spend : 0, 2)} · ${fmtN(x.comp, 0)} compras`, "gris", "Segmentos de audiencia de Advantage+ (Meta).")).join("") : ""}
+  <h2>¿Estamos abriendo público nuevo?</h2>
+  <div class="kpis k4">
+    ${kpi(hayRt ? "Frecuencia de prospección · 7 días" : "Frecuencia · 7 días", fF7 == null ? "—" : fmtN(fF7, 2), dlt(fF7, fF7a, true), colF(fF7, [2, 2.5, 3]), hayRt ? "Campañas que no son de retargeting (por el nombre), con el alcance deduplicado de Meta." : "Impresiones / personas alcanzadas en 7 días, deduplicado por Meta. La cuenta casi no tiene retargeting: todo es prospección.")}
+    ${kpi(hayRt ? "Frecuencia de prospección · 3 días" : "Frecuencia · 3 días", fF3 == null ? "—" : fmtN(fF3, 2), fF3a ? delta(fF3, fF3a, true) + " vs. 3 días anteriores" : "alerta temprana", colF(fF3, [1.6, 2, 2.5]))}
+    ${kpi("Alcance nuevo de la semana", incr == null ? "—" : fmtN(incr * 100, 0) + " %", "no los habíamos alcanzado la semana anterior", incr == null ? "gris" : incr >= .5 ? "verde" : incr >= .35 ? "amarillo" : incr >= .2 ? "naranja" : "rojo", "(alcance 14 días − alcance semana anterior) / alcance esta semana. No es «gente que nunca conoció la marca», es gente que no vimos la semana pasada.")}
+    ${segs.length ? kpi("Gasto en público nuevo", fmtN((segs.find(x => x.seg === "prospecting")?.spend || 0) / (segs.reduce((s, y) => s + y.spend, 0) || 1) * 100, 0) + " %", "segmentos de Advantage+", "gris", segs.map(x => (SEG[x.seg] || x.seg) + ": " + fmtM(x.spend) + " · ROAS " + fmtN(x.spend ? x.val / x.spend : 0, 2)).join("<br>"))
+      : hayRt ? kpi("Frecuencia de retargeting · 7 días", fmtN(freqDe(R.d7), 2), `${fmtN(R.d7.spend / (t7.spend || 1) * 100, 0)} % del gasto · tolera más`, "gris")
+      : kpi("Personas alcanzadas · 7 días", fmtN(t7.reach, 0), dlt(t7.reach, t7a?.reach), "gris", "Alcance deduplicado de la semana.")}
   </div>
+  ${fF7 != null && fF7 >= 5 ? `<div class="aviso">⚠️ Cada persona vio en promedio <b>${fmtN(fF7, 1)} anuncios</b> de la marca en 7 días (${fmtN(t7.imp, 0)} impresiones para ${fmtN(t7.reach, 0)} personas). Es muy alto: la cuenta le habla una y otra vez a la misma gente.</div>` : ""}
 
   <h2>¿Dónde está la plata?</h2>
-  <div class="kpis">
+  <div class="kpis k4">
     ${kpi("Gasto en baja repetición", fmtN(lfsr * 100, 0) + " %", `${baja.length} creativos con frecuencia < 1,6`, lfsr >= .5 ? "verde" : lfsr >= .35 ? "amarillo" : lfsr >= .2 ? "naranja" : "rojo", "Inversión en creativos evaluables con frecuencia 7 días menor a 1,6.", `verLista(${esc(JSON.stringify(baja.map(f => f.id)))})`)}
     ${kpi("Gasto en repetición alta", fmtN(sp(alta) / tot * 100, 0) + " %", `${alta.length} creativos con frecuencia ≥ ${fmtN(ctx.fatiga, 1)}`, "gris", "", `verLista(${esc(JSON.stringify(alta.map(f => f.id)))})`)}
     ${kpi("Gasto en fatiga", fmtN(fcsr * 100, 0) + " %", `${fat.length} creativos`, fcsr < .1 ? "verde" : fcsr < .2 ? "amarillo" : fcsr < .3 ? "naranja" : "rojo", "Frecuencia alta + CTR que cae 20 % + CPA que sube 25 %, con 10 compras o más en cada semana. Nunca solo por la frecuencia.", `verLista(${esc(JSON.stringify(fat.map(f => f.id)))})`)}
     ${kpi("Top 5 creativos", fmtN(top5 * 100, 0) + " % del gasto", top5 < .3 ? "diversificación alta" : top5 < .45 ? "saludable" : top5 < .6 ? "concentración moderada" : top5 < .8 ? "dependencia alta" : "dependencia muy alta", top5 < .45 ? "verde" : top5 < .6 ? "amarillo" : top5 < .8 ? "naranja" : "rojo", "", `verLista(${esc(JSON.stringify(top.slice(0, 5).map(f => f.id)))})`)}
-    ${kpi("Creativos activos", fmtN(fs7.filter(f => f.activos > 0).length, 0), `${ev.length} evaluables · ${insuf.length} sin distribución`, "gris", `Evaluable = ≥ 3.000 impresiones y gasto ≥ un CPA de break-even (${fmtM(cpaObj)}).`)}
-    ${kpi("Creativos rentables", fmtN(rent.length, 0), `${conceptosRent.size} conceptos distintos de ${conceptos.size}`, "gris", "Concepto = ángulo + formato + persona del naming. 15 variantes del mismo video son un solo concepto.", `verLista(${esc(JSON.stringify(rent.map(f => f.id)))})`)}
-    ${kpi("ROAS · 7 días", fmtN(roas7, 2), dlt(roas7, roas7a), (roas7 || 0) >= be ? "verde" : "rojo")}
-    ${kpi("CPA · 7 días", fmtM(cpa7), dlt(cpa7, cpa7a, true) + (conf7 ? "" : " · pocas compras"), cpa7 <= cpaObj ? "verde" : "naranja")}
-    ${kpi("CTR · 7 días", ctr7 == null ? "—" : fmtN(ctr7 * 100, 2) + " %", dlt(ctr7, ctr7a), "gris")}
   </div>
+
+  <h2>¿Cuántos creativos trabajan de verdad?</h2>
+  <div class="kpis k4">
+    ${kpi("Activos", fmtN(fs7.filter(f => f.activos > 0).length, 0), "prendidos en la cuenta", "gris")}
+    ${kpi("Evaluables", fmtN(ev.length, 0), `${insuf.length} sin distribución suficiente`, ev.length >= 20 ? "verde" : ev.length >= 8 ? "amarillo" : "naranja", `Evaluable = ≥ 3.000 impresiones y gasto ≥ un CPA de break-even (${fmtM(cpaObj)}).`)}
+    ${kpi("Rentables", fmtN(rent.length, 0), `${conceptosRent.size} conceptos distintos de ${conceptos.size}`, "gris", "Concepto = ángulo + formato + persona del naming. 15 variantes del mismo video son un solo concepto.", `verLista(${esc(JSON.stringify(rent.map(f => f.id)))})`)}
+    ${kpi("Con fatiga", fmtN(fat.length, 0), fat.length ? "renovar estos conceptos" : "ninguno", fat.length ? "naranja" : "verde", "", `verLista(${esc(JSON.stringify(fat.map(f => f.id)))})`)}
+  </div>
+
+  ${camps.length ? `<h2>Frecuencia por campaña (30 días)</h2><p class="desc">Dónde se está repitiendo más. Ordenado por gasto.</p>
+  <div class="caja"><div class="scroll"><table><thead><tr><th>Campaña</th><th class="num">Gasto</th><th class="num">Personas</th><th class="num">Frecuencia</th><th class="num">ROAS</th><th class="num">CPA</th></tr></thead><tbody>
+  ${camps.map(c => { const fr = c.reach ? c.imp / c.reach : null; return `<tr><td style="max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.n)}">${esc(c.n)}${c.rt ? ` <span class="chipe">retargeting</span>` : ""}</td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.reach, 0)}</td><td class="num"><b style="color:${COL[colF(fr, [3, 5, 8])]}">${fr == null ? "—" : fmtN(fr, 1)}</b></td><td class="num ${c.spend && c.val / c.spend >= be ? "sube" : "cae"}">${c.spend ? fmtN(c.val / c.spend, 2) + "×" : "—"}</td><td class="num">${fmtM(c.comp ? c.spend / c.comp : null)}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}
 
   <h2>Creativos y gasto por frecuencia (7 días)</h2><p class="desc">Barra gris = % de creativos evaluables · barra negra = % del gasto. Si hay muchos creativos de baja frecuencia pero poca plata, no les falta cantidad: les falta poder ganar presupuesto.</p>
   <div class="caja"><div class="scroll"><table><thead><tr><th>Frecuencia</th><th>Creativos</th><th>Gasto</th><th class="num">Anuncios</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead><tbody>
