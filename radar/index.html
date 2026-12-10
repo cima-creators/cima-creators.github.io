@@ -124,9 +124,11 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .hoja img.mini{width:44px;height:44px;border-radius:8px}
 .hoja h2{font-size:18px;margin:14px 0 4px;word-break:break-word}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
-.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--sub);background:#fff}
-.kpi b{display:block;font-size:20px;color:var(--txt);margin:2px 0;letter-spacing:-.01em}
-.kpi small{font-size:12px}
+.kpi{border:1px solid #ececec;border-radius:14px;padding:16px 18px;font-size:12.5px;color:#6b6b6b;font-weight:500;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04);display:flex;flex-direction:column;min-height:104px}
+.kpi .kt{display:flex;align-items:center;gap:7px;line-height:1.3}.kpi .kt i{width:8px;height:8px;border-radius:50%;flex:none}
+.kpi b{display:block;font-size:24px;font-weight:650;color:#111;margin:8px 0 4px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:#9a9a9a;font-weight:400;line-height:1.35;margin-top:auto}
+.kpis{gap:12px}
 /* Home: tarjetas de resumen */
 .hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 12px}
 .hk{position:relative;border:1px solid #ececec;border-radius:16px;padding:16px 18px 14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.03);overflow:hidden;display:flex;flex-direction:column;min-height:148px}
@@ -161,7 +163,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
 .grid2.g11{grid-template-columns:1fr 1fr;margin-bottom:16px;align-items:stretch}
 @media(max-width:900px){.grid2.g11{grid-template-columns:1fr}}
-.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid3{grid-template-columns:1fr}}
 .box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
 .box h3{margin:0 0 10px;font-size:14px}
 .fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f1f3;cursor:pointer}
@@ -170,10 +172,10 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .fila .v{font-size:12.5px;color:var(--sub);text-align:right;white-space:nowrap}
 .rank{width:22px;text-align:center;font-weight:600;color:var(--sub)}
 .mov{width:30px;font-size:11.5px;text-align:center}
-.atajos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.atajo{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+.atajos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:900px){.atajos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.atajo{border:1px solid #ececec;border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .atajo:hover{box-shadow:0 4px 18px rgba(0,0,0,.06)}
-.atajo div{font-size:22px}.atajo b{display:block;margin-top:6px;font-size:13px}
+.atajo .ic{width:34px;height:34px;border-radius:9px;background:#f4f4f5;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}.atajo b{display:block;font-size:13.5px;font-weight:600}.atajo span.d{display:block;font-size:12px;color:#9a9a9a;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atajo .fl{margin-left:auto;color:#c4c4c8}.atajo>div{min-width:0}
 .leyenda{font-size:12px;color:var(--sub);display:flex;gap:14px;margin-top:6px}
 .leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .barrita{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;min-width:80px}
@@ -898,12 +900,12 @@ function pantallaHome() {
         ${sugerencia(top) ? `<div class="sugerencia">💡 ${sugerencia(top)}</div>` : ""}
         <p style="margin:12px 0 0"><button class="btn" onclick="ir('leaderboard')">Ver el Leaderboard →</button></p>` : `<div class="vacio">Sin gasto en el período.</div>`}</div>
     </div>
-    <h2>Temas de mensaje que estás probando</h2><p class="desc">Lo agrupa la IA mirando cada creativo. Acierto = creativos con ROAS arriba del break-even.</p>
+    <h2>Temas de mensaje que estás probando</h2><p class="desc">Lo agrupa la IA mirando cada creativo. Hit rate = creativos aceptables o más.</p>
     ${temas.length ? `<div class="grid3">${temas.map(g => `<div class="box" style="cursor:pointer" onclick="ir('temas')"><h3>${esc(g.clave)}</h3>
       <div class="v" style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.acierto * 100, 0)} % de hit rate · ${g.wins || 0} winners</div>
       <div style="display:flex;gap:16px;margin-top:8px"><span>Gasto <b>${fmtM(g.spend)}</b></span><span class="${sombra("roas", g.roas, [])}" style="border-radius:6px;padding:0 6px">ROAS <b>${METRICAS.roas.f(g.roas)}</b></span></div></div>`).join("")}</div>`
       : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}
-    <h2>Tus reportes</h2><div class="atajos">${atajos.map(r => `<div class="atajo" onclick="ir('r:${r}')"><div>${REPORTES[r].e}</div><b>${REPORTES[r].t}</b></div>`).join("")}</div>`;
+    <h2>Tus reportes</h2><div class="atajos">${[...enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).filter(k => !ocultos().includes("r:" + k)).map(k => ["r:" + k, REPORTES[k].e, REPORTES[k].t, REPORTES[k].d]), ...(est.nm ? [["n:perf", "🏷️", "Naming", "Hit rate, ranking, cortes y cruce"]] : []), ["salud", "🩺", "Salud de la cuenta", "¿Abrimos público nuevo o quemamos el mismo?"], ["embudo", "🧲", "Embudo de la tienda", "Dónde se cae después del clic"]].slice(0, 12).map(([id, e, t, d]) => `<div class="atajo" onclick="ir('${id}')"><div class="ic">${e}</div><div><b>${esc(t)}</b><span class="d">${esc(d || "")}</span></div><span class="fl">›</span></div>`).join("")}</div>`;
 }
 
 // ── Leaderboard ────────────────────────────────────────────────────
@@ -1174,22 +1176,28 @@ function pantallaNamingControl(fs) {
 // Se editan por marca (en este navegador) desde la tarjeta de hit rate. El gasto es el del período elegido.
 const UMB_DEF = { acept: 500000, win: 2000000, mega: 10000000, x: 1.2 };
 function umb() { return Object.assign({}, UMB_DEF, leer("umbral_" + MARCA, {})); }
+// ROAS mínimo de cada nivel: si no se escribió uno, sale del break-even (aceptable = BE · winner y mega = BE × 1,2)
+function roasNiv(u) { const be = est.conexion?.breakEven || 2; u = u || umb(); const w = u.rW || be * (u.x || 1.2); return { a: u.rA || be, w, m: u.rM || w }; }
 function nivel(f) {
-  const be = est.conexion?.breakEven || 2, u = umb(), r = f.roas || 0, s = f.spend || 0;
-  if (s >= u.mega && r >= be * u.x) return "MEGA";
-  if (s >= u.win && r >= be * u.x) return "WINNER";
-  if (s >= u.acept && r >= be) return "ACEPTABLE";
-  if (s > 0 && s < u.acept && r >= be && (f.purchases || 0) >= 2) return "PROMESA";
+  const u = umb(), R = roasNiv(u), r = f.roas || 0, s = f.spend || 0;
+  if (s >= u.mega && r >= R.m) return "MEGA";
+  if (s >= u.win && r >= R.w) return "WINNER";
+  if (s >= u.acept && r >= R.a) return "ACEPTABLE";
+  if (s > 0 && s < u.acept && r >= R.a && (f.purchases || 0) >= 2) return "PROMESA";
   return null;
 }
 const NIV_COLOR = { MEGA: "#7c3aed", WINNER: "#16a34a", ACEPTABLE: "#0284c7", PROMESA: "#ca8a04" };
 function chipNivel(f) { const n = nivel(f); return n ? `<span class="chipe" style="background:${NIV_COLOR[n]}1a;color:${NIV_COLOR[n]};font-weight:600">${n === "MEGA" ? "MEGA WINNER" : n}</span>` : ""; }
-function setUmb(k, v) { const u = umb(); u[k] = Number(String(v).replace(/\./g, "").replace(",", ".")) || UMB_DEF[k]; guardar("umbral_" + MARCA, u); dibujar(); }
+function setUmb(k, v) { const u = umb(), t = String(v).trim(), n = Number(/^r/.test(k) ? t.replace(",", ".") : t.replace(/\./g, "").replace(",", "."));
+  if (/^r/.test(k)) { if (t === "" || !(n > 0)) delete u[k]; else u[k] = n; } else u[k] = n > 0 ? n : UMB_DEF[k];
+  guardar("umbral_" + MARCA, u); est.hitAbierto = true; dibujar(); }
+function resetUmb() { guardar("umbral_" + MARCA, {}); est.hitAbierto = true; dibujar(); }
 function tarjetaHit(fs) {
   const be = est.conexion?.breakEven || 2, u = umb(), c = { MEGA: 0, WINNER: 0, ACEPTABLE: 0, PROMESA: 0 };
   for (const f of fs) { const n = nivel(f); if (n) c[n]++; }
   const hit = fs.length ? (c.MEGA + c.WINNER + c.ACEPTABLE) / fs.length : 0, win = fs.length ? (c.MEGA + c.WINNER) / fs.length : 0;
-  const inp = (k, v) => `<input style="width:105px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
+  const R = roasNiv(u), inpR = (k, v) => `<input style="width:80px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${fmtN(v, 2)}" onchange="setUmb('${k}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  const inp = (k, v) => `<input onkeydown="if(event.key==='Enter')this.blur()" style="width:105px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
   const grande = (t, v, sub) => `<div style="flex:1;min-width:150px"><div style="font-size:12.5px;color:var(--sub)">${t}</div><b style="font-size:32px;letter-spacing:-.02em">${fmtN(v * 100, 1)} %</b><div style="font-size:12px;color:var(--sub)">${sub}</div></div>`;
   const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
   return `<div class="caja" style="padding:16px 18px;margin:14px 0">
@@ -1197,13 +1205,13 @@ function tarjetaHit(fs) {
       ${grande("Hit rate", hit, "llegaron a aceptable o más")}${grande("Win rate", win, "llegaron a WINNER o MEGA")}
       <div style="flex:2;min-width:260px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${nv("MEGA", "MEGA")}${nv("WINNER", "WINNER")}${nv("ACEPTABLE", "ACEPTABLE")}${nv("PROMESA", "PROMESA")}</div></div>
     <div style="font-size:12px;color:var(--sub);margin-top:10px">Sobre ${fmtN(fs.length, 0)} creativos con gasto en el período elegido.</div>
-    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">⚙️ Qué cuenta como cada nivel</summary>
-      <table style="margin-top:8px;max-width:620px"><thead><tr><th>Nivel</th><th class="num">Gasto mínimo</th><th class="num">ROAS mínimo</th></tr></thead><tbody>
-        <tr><td><b style="color:${NIV_COLOR.ACEPTABLE}">Aceptable</b></td><td class="num">${inp("acept", u.acept)}</td><td class="num">break-even · ${fmtN(be, 2)}</td></tr>
-        <tr><td><b style="color:${NIV_COLOR.WINNER}">WINNER</b></td><td class="num">${inp("win", u.win)}</td><td class="num">break-even × ${inp("x", u.x)} = ${fmtN(be * u.x, 2)}</td></tr>
-        <tr><td><b style="color:${NIV_COLOR.MEGA}">MEGA</b></td><td class="num">${inp("mega", u.mega)}</td><td class="num">el del WINNER · ${fmtN(be * u.x, 2)}</td></tr>
-        <tr><td><b style="color:${NIV_COLOR.PROMESA}">Promesa</b></td><td class="num">menos que aceptable</td><td class="num">break-even, con 2+ compras</td></tr></tbody></table>
-      <div style="font-size:12px;color:var(--sub);margin-top:6px">Promesa = buen ROAS con poca plata: darle presupuesto para confirmar. Los cambios quedan guardados en este navegador.</div></details></div>`;
+    <details style="margin-top:8px" ${est.hitAbierto ? "open" : ""} ontoggle="est.hitAbierto=this.open"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">⚙️ Qué cuenta como cada nivel (tocá los números para cambiarlos)</summary>
+      <table style="margin-top:8px;max-width:560px"><thead><tr><th>Nivel</th><th class="num">Gasto mínimo</th><th class="num">ROAS mínimo</th></tr></thead><tbody>
+        <tr><td><b style="color:${NIV_COLOR.ACEPTABLE}">Aceptable</b></td><td class="num">${inp("acept", u.acept)}</td><td class="num">${inpR("rA", R.a)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.WINNER}">WINNER</b></td><td class="num">${inp("win", u.win)}</td><td class="num">${inpR("rW", R.w)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.MEGA}">MEGA</b></td><td class="num">${inp("mega", u.mega)}</td><td class="num">${inpR("rM", R.m)}</td></tr>
+        <tr><td><b style="color:${NIV_COLOR.PROMESA}">Promesa</b></td><td class="num" style="color:var(--sub)">menos que aceptable</td><td class="num" style="color:var(--sub)">el de aceptable, con 2+ compras</td></tr></tbody></table>
+      <div style="font-size:12px;color:var(--sub);margin-top:6px">Break-even de la marca: ${fmtN(be, 2)}. Si dejás un ROAS vacío vuelve al automático (aceptable = break-even · winner y mega = break-even × 1,2). Queda guardado en este navegador. <a href="#" onclick="resetUmb();return false">Volver a los valores de CIMA</a></div></details></div>`;
 }
 
 // ── Naming completo (lo que tenía el reporte de naming) ──
@@ -1501,7 +1509,7 @@ function pantallaSalud() {
   const filasB = bandas.map(([nom, a, b]) => { const l = ev.filter(f => f.frecuencia >= a && f.frecuencia < b), s = sumar(l); return { nom, l, n: l.length, pn: ev.length ? l.length / ev.length : 0, ps: sp(l) / tot, s }; });
   filasB.push({ nom: "Datos insuficientes", l: insuf, n: insuf.length, pn: null, ps: sp(insuf) / tot, s: sumar(insuf) });
   window._bandas = filasB;
-  const kpi = (t, v, sub, col, d, click) => `<div class="kpi" style="border-left:4px solid ${COL[col] || COL.gris};${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""} ${d ? `data-tip="${esc(d)}"` : ""}>${t}<b>${v}</b><small>${sub || ""}</small></div>`;
+  const kpi = (t, v, sub, col, d, click) => `<div class="kpi" style="${click ? "cursor:pointer" : ""}" ${click ? `onclick="${click}"` : ""} ${d ? `data-tip="${esc(d)}"` : ""}><div class="kt"><i style="background:${COL[col] || COL.gris}"></i>${t}</div><b style="${col && col !== "gris" ? `color:${COL[col]}` : ""}">${v}</b><small>${sub || ""}</small></div>`;
   const colF = (v, l) => v == null ? "gris" : v < l[0] ? "verde" : v < l[1] ? "amarillo" : v < l[2] ? "naranja" : "rojo";
   const dlt = (a, b, menor) => b == null || a == null ? "" : delta(a, b, menor) + " vs. semana anterior";
   const segs = Array.isArray(S.segmentos) ? S.segmentos.filter(x => x.seg && x.seg !== "unknown") : [];
@@ -1531,7 +1539,7 @@ function pantallaSalud() {
     ${kpi("Gasto en baja repetición", fmtN(lfsr * 100, 0) + " %", `${baja.length} creativos con frecuencia < 1,6`, lfsr >= .5 ? "verde" : lfsr >= .35 ? "amarillo" : lfsr >= .2 ? "naranja" : "rojo", "Inversión en creativos evaluables con frecuencia 7 días menor a 1,6.", `verLista(${esc(JSON.stringify(baja.map(f => f.id)))})`)}
     ${kpi("Gasto en repetición alta", fmtN(sp(alta) / tot * 100, 0) + " %", `${alta.length} creativos con frecuencia ≥ ${fmtN(ctx.fatiga, 1)}`, "gris", "", `verLista(${esc(JSON.stringify(alta.map(f => f.id)))})`)}
     ${kpi("Gasto en fatiga", fmtN(fcsr * 100, 0) + " %", `${fat.length} creativos`, fcsr < .1 ? "verde" : fcsr < .2 ? "amarillo" : fcsr < .3 ? "naranja" : "rojo", "Frecuencia alta + CTR que cae 20 % + CPA que sube 25 %, con 10 compras o más en cada semana. Nunca solo por la frecuencia.", `verLista(${esc(JSON.stringify(fat.map(f => f.id)))})`)}
-    ${kpi("Top 5 creativos", fmtN(top5 * 100, 0) + " % del gasto", top5 < .3 ? "diversificación alta" : top5 < .45 ? "saludable" : top5 < .6 ? "concentración moderada" : top5 < .8 ? "dependencia alta" : "dependencia muy alta", top5 < .45 ? "verde" : top5 < .6 ? "amarillo" : top5 < .8 ? "naranja" : "rojo", "", `verLista(${esc(JSON.stringify(top.slice(0, 5).map(f => f.id)))})`)}
+    ${kpi("Top 5 creativos", fmtN(top5 * 100, 0) + " %", "del gasto · " + (top5 < .3 ? "diversificación alta" : top5 < .45 ? "saludable" : top5 < .6 ? "concentración moderada" : top5 < .8 ? "dependencia alta" : "dependencia muy alta"), top5 < .45 ? "verde" : top5 < .6 ? "amarillo" : top5 < .8 ? "naranja" : "rojo", "", `verLista(${esc(JSON.stringify(top.slice(0, 5).map(f => f.id)))})`)}
   </div>
 
   <h2>¿Cuántos creativos trabajan de verdad?</h2>
