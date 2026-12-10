@@ -677,7 +677,7 @@ function marco(contenido, titulo) {
   return `<div class="app">
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
-    <div>${enOrden("top", ["home", "n:perf", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
+    <div>${enOrden("top", ["home", "n:perf", "n:niveles", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], "n:niveles": ["🏆", "Winners por nivel"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
     ${enOrden("grp", ["rep", "pat", "nm"]).map(g => bloqueGrupo(g)).join("")}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     ${navBtn("embudo", "🧲", "Embudo de la tienda")}`)}
@@ -1098,7 +1098,7 @@ function pantallaPatron(dim) {
 // Cada creativo: si el nombre del anuncio trae el naming bien puesto, manda el nombre; si no, lo que clasificó la IA con
 // los mismos códigos (ángulo, persona, formato, awareness). Creadora, guion, batch, editor solo salen del nombre.
 const INTERNO = q.get("interno") === "1";
-const NM_EXTRA = { perf: ["🏷️", "Naming (resumen)"], ranking: ["🏆", "Ranking por naming"], cruce: ["🧩", "Cruce de dos dimensiones"], audiencia: ["🌎", "Plataforma y audiencia"], dicc: ["📖", "Diccionario"], control: ["✅", "Control de naming"], nuestros: ["🤝", "Nuestros contra la marca"] };
+const NM_EXTRA = { niveles: ["🏆", "Winners por nivel"], perf: ["🏷️", "Naming (resumen)"], ranking: ["🏆", "Ranking por naming"], cruce: ["🧩", "Cruce de dos dimensiones"], audiencia: ["🌎", "Plataforma y audiencia"], dicc: ["📖", "Diccionario"], control: ["✅", "Control de naming"], nuestros: ["🤝", "Nuestros contra la marca"] };
 const NM_EMOJI = { angulo: "🧭", persona: "👤", formato: "🎞️", awareness: "🧠", creadora: "🎥", guion: "📝", batch: "📦", editor: "✂️", strategist: "♟️", producto: "🧴", tipo: "🖼️" };
 const NM_ORDEN = ["angulo", "persona", "formato", "awareness", "creadora", "guion", "batch", "editor", "strategist", "producto", "tipo"];
 function nmLeer(nombre) {
@@ -1126,6 +1126,7 @@ function nmSlots() { if (!est.nm) return []; const ids = est.nm.slots.map(s => s
 function nmNombre(k) { return est.nm?.slots.find(s => s.id === k)?.nombre || k; }
 function pantallaNaming(slot) {
   const fs = base(), total = sumar(fs);
+  if (slot === "niveles") return pantallaNiveles(fs);
   if (!est.nm) return `<h1>🏷️ Naming</h1><div class="vacio">Esta marca todavía no tiene diccionario de naming.</div>`;
   if (slot === "control") return pantallaNamingControl(fs);
   if (slot === "perf") return pantallaNamingPrincipal(fs);
@@ -1199,7 +1200,7 @@ function tarjetaHit(fs) {
   const R = roasNiv(u), inpR = (k, v) => `<input style="width:80px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${fmtN(v, 2)}" onchange="setUmb('${k}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
   const inp = (k, v) => `<input onkeydown="if(event.key==='Enter')this.blur()" style="width:105px;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;text-align:right" value="${k === "x" ? fmtN(v, 2) : fmtN(v, 0)}" onchange="setUmb('${k}',this.value)">`;
   const grande = (t, v, sub) => `<div style="flex:1;min-width:150px"><div style="font-size:12.5px;color:var(--sub)">${t}</div><b style="font-size:32px;letter-spacing:-.02em">${fmtN(v * 100, 1)} %</b><div style="font-size:12px;color:var(--sub)">${sub}</div></div>`;
-  const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
+  const nv = (n, t) => `<div style="border-left:3px solid ${NIV_COLOR[n]};padding:2px 10px;cursor:pointer" onclick="est.nivelVer='${n}';ir('n:niveles')" title="Ver los ${t}"><div style="font-size:11.5px;color:${NIV_COLOR[n]};font-weight:600">${t}</div><b style="font-size:20px">${c[n]}</b></div>`;
   return `<div class="caja" style="padding:16px 18px;margin:14px 0">
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
       ${grande("Hit rate", hit, "llegaron a aceptable o más")}${grande("Win rate", win, "llegaron a WINNER o MEGA")}
@@ -1361,6 +1362,26 @@ function pantallaEmbudo() {
     <div class="caja"><div class="scroll"><table><thead><tr><th>Landing</th><th class="num">Gasto</th><th class="num">Clic → visita</th><th class="num">Visita → carrito</th><th class="num">Visita → compra</th><th class="num">ROAS</th></tr></thead><tbody>
     ${porLanding.map(g => `<tr><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(g.clave)}">${esc(g.clave.replace(/^https?:\/\/(www\.)?/, ""))}</td><td class="num">${fmtM(g.spend)}</td><td class="num">${g.lpvR == null ? "—" : fmtN(g.lpvR * 100, 0) + " %"}</td><td class="num">${g.atcR == null ? "—" : fmtN(g.atcR * 100, 1) + " %"}</td><td class="num">${g.compR == null ? "—" : fmtN(g.compR * 100, 2) + " %"}</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td></tr>`).join("")}</tbody></table></div></div>
     <p class="desc" style="margin-top:12px">Para ver lo que el píxel no ve (visitas desde otros lados, clientes nuevos contra recurrentes, abandono real de carrito) hay que conectar la tienda: Shopify o Tiendanube.</p>`;
+}
+
+
+// Winners por nivel (10/12, Nacho): MEGA · WINNER · ACEPTABLE · PROMESA, cada uno con sus creativos para analizarlos
+function pantallaNiveles(fs) {
+  const N = ["MEGA", "WINNER", "ACEPTABLE", "PROMESA"], sel = N.includes(est.nivelVer) ? est.nivelVer : "WINNER", be = est.conexion?.breakEven || 2;
+  const por = Object.fromEntries(N.map(n => [n, fs.filter(f => nivel(f) === n).sort((a, b) => b.spend - a.spend)]));
+  const l = por[sel], t = sumar(l), tot = fs.reduce((s, f) => s + f.spend, 0) || 1; window._fs = l;
+  const tab = n => `<button class="btn ${n === sel ? "negro" : ""}" style="${n === sel ? `background:${NIV_COLOR[n]};border-color:${NIV_COLOR[n]}` : `color:${NIV_COLOR[n]}`}" onclick="est.nivelVer='${n}';dibujar()">${n === "MEGA" ? "MEGA WINNERS" : n === "WINNER" ? "WINNERS" : n === "ACEPTABLE" ? "ACEPTABLES" : "PROMESAS"} · ${por[n].length}</button>`;
+  const nmc = f => est.nm && f.nm?.c ? ["angulo", "formato", "persona"].map(k => f.nm.c[k]).filter(x => x && x !== "NA").join(" · ") : (f.tags?.tema_mensaje || "");
+  const comun = (slot) => { if (!est.nm || !l.length) return ""; const g = agruparPor(l, x => nmSlot(x, slot)).filter(x => x.clave !== "NA").sort((a, b) => b.spend - a.spend).slice(0, 3); return g.map(x => `${esc(nmTxt(slot, x.clave))} <span class="mas">${x.n}</span>`).join(" · "); };
+  return `<h1>🏆 Winners por nivel</h1><p class="desc">Los creativos de cada nivel, para mirarlos y entender qué tienen en común. Los criterios se cambian en la tarjeta de hit rate del <a href="#" onclick="ir('n:perf');return false">resumen de naming</a>.</p>${avisos()}
+    <div class="filtros">${chipsFiltro()}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${N.map(tab).join("")}</div>
+    <div class="kpis k4">${[["Creativos", fmtN(l.length, 0)], ["Gasto", fmtM(t.spend) + `<small style="display:block;font-size:12px;color:#9a9a9a;font-weight:400">${fmtN(t.spend / tot * 100, 0)} % del total</small>`], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    ${est.nm && l.length ? `<div class="caja" style="padding:12px 16px;font-size:13px;line-height:1.9;margin-bottom:14px"><b>Qué tienen en común</b><br>Ángulo: ${comun("angulo") || "—"}<br>Formato: ${comun("formato") || "—"}<br>Persona: ${comun("persona") || "—"}${nmSlots().includes("creadora") && comun("creadora") ? `<br>Creadora: ${comun("creadora")}` : ""}</div>` : ""}
+    ${l.length ? `<div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>Naming</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">Frecuencia</th><th class="num">Hook rate</th><th class="num">CTR</th><th>Estado</th></tr></thead><tbody>
+    ${l.map((f, i) => `<tr style="cursor:pointer" onclick="detalle(${i})"><td><div class="crea texto" style="max-width:320px"><img class="mini" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span></div></td>
+      <td style="font-size:12px;color:var(--sub);max-width:200px">${esc(nmc(f))}</td><td class="num">${fmtM(f.spend)}</td><td class="num ${(f.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(f.roas)}</td><td class="num">${fmtN(f.purchases, 0)}</td><td class="num">${fmtM(f.cpa)}</td>
+      <td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${pct(f.hook_rate)}</td><td class="num">${pct(f.ctr_link)}</td><td>${f.activos > 0 ? `<span class="chipe">activo</span>` : `<span class="chipe r">pausado</span>`}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No hay creativos en este nivel con los filtros y el período elegidos.</div>`}`;
 }
 
 function verCelda(k) { const l = window._celdas[k]; if (!l) return; window._grupos = [Object.assign(sumar(l), { clave: k.replace("|", " × "), items: l.slice().sort((a, b) => b.spend - a.spend), n: l.length, share: 0, acierto: l.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length / l.length })]; verGrupo(0); }
