@@ -1431,7 +1431,17 @@ async function iniciar() {
   if (!est.conexion.cuenta || q.get("elegir")) return pantallaCuentas();
   if (!est.conexion.ultimoSync) {                                   // recién conectado: la primera sync la dispara la página
     const parar = pantallaTrayendo();
-    try { await api("actualizar"); } catch (e) { parar(); $("#raiz").innerHTML = `<div class="centro"><h1>Radar</h1><p>No pudimos leer tu cuenta: ${esc(e.message)}. Recargá la página en un minuto.</p></div>`; return; }
+    // 10/12 (Altiér): con cuentas grandes la primera carga tarda varios minutos y el celular corta la espera
+    // («Failed to fetch») aunque el servidor sigue trabajando. Si se corta, se espera mirando el estado.
+    let fallo = null;
+    try { await api("actualizar"); } catch (e) { fallo = e; }
+    if (fallo) {
+      for (let i = 0; i < 60; i++) {
+        await new Promise(r => setTimeout(r, 15000));
+        try { const e = await api("estado"); if (e.ultimoSync) { fallo = null; break; } } catch (_) {}
+      }
+      if (fallo) { parar(); $("#raiz").innerHTML = `<div class="centro"><h1>Radar</h1><p>Tu cuenta tiene muchos anuncios y la primera carga sigue en curso. Volvé a entrar en unos minutos.</p></div>`; return; }
+    }
     parar(); est.conexion = await api("estado");
   }
   await cargarDatos(); dibujar(); abrirDesdeLink(); guardarCopia(); precargar();
