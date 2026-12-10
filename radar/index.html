@@ -809,6 +809,28 @@ function grafDia(dias, n, f, tipo, fmt, linea, sec) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
 }
 function togSobre(k) { est.sobre = Object.assign({}, leer("sobre", {}), est.sobre); est.sobre[k] = !est.sobre[k]; guardar("sobre", est.sobre); dibujar(); }
+
+// Cierre por día (10/12, Nacho, como el panel de la captura): un día por columna, de izquierda a derecha, y el total al final
+function cierreDiario(dias, be) {
+  if (!dias.length) return "";
+  const d = dias.slice(-31), T = d.reduce((t, x) => { for (const k of ["spend", "value", "purchases", "impressions", "clicks", "lpv", "atc", "ic"]) t[k] = (t[k] || 0) + (x[k] || 0); return t; }, {});
+  const gan = x => x.spend ? x.value / be - x.spend : null, mg = x => x.value ? gan(x) / x.value : null;
+  const hayLpv = d.some(x => x.lpv), hayAds = d.some(x => x.ads != null);
+  const filas = [
+    ["Gasto", x => fmtM(x.spend)], ["Facturación", x => fmtM(x.value)],
+    ["ROAS", x => { const r = div(x.value, x.spend); return r == null ? "—" : `<b style="color:${r >= be ? "#16a34a" : "#dc2626"}">${fmtN(r, 2)}</b>`; }],
+    ["Ganancia estimada", x => { const g = gan(x); return g == null ? "—" : `<span style="color:${g >= 0 ? "#16a34a" : "#dc2626"}">${fmtM(g)}</span>`; }, "Facturación ÷ break-even − gasto. Lo que deja después de pagar la publicidad, con el margen que dice el break-even."],
+    ["% margen", x => { const m = mg(x); return m == null ? "—" : `<span style="color:${m >= 0 ? "#16a34a" : "#dc2626"}">${fmtN(m * 100, 1)} %</span>`; }],
+    ["Compras", x => fmtN(x.purchases, 0)], ["CPA", x => fmtM(div(x.spend, x.purchases))], ["AOV", x => fmtM(div(x.value, x.purchases))],
+    ...(hayLpv ? [["Visitas a la landing", x => fmtN(x.lpv, 0)], ["Tasa de conversión", x => x.lpv ? fmtN(x.purchases / x.lpv * 100, 2) + " %" : "—", "Compras ÷ visitas a la landing (píxel de Meta)."], ["Carritos", x => fmtN(x.atc, 0)]] : []),
+    ["CTR", x => x.impressions ? fmtN(x.clicks / x.impressions * 100, 2) + " %" : "—"], ["CPM", x => fmtM(x.impressions ? x.spend / x.impressions * 1000 : null)],
+    ...(hayAds ? [["Anuncios con gasto", x => x.ads == null ? "—" : fmtN(x.ads, 0)]] : [])];
+  const cab = d.map(x => `<th class="num" style="white-space:nowrap">${fechaCorta(x.d)}</th>`).join("");
+  return `<div class="box" style="margin:0 0 18px"><h3 style="display:flex;align-items:center">Cierre por día<span class="sp" style="flex:1"></span><span style="font-size:12px;color:var(--sub);font-weight:400">break-even ${fmtN(be, 2)} · los días anteriores, a la izquierda</span></h3>
+    <div class="scroll" id="cierre" style="overflow-x:auto"><table class="cierre"><thead><tr><th style="position:sticky;left:0;background:#fff;z-index:3;min-width:150px"></th>${cab}<th class="num" style="background:#fafafa">Total</th></tr></thead><tbody>
+    ${filas.map(([n, f, tip]) => `<tr><td style="position:sticky;left:0;background:#fff;z-index:2;font-weight:500;white-space:nowrap" ${tip ? `title="${esc(tip)}"` : ""}>${n}</td>${d.map(x => `<td class="num" style="white-space:nowrap">${f(x)}</td>`).join("")}<td class="num" style="white-space:nowrap;background:#fafafa;font-weight:600">${n === "Anuncios con gasto" ? "—" : f(T)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
 function tablaDias(dias) {
   return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">Ver tabla por día</summary><div class="scroll" style="max-height:260px;margin-top:6px"><table><thead><tr><th>Día</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPM</th></tr></thead><tbody>
     ${dias.slice().reverse().map(d => `<tr><td>${fechaCorta(d.d)}</td><td class="num">${fmtM(d.spend)}</td><td class="num">${METRICAS.roas.f(div(d.value, d.spend))}</td><td class="num">${fmtN(d.purchases, 0)}</td><td class="num">${fmtM(d.impressions ? d.spend / d.impressions * 1000 : null)}</td></tr>`).join("")}</tbody></table></div></details>`;
@@ -890,6 +912,7 @@ function pantallaHome() {
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
     <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
+    ${(() => { const D = est.datos?.diaria || [], [d0, h0] = rangoPeriodo(), sel = D.filter(x => { const t = +new Date(x.d + "T12:00:00-03:00"); return t >= d0 - 864e5 && t < h0; }); return cierreDiario(sel.length >= 7 ? sel : D.slice(-14), be); })()}
     <div class="grid2 g11">
       <div class="box"><h3 style="display:flex;align-items:center">ROAS por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.roas ? "filt" : ""}" style="font-size:12px" onclick="togSobre('roas')">${est.sobre?.roas ? "✓" : "＋"} Gasto</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.${est.sobre?.roas ? " Barras verdes: gasto por día (eje de la derecha)." : ""}</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be, est.sobre?.roas ? { f: d => d.spend, tipo: "barras", color: "#10b981" } : null)}</div>
       <div class="box"><h3 style="display:flex;align-items:center">Gasto por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.gasto ? "filt" : ""}" style="font-size:12px" onclick="togSobre('gasto')">${est.sobre?.gasto ? "✓" : "＋"} ROAS</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.${est.sobre?.gasto ? " Línea naranja: ROAS por día (eje de la derecha), punteada el break-even." : ""}</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM, null, est.sobre?.gasto ? { f: d => div(d.value, d.spend), tipo: "linea", color: "#ea580c", linea: be, eje: k => fmtN(k, 1) + "×" } : null)}${tablaDias(dias)}</div>
@@ -1749,19 +1772,58 @@ function pantallaLanzamientos() {
     </div>`;
 }
 function detalleLz(k) { const x = window._lz && window._lz[k]; if (x) { window._fs = [x]; detalle(0); } }
+
+// Gráfico semanal con ejes explicados (10/12, Nacho: «a la izquierda qué es, a la derecha qué es»)
+function grafSemanas(sem, be) {
+  if (sem.length < 2) return `<div class="vacio">Todavía no hay semanas para graficar.</div>`;
+  const W = 760, H = 260, L = 70, Rm = 56, T = 28, B = 34, iw = W - L - Rm, ih = H - T - B, n = sem.length, bw = iw / n;
+  const mxG = Math.max(...sem.map(x => x.spend)) * 1.1 || 1, tkG = ejeTicks(mxG), topG = tkG[2], yG = v => T + ih - Math.min(1, v / topG) * ih;
+  const rs = sem.map(x => x.roas).filter(v => v != null), mxR = Math.max(...rs, be) * 1.15, tkR = ejeTicks(mxR), topR = tkR[2], yR = v => T + ih - Math.min(1, v / topR) * ih, x = i => L + i * bw + bw / 2;
+  let g = `<text x="${L - 8}" y="14" font-size="11.5" fill="#6366f1" text-anchor="end" font-weight="600">Gasto ($)</text><text x="${W - Rm + 8}" y="14" font-size="11.5" fill="#ea580c" font-weight="600">ROAS</text>`;
+  g += tkG.map(k => `<line x1="${L}" x2="${W - Rm}" y1="${yG(k)}" y2="${yG(k)}" stroke="#eee"/><text x="${L - 8}" y="${yG(k) + 4}" font-size="10.5" fill="#6366f1" text-anchor="end">${fmtEje(k)}</text>`).join("");
+  g += tkR.map(k => `<text x="${W - Rm + 8}" y="${yR(k) + 4}" font-size="10.5" fill="#ea580c">${fmtN(k, 1)}×</text>`).join("");
+  g += sem.map((s, i) => `<rect x="${x(i) - bw * .32}" y="${yG(s.spend)}" width="${bw * .64}" height="${T + ih - yG(s.spend)}" rx="3" fill="#c7d2fe"/><text x="${x(i)}" y="${H - 12}" font-size="10.5" fill="#71717a" text-anchor="middle">${fechaCorta(s.w)}</text>`).join("");
+  g += `<line x1="${L}" x2="${W - Rm}" y1="${yR(be)}" y2="${yR(be)}" stroke="#f59e0b" stroke-dasharray="5 4"/><text x="${W - Rm - 4}" y="${yR(be) - 5}" font-size="10.5" fill="#b45309" text-anchor="end">break-even ${fmtN(be, 2)}</text>`;
+  const pts = sem.map((s, i) => s.roas == null ? null : [x(i), yR(s.roas), s.roas]).filter(Boolean);
+  g += `<polyline points="${pts.map(q => q[0] + "," + q[1]).join(" ")}" fill="none" stroke="#ea580c" stroke-width="2.4"/>` + pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${q[2] >= be ? "#16a34a" : "#dc2626"}" stroke="#fff" stroke-width="1.5"/>`).join("");
+  g += sem.map((s, i) => `<rect class="hz" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" data-tip="${esc(`<div class="tt">Semana del ${fechaCorta(s.w)}${s.dias < 7 ? ` (${s.dias} días)` : ""}</div>` + tipFila("Gasto", fmtM(s.spend)) + tipFila("Facturación", fmtM(s.value)) + tipFila("ROAS", METRICAS.roas.f(s.roas)) + tipFila("Compras", fmtN(s.purchases, 0)) + tipFila("CPA", fmtM(s.cpa)))}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:6px"><span><i style="display:inline-block;width:12px;height:10px;background:#c7d2fe;border-radius:2px;margin-right:6px"></i>Barras: gasto de la semana (eje izquierdo, en pesos)</span><span><i style="display:inline-block;width:14px;height:3px;background:#ea580c;margin-right:6px;vertical-align:middle"></i>Línea: ROAS de la semana (eje derecho); punto verde = arriba del break-even, rojo = abajo</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #f59e0b;margin-right:6px;vertical-align:middle"></i>Break-even</span></div>`;
+}
+
 function pantallaTendencia() {
   const dias = est.datos?.diaria || [];
   const lunes = s => { const x = new Date(s + "T12:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
   const g = {}; for (const d of dias) { const w = lunes(d.d); (g[w] = g[w] || []).push(d); }
   const sem = Object.entries(g).sort().map(([w, l]) => { const s = sumar(l); s.w = w; s.dias = l.length; return s; });
   return `<h1>📅 Tendencia semanal</h1><p class="desc">Gasto, ROAS y CPA de toda la cuenta, semana a semana (últimos 90 días).</p>${avisos()}
-    <div class="box"><h3>Gasto y ROAS por día</h3>${grafico(dias)}</div>
+    <div class="box"><h3>Gasto y ROAS por semana</h3><p class="desc" style="margin:-4px 0 8px;font-size:12.5px">Cada columna es una semana (de lunes a domingo). Pasá el mouse por arriba para ver los números.</p>${grafSemanas(sem, est.conexion?.breakEven || 2)}</div>
     <h2>Por semana</h2><div class="caja"><div class="scroll"><table><thead><tr><th>Semana del</th><th class="num">Días</th><th class="num">Gasto</th><th class="num">Facturación</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">CTR</th><th class="num">CPM</th></tr></thead><tbody>
     ${sem.slice().reverse().map((s, i, arr) => `<tr><td>${fechaCorta(s.w)}</td><td class="num">${s.dias}</td><td class="num">${fmtM(s.spend)} ${arr[i + 1] ? delta(s.spend, arr[i + 1].spend) : ""}</td><td class="num">${fmtM(s.value)}</td>
       <td class="num ${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}</td><td class="num">${fmtN(s.purchases, 0)}</td><td class="num">${fmtM(s.cpa)}</td><td class="num">${pct(s.ctr_link)}</td><td class="num">${fmtM(s.cpm)}</td></tr>`).join("")}
     </tbody></table></div></div>`;
 }
 
+// Miniaturas vencidas (10/12): los links de fbcdn vencen; si una no carga, se pide una nueva a Meta (acción «mini») y se reemplaza
+const _miniPedida = {};
+// Creativos sin miniatura guardada (Meta no la dio en la carga): se piden los 80 que más gastaron, de a 6, y se redibuja una vez
+let _rellenando = false;
+async function rellenarMinis(filas) {
+  if (DEMO || _rellenando) return; const faltan = filas.filter(x => !x.mini && x.adTop && !_miniPedida[x.adTop]).sort((a, b) => b.spend - a.spend).slice(0, 80); if (!faltan.length) return;
+  _rellenando = true; let algo = false;
+  for (let i = 0; i < faltan.length; i += 6) await Promise.all(faltan.slice(i, i + 6).map(async x => { const j = await (_miniPedida[x.adTop] = api("mini", { ad: x.adTop }).catch(() => ({}))); if (j.src) { for (const d of Object.values(est.cache)) for (const y of d?.filas || []) if (y.adTop === x.adTop && !y.mini) y.mini = j.src; algo = true; } }));
+  _rellenando = false; if (algo && !$("#modal")?.classList.contains("on")) dibujar();
+}
+document.addEventListener("error", ev => {
+  const img = ev.target; if (!(img instanceof HTMLImageElement) || DEMO) return;
+  const src = img.getAttribute("src"); if (!src || !/fbcdn|facebook/.test(src) || img.dataset.fresca) return;
+  const f = Object.values(est.cache).flatMap(d => d?.filas || []).find(x => x.mini === src && x.adTop); if (!f) return;
+  img.dataset.fresca = "1";
+  (_miniPedida[f.adTop] = _miniPedida[f.adTop] || api("mini", { ad: f.adTop }).catch(() => ({}))).then(j => {
+    if (!j.src) return; for (const d of Object.values(est.cache)) for (const x of d?.filas || []) if (x.mini === src) x.mini = j.src;
+    document.querySelectorAll("img").forEach(el => { if (el.getAttribute("src") === src) { el.style.visibility = ""; el.src = j.src; } });
+  });
+}, true);
 // ── detalle de un creativo ─────────────────────────────────────────
 function detalleId(id) { const x = derivar(est.datos.filas).find(f => f.id === id); if (x) { window._fs = [x]; detalle(0); } }
 // Pop-up del creativo (1/12, calcado del Radar de Giuliano): el anuncio se ve y se reproduce acá adentro, sin ir a Meta
@@ -1880,6 +1942,7 @@ function dibujar() {
   const y = scrollY;
   $("#raiz").innerHTML = marco(html, titulo);
   if (p.startsWith("r:")) dibujarCuerpo();
+  const ci = document.getElementById("cierre"); if (ci) ci.scrollLeft = ci.scrollWidth;
   scrollTo(0, y);
 }
 async function ir(p) {
@@ -1906,6 +1969,7 @@ async function cargarDatos() {
   if (est.nm === undefined) est.nm = DEMO ? null : await fetch(`naming/${MARCA}.json?v=${Date.now() >> 22}`).then(r => r.ok ? r.json() : null).catch(() => null);
   const traer = async p => est.cache[p] = est.cache[p] || (DEMO ? demoDatos(p) : await api("datos", { preset: p }));
   est.datos = await traer(est.preset);
+  rellenarMinis(est.datos?.filas || []);
   if (est.pantalla === "r:lanzamientos") await traer("last_90d");
   // "Hoy" cambia todo el día: si lo que hay tiene más de 10 minutos, se pide de nuevo por detrás y se redibuja
   if (!DEMO && ["today", "this_month"].includes(est.preset) && (Date.now() - (est.datos?.actualizado || 0)) > 10 * 60e3 && Date.now() - (est.hoyPedido || 0) > 10 * 60e3) {
