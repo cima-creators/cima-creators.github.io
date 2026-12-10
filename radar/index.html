@@ -809,6 +809,28 @@ function grafDia(dias, n, f, tipo, fmt, linea, sec) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>`;
 }
 function togSobre(k) { est.sobre = Object.assign({}, leer("sobre", {}), est.sobre); est.sobre[k] = !est.sobre[k]; guardar("sobre", est.sobre); dibujar(); }
+
+// Cierre por día (10/12, Nacho, como el panel de la captura): un día por columna, de izquierda a derecha, y el total al final
+function cierreDiario(dias, be) {
+  if (!dias.length) return "";
+  const d = dias.slice(-31), T = d.reduce((t, x) => { for (const k of ["spend", "value", "purchases", "impressions", "clicks", "lpv", "atc", "ic"]) t[k] = (t[k] || 0) + (x[k] || 0); return t; }, {});
+  const gan = x => x.spend ? x.value / be - x.spend : null, mg = x => x.value ? gan(x) / x.value : null;
+  const hayLpv = d.some(x => x.lpv), hayAds = d.some(x => x.ads != null);
+  const filas = [
+    ["Gasto", x => fmtM(x.spend)], ["Facturación", x => fmtM(x.value)],
+    ["ROAS", x => { const r = div(x.value, x.spend); return r == null ? "—" : `<b style="color:${r >= be ? "#16a34a" : "#dc2626"}">${fmtN(r, 2)}</b>`; }],
+    ["Ganancia estimada", x => { const g = gan(x); return g == null ? "—" : `<span style="color:${g >= 0 ? "#16a34a" : "#dc2626"}">${fmtM(g)}</span>`; }, "Facturación ÷ break-even − gasto. Lo que deja después de pagar la publicidad, con el margen que dice el break-even."],
+    ["% margen", x => { const m = mg(x); return m == null ? "—" : `<span style="color:${m >= 0 ? "#16a34a" : "#dc2626"}">${fmtN(m * 100, 1)} %</span>`; }],
+    ["Compras", x => fmtN(x.purchases, 0)], ["CPA", x => fmtM(div(x.spend, x.purchases))], ["AOV", x => fmtM(div(x.value, x.purchases))],
+    ...(hayLpv ? [["Visitas a la landing", x => fmtN(x.lpv, 0)], ["Tasa de conversión", x => x.lpv ? fmtN(x.purchases / x.lpv * 100, 2) + " %" : "—", "Compras ÷ visitas a la landing (píxel de Meta)."], ["Carritos", x => fmtN(x.atc, 0)]] : []),
+    ["CTR", x => x.impressions ? fmtN(x.clicks / x.impressions * 100, 2) + " %" : "—"], ["CPM", x => fmtM(x.impressions ? x.spend / x.impressions * 1000 : null)],
+    ...(hayAds ? [["Anuncios con gasto", x => x.ads == null ? "—" : fmtN(x.ads, 0)]] : [])];
+  const cab = d.map(x => `<th class="num" style="white-space:nowrap">${fechaCorta(x.d)}</th>`).join("");
+  return `<div class="box" style="margin:0 0 18px"><h3 style="display:flex;align-items:center">Cierre por día<span class="sp" style="flex:1"></span><span style="font-size:12px;color:var(--sub);font-weight:400">break-even ${fmtN(be, 2)} · los días anteriores, a la izquierda</span></h3>
+    <div class="scroll" id="cierre" style="overflow-x:auto"><table class="cierre"><thead><tr><th style="position:sticky;left:0;background:#fff;z-index:3;min-width:150px"></th>${cab}<th class="num" style="background:#fafafa">Total</th></tr></thead><tbody>
+    ${filas.map(([n, f, tip]) => `<tr><td style="position:sticky;left:0;background:#fff;z-index:2;font-weight:500;white-space:nowrap" ${tip ? `title="${esc(tip)}"` : ""}>${n}</td>${d.map(x => `<td class="num" style="white-space:nowrap">${f(x)}</td>`).join("")}<td class="num" style="white-space:nowrap;background:#fafafa;font-weight:600">${n === "Anuncios con gasto" ? "—" : f(T)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
 function tablaDias(dias) {
   return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--sub)">Ver tabla por día</summary><div class="scroll" style="max-height:260px;margin-top:6px"><table><thead><tr><th>Día</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPM</th></tr></thead><tbody>
     ${dias.slice().reverse().map(d => `<tr><td>${fechaCorta(d.d)}</td><td class="num">${fmtM(d.spend)}</td><td class="num">${METRICAS.roas.f(div(d.value, d.spend))}</td><td class="num">${fmtN(d.purchases, 0)}</td><td class="num">${fmtM(d.impressions ? d.spend / d.impressions * 1000 : null)}</td></tr>`).join("")}</tbody></table></div></details>`;
@@ -890,6 +912,7 @@ function pantallaHome() {
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
     <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
+    ${(() => { const D = est.datos?.diaria || [], [d0, h0] = rangoPeriodo(), sel = D.filter(x => { const t = +new Date(x.d + "T12:00:00-03:00"); return t >= d0 - 864e5 && t < h0; }); return cierreDiario(sel.length >= 7 ? sel : D.slice(-14), be); })()}
     <div class="grid2 g11">
       <div class="box"><h3 style="display:flex;align-items:center">ROAS por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.roas ? "filt" : ""}" style="font-size:12px" onclick="togSobre('roas')">${est.sobre?.roas ? "✓" : "＋"} Gasto</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.${est.sobre?.roas ? " Barras verdes: gasto por día (eje de la derecha)." : ""}</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be, est.sobre?.roas ? { f: d => d.spend, tipo: "barras", color: "#10b981" } : null)}</div>
       <div class="box"><h3 style="display:flex;align-items:center">Gasto por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.gasto ? "filt" : ""}" style="font-size:12px" onclick="togSobre('gasto')">${est.sobre?.gasto ? "✓" : "＋"} ROAS</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.${est.sobre?.gasto ? " Línea naranja: ROAS por día (eje de la derecha), punteada el break-even." : ""}</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM, null, est.sobre?.gasto ? { f: d => div(d.value, d.spend), tipo: "linea", color: "#ea580c", linea: be, eje: k => fmtN(k, 1) + "×" } : null)}${tablaDias(dias)}</div>
@@ -1880,6 +1903,7 @@ function dibujar() {
   const y = scrollY;
   $("#raiz").innerHTML = marco(html, titulo);
   if (p.startsWith("r:")) dibujarCuerpo();
+  const ci = document.getElementById("cierre"); if (ci) ci.scrollLeft = ci.scrollWidth;
   scrollTo(0, y);
 }
 async function ir(p) {
