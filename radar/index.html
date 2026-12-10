@@ -876,7 +876,7 @@ function pantallaHome() {
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
-    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const ok = fs.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = fs.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate", fs.length ? fmtN(ok / fs.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('n:perf');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
+    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('n:perf');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
     <div class="grid2 g11">
       <div class="box"><h3>ROAS por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be)}</div>
       <div class="box"><h3>Gasto por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">En violeta, este período; en gris, el anterior.</p>${grafDia(dias, nP, d => d.spend, "barras", fmtM)}${tablaDias(dias)}</div>
@@ -1856,6 +1856,7 @@ async function cargarDatos() {
   }
   if ((est.pantalla === "salud" || est.pantalla === "n:audiencia") && !est.salud && !DEMO) est.salud = (await api("salud").catch(() => ({}))).salud || { error: "sin datos" };
   if (est.pantalla === "salud") { await traer("last_7d"); await traer("last_30d"); }
+  if (est.pantalla === "home") await traer("last_7d");
   if (est.pantalla === "optimizador" && !est.opt) est.opt = DEMO ? { opt: demoOpt() } : await api("optimizador");
 }
 
