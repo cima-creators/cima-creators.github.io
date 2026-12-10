@@ -35,6 +35,7 @@ button.marca svg{flex:none;opacity:.5}
 .nav .e{width:18px;text-align:center;flex:none}
 .nav .asa{margin-left:auto;color:#a1a1aa;font-size:11px;letter-spacing:-2px;opacity:0;cursor:grab;padding:0 2px}.nav.arr:hover .asa{opacity:1}
 .nav.arr-mov{opacity:.35}.nav.arr-a{box-shadow:inset 0 2px 0 #6366f1}.nav.arr-b{box-shadow:inset 0 -2px 0 #6366f1}
+.nav .ojo{margin-left:auto;font-size:13px;padding:0 4px;cursor:pointer;opacity:.85}.nav.oc{opacity:.45}
 .nav small{margin-left:auto;font-size:10.5px;color:var(--sub);background:var(--chip);border-radius:9px;padding:1px 6px}
 .grupo{font-size:12px;color:var(--sub);padding:14px 10px 4px}
 button.grupo.tog{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;color:var(--sub);text-align:left;border-radius:8px;margin-top:6px;padding:8px 10px 4px}
@@ -650,8 +651,14 @@ function grupo(id, t, items) { const c = est.grupos[id] && !items.includes(`'${e
 function togGrupo(id, b) { est.grupos[id] = !est.grupos[id]; guardar("grupos", est.grupos); b.classList.toggle("c", est.grupos[id]); b.nextElementSibling.classList.toggle("c", est.grupos[id]); }
 // Menú ordenable (7/12): se arrastra cada reporte a donde quieras; el orden queda guardado en este navegador
 function enOrden(grupoId, ids) { const o = leer("orden_" + grupoId, []), p = x => { const i = o.indexOf(x); return i < 0 ? 1000 + ids.indexOf(x) : i; }; return ids.slice().sort((a, b) => p(a) - p(b)); }
-function navArr(grupoId, id, e, t) { return `<button class="nav arr ${est.pantalla === id ? "on" : ""}" draggable="true" data-id="${id}" data-g="${grupoId}" onclick="ir('${id}')"
-  ondragstart="arrIni(event)" ondragover="arrSobre(event)" ondragleave="this.classList.remove('arr-a','arr-b')" ondrop="arrSoltar(event)" ondragend="arrFin()"><span class="e">${e}</span>${t}<span class="asa" title="Arrastrá para ordenar">⋮⋮</span></button>`; }
+// Ojito (10/12, Nacho): ocultar del menú los reportes que no usás. 👁 arriba del menú = modo editar: aparecen todos con su ojo.
+function ocultos() { return leer("ocultos", []); }
+function ojo(id) { return est.editMenu ? `<span class="ojo" title="${ocultos().includes(id) ? "Mostrar en el menú" : "Ocultar del menú"}" onclick="event.stopPropagation();togOculto('${id}')">${ocultos().includes(id) ? "🙈" : "👁"}</span>` : ""; }
+function togOculto(id) { const o = ocultos(), i = o.indexOf(id); if (i < 0) o.push(id); else o.splice(i, 1); guardar("ocultos", o); dibujar(); }
+function togEditMenu() { est.editMenu = !est.editMenu; dibujar(); }
+function visible(id) { return est.editMenu || est.pantalla === id || !ocultos().includes(id); }
+function navArr(grupoId, id, e, t) { if (!visible(id)) return ""; return `<button class="nav arr ${ocultos().includes(id) ? "oc" : ""} ${est.pantalla === id ? "on" : ""}" draggable="true" data-id="${id}" data-g="${grupoId}" onclick="ir('${id}')"
+  ondragstart="arrIni(event)" ondragover="arrSobre(event)" ondragleave="this.classList.remove('arr-a','arr-b')" ondrop="arrSoltar(event)" ondragend="arrFin()"><span class="e">${e}</span>${t}${ojo(id)}<span class="asa" title="Arrastrá para ordenar">⋮⋮</span></button>`; }
 let _arr = null;
 function arrIni(ev) { _arr = ev.currentTarget; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", _arr.dataset.id); } catch (_) {} setTimeout(() => _arr && _arr.classList.add("arr-mov"), 0); }
 function arrSobre(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || b.dataset.g !== _arr.dataset.g) return; ev.preventDefault();
@@ -660,13 +667,14 @@ function arrSoltar(ev) { const b = ev.currentTarget; if (!_arr || b === _arr || 
   const abajo = b.classList.contains("arr-b"); b.classList.remove("arr-a", "arr-b"); b.parentNode.insertBefore(_arr, abajo ? b.nextSibling : b);
   guardar("orden_" + b.dataset.g, [...b.parentNode.querySelectorAll(".nav.arr")].map(x => x.dataset.id.replace(/^[rpn]:/, ""))); }
 function arrFin() { if (_arr) _arr.classList.remove("arr-mov"); document.querySelectorAll(".arr-a,.arr-b").forEach(x => x.classList.remove("arr-a", "arr-b")); _arr = null; }
-function navBtn(id, e, t) { return `<button class="nav ${est.pantalla === id ? "on" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}</button>`; }
+function navBtn(id, e, t) { if (!visible(id)) return ""; return `<button class="nav ${est.pantalla === id ? "on" : ""} ${ocultos().includes(id) ? "oc" : ""}" onclick="ir('${id}')"><span class="e">${e}</span>${t}${ojo(id)}</button>`; }
 function marco(contenido, titulo) {
   const nombre = est.conexion?.cuentaNombre || MARCA || "Radar";
   if (est.conexion?.cuentaNombre) recordarMarca(nombre);
   return `<div class="app">
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
+    <button class="nav" style="color:var(--sub);font-size:12px" onclick="togEditMenu()" title="Elegir qué reportes se ven en el menú"><span class="e">${est.editMenu ? "✓" : "👁"}</span>${est.editMenu ? "Listo (tocá el ojo de cada uno)" : ocultos().length ? `Mostrar / ocultar reportes <small>${ocultos().length} ocultos</small>` : "Mostrar / ocultar reportes"}</button>
     ${navBtn("home", "🏠", "Home")}${navBtn("salud", "🩺", "Salud de la cuenta")}${navBtn("optimizador", "🧮", "Optimizador")}${navBtn("leaderboard", "🏅", "Leaderboard")}${navBtn("temas", "💬", "Temas de mensaje")}
     ${grupo("rep", "Reportes", enOrden("rep", Object.keys(REPORTES)).map(k => navArr("rep", "r:" + k, REPORTES[k].e, REPORTES[k].t)).join(""))}
     ${grupo("pat", "Patrones creativos", enOrden("pat", Object.keys(PATRONES)).map(k => navArr("pat", "p:" + k, PATRONES[k].e, PATRONES[k].t)).join(""))}
