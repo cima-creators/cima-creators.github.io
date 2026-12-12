@@ -1,0 +1,1438 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formatos por Nivel</title>
+<meta name="description" content="Banco de formatos ganadores de las marcas más grandes, etiquetados por tipo, estilo, nivel de conciencia y arquetipo. Filtrable. Para aprobar y pasar a Hook Pro.">
+<style>
+:root{--bg:#0d0f13;--card:#161a21;--card2:#1d222b;--line:#2a313d;--fg:#eef1f6;--muted:#9aa4b2;
+--accent:#7cf7c4;--acc2:#ffd166;--chipbg:#232a35;--good:#2fd57f;
+--t-tipo:#5eb8ff;--t-est:#c58bff;--t-arq:#ffd166;--t-niv:#ff8f6b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 16px 80px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding:24px 0 8px}
+h1{font-size:22px;margin:0 0 3px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;max-width:720px}
+.filters{position:static;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:2px 12px}
+.filters>summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:10px 0;color:var(--fg)}
+.filters>summary #n{color:var(--accent)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px}
+.flab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);width:72px;flex:none}
+.chip{background:var(--chipbg);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;font-weight:600}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--accent);color:#06281d;border-color:var(--accent)}
+.frow[data-g="tipo"] .chip.on{background:var(--t-tipo);color:#04233b}
+.frow[data-g="est"] .chip.on{background:var(--t-est);color:#2a1340}
+.frow[data-g="niv"] .chip.on{background:var(--t-niv);color:#3b1206}
+.frow[data-g="arq"] .chip.on{background:var(--t-arq);color:#3b2d06}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
+.count{font-size:12.5px;color:var(--muted)} .count b{color:var(--fg)}
+.clear{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:11.5px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.media{position:relative;aspect-ratio:9/16;background:#000;max-height:360px}
+.po{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.play{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;padding-left:3px}
+.badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+.eb{position:absolute;top:8px;right:8px;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800}
+.eb.ap{background:rgba(47,213,127,.92);color:#05311d}
+.eb.rev{background:rgba(255,209,102,.95);color:#3b2d06}
+.cbody{padding:12px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.niv{font-size:10.5px;font-weight:700;color:var(--t-niv);letter-spacing:.02em}
+.hook{margin:0;font-size:14.5px;line-height:1.32;font-weight:650}
+.pend{color:var(--muted);font-weight:500;font-style:italic}
+.horig{margin:0;font-size:11.5px;color:var(--muted);font-style:italic;opacity:.75}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.t{border-radius:7px;padding:3px 8px;font-size:11px;font-weight:600;border:1px solid transparent}
+.t.tipo{background:rgba(94,184,255,.13);color:var(--t-tipo);border-color:rgba(94,184,255,.3)}
+.t.est{background:rgba(197,139,255,.13);color:var(--t-est);border-color:rgba(197,139,255,.3)}
+.t.arq{background:rgba(255,209,102,.13);color:var(--t-arq);border-color:rgba(255,209,102,.3)}
+.stats{font-size:11.5px;color:var(--muted);margin-top:auto}
+.stats b.hot{color:var(--good)}
+.porque{margin:0;font-size:11.5px;color:#cdd3dc;border-top:1px solid var(--line);padding-top:7px}
+.ver{color:var(--accent);text-decoration:none;font-size:11.5px;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:40px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}.flab{width:100%}}
+</style></head><body><div class="wrap">
+<header><h1>Formatos ganadores por nivel de conciencia</h1>
+<div class="sub">Banco de las marcas más grandes, etiquetado por <b>tipo · estilo · nivel (de 12) · arquetipo</b>. Filtrá por lo que quieras. Marcá los que te gusten y esos pasan a Hook Pro.</div></header>
+<details class="filters">
+<summary>🔍 Filtros · <b id="n">85</b> de 85 formatos — tocá para abrir</summary>
+<div class="frow" data-g="estado"><span class="flab">Estado</span><button class="chip" data-f="estado" data-v="Aprobado">✓ Aprobado (tuyos)</button><button class="chip" data-f="estado" data-v="A revisar">👀 A revisar (míos)</button></div>
+<div class="frow" data-g="tipo"><span class="flab">Tipo</span><button class="chip" data-f="tipo" data-v="Animado">Animado</button><button class="chip" data-f="tipo" data-v="UGC IA">UGC IA</button><button class="chip" data-f="tipo" data-v="UGC real">UGC real</button></div>
+<div class="frow" data-g="est"><span class="flab">Estilo</span><button class="chip" data-f="est" data-v="A cámara / mecanismo">A cámara / mecanismo</button><button class="chip" data-f="est" data-v="Actuación">Actuación</button><button class="chip" data-f="est" data-v="B-roll">B-roll</button><button class="chip" data-f="est" data-v="B-roll · psicología inversa">B-roll · psicología inversa</button><button class="chip" data-f="est" data-v="B-roll · timelapse">B-roll · timelapse</button><button class="chip" data-f="est" data-v="Comparación">Comparación</button><button class="chip" data-f="est" data-v="Demo satisfactorio (POV)">Demo satisfactorio (POV)</button><button class="chip" data-f="est" data-v="Drama">Drama</button><button class="chip" data-f="est" data-v="Empleado">Empleado</button><button class="chip" data-f="est" data-v="Fábrica">Fábrica</button><button class="chip" data-f="est" data-v="Ilustrado / storybook (paper)">Ilustrado / storybook (paper)</button><button class="chip" data-f="est" data-v="Ingredientes">Ingredientes</button><button class="chip" data-f="est" data-v="Médico">Médico</button><button class="chip" data-f="est" data-v="Médico / pantalla verde">Médico / pantalla verde</button><button class="chip" data-f="est" data-v="Médico · psicología inversa">Médico · psicología inversa</button><button class="chip" data-f="est" data-v="Médico · timelapse">Médico · timelapse</button><button class="chip" data-f="est" data-v="Médico · viral">Médico · viral</button><button class="chip" data-f="est" data-v="Pantalla verde">Pantalla verde</button><button class="chip" data-f="est" data-v="Pizarra">Pizarra</button><button class="chip" data-f="est" data-v="Pizarra · timelapse">Pizarra · timelapse</button><button class="chip" data-f="est" data-v="Podcast">Podcast</button><button class="chip" data-f="est" data-v="Psicología inversa">Psicología inversa</button><button class="chip" data-f="est" data-v="Skeleton">Skeleton</button><button class="chip" data-f="est" data-v="Skeleton · comparación">Skeleton · comparación</button><button class="chip" data-f="est" data-v="Timelapse">Timelapse</button><button class="chip" data-f="est" data-v="UGC drama (VSL)">UGC drama (VSL)</button><button class="chip" data-f="est" data-v="Viral">Viral</button><button class="chip" data-f="est" data-v="Viral · timelapse">Viral · timelapse</button></div>
+<div class="frow" data-g="arq"><span class="flab">Arquetipo</span><button class="chip" data-f="arq" data-v="Antes/después">Antes/después</button><button class="chip" data-f="arq" data-v="Anti-falsos (estafa)">Anti-falsos (estafa)</button><button class="chip" data-f="arq" data-v="Comparación">Comparación</button><button class="chip" data-f="arq" data-v="Comparación (2 caminos)">Comparación (2 caminos)</button><button class="chip" data-f="arq" data-v="Demo">Demo</button><button class="chip" data-f="arq" data-v="Empleado insider">Empleado insider</button><button class="chip" data-f="arq" data-v="Movie skit">Movie skit</button><button class="chip" data-f="arq" data-v="POV / situacion cotidiana">POV / situacion cotidiana</button><button class="chip" data-f="arq" data-v="Pantalla verde">Pantalla verde</button><button class="chip" data-f="arq" data-v="Pattern (dato shock)">Pattern (dato shock)</button><button class="chip" data-f="arq" data-v="Pattern (señales)">Pattern (señales)</button><button class="chip" data-f="arq" data-v="Pattern (shock / tabú)">Pattern (shock / tabú)</button><button class="chip" data-f="arq" data-v="Restock / todos lo piden">Restock / todos lo piden</button><button class="chip" data-f="arq" data-v="Reverse psych">Reverse psych</button><button class="chip" data-f="arq" data-v="Storytelling (3ra persona)">Storytelling (3ra persona)</button><button class="chip" data-f="arq" data-v="Timeline">Timeline</button><button class="chip" data-f="arq" data-v="Voz en off">Voz en off</button><button class="chip" data-f="arq" data-v="listicle con popups">listicle con popups</button><button class="chip" data-f="arq" data-v="oferta garantia">oferta garantia</button><button class="chip" data-f="arq" data-v="otro">otro</button><button class="chip" data-f="arq" data-v="remocion de objecion">remocion de objecion</button><button class="chip" data-f="arq" data-v="storytime o confesion">storytime o confesion</button><button class="chip" data-f="arq" data-v="testimonio a camara">testimonio a camara</button></div>
+<div class="frow" data-g="niv"><span class="flab">Nivel</span><button class="chip" data-f="niv" data-v="N1 · Inconsciente">N1 · Inconsciente</button><button class="chip" data-f="niv" data-v="N1-2 · Inconsciente">N1-2 · Inconsciente</button><button class="chip" data-f="niv" data-v="N2 · Síntoma aware">N2 · Síntoma aware</button><button class="chip" data-f="niv" data-v="N3 · Problema aware">N3 · Problema aware</button><button class="chip" data-f="niv" data-v="N6 · Solución aware">N6 · Solución aware</button><button class="chip" data-f="niv" data-v="N7 · Mecanismo aware">N7 · Mecanismo aware</button><button class="chip" data-f="niv" data-v="N9-10 · Producto aware">N9-10 · Producto aware</button><button class="chip" data-f="niv" data-v="N10 · Producto aware">N10 · Producto aware</button><button class="chip" data-f="niv" data-v="N12 · Más consciente">N12 · Más consciente</button></div>
+<div class="frow" data-g="mk"><span class="flab">Marca</span><button class="chip" data-f="mk" data-v="Balanced Body Journal">Balanced Body Journal</button><button class="chip" data-f="mk" data-v="Dr. Benjamin Harrington">Dr. Benjamin Harrington</button><button class="chip" data-f="mk" data-v="Dr. Cornelius Carter">Dr. Cornelius Carter</button><button class="chip" data-f="mk" data-v="Dr. Micheal Jones">Dr. Micheal Jones</button><button class="chip" data-f="mk" data-v="Everyday Natural Wellness">Everyday Natural Wellness</button><button class="chip" data-f="mk" data-v="Grüns">Grüns</button><button class="chip" data-f="mk" data-v="IM8">IM8</button><button class="chip" data-f="mk" data-v="Lagos Body Lab">Lagos Body Lab</button><button class="chip" data-f="mk" data-v="Lagos Wellness">Lagos Wellness</button><button class="chip" data-f="mk" data-v="Lipo HB Argentina">Lipo HB Argentina</button><button class="chip" data-f="mk" data-v="Lymphatic Wellness Explained">Lymphatic Wellness Explained</button><button class="chip" data-f="mk" data-v="Lymphologist Dr. Nancy Snyderman, MD">Lymphologist Dr. Nancy Snyderman, MD</button><button class="chip" data-f="mk" data-v="MenLab">MenLab</button><button class="chip" data-f="mk" data-v="Meno Arg">Meno Arg</button><button class="chip" data-f="mk" data-v="Metabolae">Metabolae</button><button class="chip" data-f="mk" data-v="Nature&#x27;s Health Secrets">Nature&#x27;s Health Secrets</button><button class="chip" data-f="mk" data-v="Nio Marine by Lagos">Nio Marine by Lagos</button><button class="chip" data-f="mk" data-v="Noticias Para Mujeres">Noticias Para Mujeres</button><button class="chip" data-f="mk" data-v="Nuvé">Nuvé</button><button class="chip" data-f="mk" data-v="Penrose Skin">Penrose Skin</button><button class="chip" data-f="mk" data-v="Primal Queen">Primal Queen</button><button class="chip" data-f="mk" data-v="RYZE">RYZE</button><button class="chip" data-f="mk" data-v="Resilia">Resilia</button><button class="chip" data-f="mk" data-v="Sandra Kellerman, RN">Sandra Kellerman, RN</button><button class="chip" data-f="mk" data-v="South Bay Diabetes Clinic">South Bay Diabetes Clinic</button><button class="chip" data-f="mk" data-v="The Lymph Journal">The Lymph Journal</button><button class="chip" data-f="mk" data-v="True Nutra Plus">True Nutra Plus</button></div>
+<div class="bar"><button class="clear" id="clear">Limpiar filtros</button></div>
+</details>
+<div class="grid" id="grid">
+<article class="card" data-tipo="UGC IA" data-est="Skeleton · comparación" data-niv="N6 · Solución aware" data-arq="Comparación (2 caminos)" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-ybFoLoIE9kDx24FEhoMpvXQJwDyUSm974AZlPw_Ko5s.jpg?alt=media&token=44100513-8cdb-4ad2-a181-92cea3d09ff3" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-ybFoLoIE9kDx24FEhoMpvXQJwDyUSm974AZlPw_Ko5s.mp4?alt=media&token=6094017f-ac73-4e58-81fe-0da5ba64f27a"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Dos [personas] con [presión alta]. Uno tomó [X], el otro [producto]. Mirá qué pasó.</p>
+    <p class="horig">Two men found out they had high blood pressure. One took beetroot every morning. The other took...</p>
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Skeleton · comparación</span>
+      <span class="t arq">Comparación (2 caminos)</span>
+    </div>
+    <div class="stats"><b class="hot">114d</b> activo · esc. <b>65×</b> · #1/24 · 149s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/ybFoLoIE9kDx24FEhoMpvXQJwDyUSm974AZlPw_Ko5s" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Demo satisfactorio (POV)" data-niv="N10 · Producto aware" data-arq="Restock / todos lo piden" data-mk="Nuvé" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-5J9yavgZ1Qw1sYBqb1V_K1YQ-QvfCtB2WC3dG_fQaco.jpg?alt=media&token=f43ad244-6184-426f-a608-f0b0551a9e03" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-5J9yavgZ1Qw1sYBqb1V_K1YQ-QvfCtB2WC3dG_fQaco.mp4?alt=media&token=bd73b131-175e-4798-b596-5107789a94bf"></video><span class="badge">Nuvé</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N10 · Producto aware</div>
+    <p class="hook">Todos venían preguntando cuándo volvía [el producto]… y por fin volvió al stock.</p>
+    <p class="horig">Everyone&#x27;s been asking when this tiny device is coming back.</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Demo satisfactorio (POV)</span>
+      <span class="t arq">Restock / todos lo piden</span>
+    </div>
+    <div class="stats"><b class="hot">469d</b> activo · esc. <b>28×</b> · #1/221 · 35s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/5J9yavgZ1Qw1sYBqb1V_K1YQ-QvfCtB2WC3dG_fQaco" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="B-roll · psicología inversa" data-niv="N6 · Solución aware" data-arq="Reverse psych" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-V0FweObFksc6biXheu6dx108mMzPxRRWZSwBqjual6Q.jpg?alt=media&token=175d8328-b335-4376-8b5e-98a1f9351bd1" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-V0FweObFksc6biXheu6dx108mMzPxRRWZSwBqjual6Q.mp4?alt=media&token=ab50f54e-e8ca-4309-92bc-2ef6f344ec2a"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">No compres [producto].</p>
+    <p class="horig">Do not buy RYZE Mushroom Coffee.</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">B-roll · psicología inversa</span>
+      <span class="t arq">Reverse psych</span>
+    </div>
+    <div class="stats"><b class="hot">399d</b> activo · esc. <b>20×</b> · #12/4774 · 29s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/V0FweObFksc6biXheu6dx108mMzPxRRWZSwBqjual6Q" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="A cámara / mecanismo" data-niv="N6 · Solución aware" data-arq="Timeline" data-mk="IM8" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-u54HUZO6eBOlweyo9SVCNf0BvMCWCLxPoeqLTyxCdq4.jpg?alt=media&token=b76a6367-91d3-4942-81ea-48ee590885ca" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-u54HUZO6eBOlweyo9SVCNf0BvMCWCLxPoeqLTyxCdq4.mp4?alt=media&token=f87412dc-2e16-462e-b099-eff220e78d82"></video><span class="badge">IM8</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Esto es lo que le pasa a alguien con [las rodillas que crujen] si toma esto [4 semanas]…</p>
+    <p class="horig">Here&#x27;s what happens if someone whose knees creak every morning drank this for 4 weeks...</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">A cámara / mecanismo</span>
+      <span class="t arq">Timeline</span>
+    </div>
+    <div class="stats"><b class="hot">206d</b> activo · esc. <b>31×</b> · #8/1065 · 103s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/u54HUZO6eBOlweyo9SVCNf0BvMCWCLxPoeqLTyxCdq4" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Pizarra" data-niv="N3 · Problema aware" data-arq="otro" data-mk="MenLab" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-_y5ATqHUbBtJz5nfUYPNgRpSgGKfq5MvQ1B7HT9xunk.jpg?alt=media&token=1aac929b-9cb5-4acf-a7fb-10eda8b548ab" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-_y5ATqHUbBtJz5nfUYPNgRpSgGKfq5MvQ1B7HT9xunk.mp4?alt=media&token=8781eb4e-2492-43a3-a132-5a55f41b00ed"></video><span class="badge">MenLab</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Si tenés panza y no baja, hagas lo que hagas, puede ser cortisol alto.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Pizarra</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">48d</b> activo · esc. <b>36×</b> · #3/839 · 78s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/_y5ATqHUbBtJz5nfUYPNgRpSgGKfq5MvQ1B7HT9xunk" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Meno Arg" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-BWZR8VS67wZfY-wwQ5ZT6-uQIb53Gkv0-IYtpazb_Sk.jpg?alt=media&token=28eacf77-b67d-4d77-bd89-9ec4d64aa51a" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-BWZR8VS67wZfY-wwQ5ZT6-uQIb53Gkv0-IYtpazb_Sk.mp4?alt=media&token=78e34ede-0009-4ba4-90c3-d78fe5f15c4b"></video><span class="badge">Meno Arg</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">¿Por qué la panza de la menopausia no baja con dieta?</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">138d</b> activo · esc. <b>28×</b> · #1/754 · 43s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/BWZR8VS67wZfY-wwQ5ZT6-uQIb53Gkv0-IYtpazb_Sk" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Fábrica" data-niv="N9-10 · Producto aware" data-arq="testimonio a camara" data-mk="Lipo HB Argentina" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-wDbFid7AUN0Lg-2dv9bPm7wZv7NIsK-bJs8xPKUykO8.jpg?alt=media&token=f342e9b5-9f08-48ad-8e02-3bf0b6c9763f" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-wDbFid7AUN0Lg-2dv9bPm7wZv7NIsK-bJs8xPKUykO8.mp4?alt=media&token=90b95d47-7dc1-4502-bb84-f5aa35de5d94"></video><span class="badge">Lipo HB Argentina</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">Creé Lipo con mucho esfuerzo y posta me duele hacerlo</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Fábrica</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">141d</b> activo · esc. <b>27×</b> · #5/758 · 72s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/wDbFid7AUN0Lg-2dv9bPm7wZv7NIsK-bJs8xPKUykO8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N3 · Problema aware" data-arq="Voz en off" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-h-ROPk-M5fIozqsAlxDYSfplwaWtUxVaNHxMNgFLXY4.jpg?alt=media&token=21b84c37-bfa9-4060-aad8-53c3663c57e2" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-h-ROPk-M5fIozqsAlxDYSfplwaWtUxVaNHxMNgFLXY4.mp4?alt=media&token=3fea5dd8-aeb7-49c3-8adc-97e719057532"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">If your mouth looks like this and you&#x27;ve got bad breath or you just suffer from sugar cravings, I&#x27;ve got bad news for you.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">405d</b> activo · esc. <b>6×</b> · #27/4774 · 113s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/h-ROPk-M5fIozqsAlxDYSfplwaWtUxVaNHxMNgFLXY4" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Pantalla verde" data-niv="N10 · Producto aware" data-arq="Anti-falsos (estafa)" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-qbJiqfdVtHw18NOWF17hdLYYLzLcRalkUZAdNeGEPoU.jpg?alt=media&token=ef2d22d5-be8e-441e-83a3-9cfe97cdca8e" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-qbJiqfdVtHw18NOWF17hdLYYLzLcRalkUZAdNeGEPoU.mp4?alt=media&token=67765e25-0761-4a6d-94f8-d390d3583466"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N10 · Producto aware</div>
+    <p class="hook">Esto es trucho. Esto también. Y esto, obvio. Hagas lo que hagas, no compres [la falsificación].</p>
+    <p class="horig">This is fake. This is fake. And this is definitely fake. Whatever you do, do not buy...</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Pantalla verde</span>
+      <span class="t arq">Anti-falsos (estafa)</span>
+    </div>
+    <div class="stats"><b class="hot">98d</b> activo · esc. <b>26×</b> · #5/200 · 74s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/qbJiqfdVtHw18NOWF17hdLYYLzLcRalkUZAdNeGEPoU" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico / pantalla verde" data-niv="N3 · Problema aware" data-arq="testimonio a camara" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-QPhlfc8hwsBE2ZO4oONJw5Rfhd4DKA4XF7J_HL-Ol9o.jpg?alt=media&token=5accfc0c-7641-4751-a3bf-e533dc660cdd" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-QPhlfc8hwsBE2ZO4oONJw5Rfhd4DKA4XF7J_HL-Ol9o.mp4?alt=media&token=dc9629d2-2427-4d75-88e2-8a6c36023a84"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">This is for the weed people whose mornings are slow and energy&#x27;s shot.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico / pantalla verde</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">215d</b> activo · esc. <b>13×</b> · #84/4774 · 83s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/QPhlfc8hwsBE2ZO4oONJw5Rfhd4DKA4XF7J_HL-Ol9o" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico" data-niv="N1 · Inconsciente" data-arq="Pattern (shock / tabú)" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-a-lzzWw1Iltuz4_qHF1JMUQHwIWUsjEVGKNM3WddCgY.jpg?alt=media&token=5f0c1d76-05b0-447e-85f4-a0bdde414150" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-a-lzzWw1Iltuz4_qHF1JMUQHwIWUsjEVGKNM3WddCgY.mp4?alt=media&token=39eec394-56eb-4a8f-8040-76fb987a1caf"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N1 · Inconsciente</div>
+    <p class="hook">Limpiá [tu zona] en una sola noche — sin dieta ni médico.</p>
+    <p class="horig">Clean your vagina in just one night and you do not need a diet or a doctor for this.</p>
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico</span>
+      <span class="t arq">Pattern (shock / tabú)</span>
+    </div>
+    <div class="stats"><b class="hot">87d</b> activo · esc. <b>20×</b> · #1/52 · 164s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/a-lzzWw1Iltuz4_qHF1JMUQHwIWUsjEVGKNM3WddCgY" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Médico / pantalla verde" data-niv="N2 · Síntoma aware" data-arq="Pattern (señales)" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-aq0U8IOpx8AusPHDDEG1nMNOh30rX_HMGAfTPMK5oxQ.jpg?alt=media&token=72cdd4e4-dfdb-4f4b-8520-23e92b120967" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-aq0U8IOpx8AusPHDDEG1nMNOh30rX_HMGAfTPMK5oxQ.mp4?alt=media&token=70763d69-d196-4092-8bd7-eb960616869a"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N2 · Síntoma aware</div>
+    <p class="hook">¿Apretás la mandíbula al dormir? ¿Esa sensación rara en la piel de noche? Amigo, eso es [la causa oculta].</p>
+    <p class="horig">Clenching your jaw in your sleep, that weird crawling feeling on your skin at night, buddy that...</p>
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Médico / pantalla verde</span>
+      <span class="t arq">Pattern (señales)</span>
+    </div>
+    <div class="stats"><b class="hot">199d</b> activo · esc. <b>11×</b> · #1/200 · 118s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/aq0U8IOpx8AusPHDDEG1nMNOh30rX_HMGAfTPMK5oxQ" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Médico · timelapse" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Metabolae" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-UrVNQjWW7LHEOj10qdY0XV7oTQfvxXWLR3n9FerUCsk.jpg?alt=media&token=32056a23-038c-4558-bd9c-bfb4422ddf02" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-UrVNQjWW7LHEOj10qdY0XV7oTQfvxXWLR3n9FerUCsk.mp4?alt=media&token=122a8ff8-e4e2-4eed-9525-9e5fd55d56ee"></video><span class="badge">Metabolae</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">When your doctor says &quot;if this continues&quot; 😔 This is what would happen to a prediabetic man with an A1C of 6.4 if he took Ceylon cinnamon for 30 days.</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Médico · timelapse</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">93d</b> activo · esc. <b>15×</b> · #9/3385 · 332s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/UrVNQjWW7LHEOj10qdY0XV7oTQfvxXWLR3n9FerUCsk" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico / pantalla verde" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Nio Marine by Lagos" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-1y5z3OjOPOj44Kp3Y9p2t5Fha_D7MbRsmuQY9-hogag.jpg?alt=media&token=d5c5b769-fe79-4c9b-a34d-3fb001d815a9" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-1y5z3OjOPOj44Kp3Y9p2t5Fha_D7MbRsmuQY9-hogag.mp4?alt=media&token=dabf3c90-dcd6-4f69-8edd-7619dec2f6d2"></video><span class="badge">Nio Marine by Lagos</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">¿La flacidez de los brazos no se puede mejorar? Pues sí.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico / pantalla verde</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">30d</b> activo · esc. <b>17×</b> · #1/185 · 74s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/1y5z3OjOPOj44Kp3Y9p2t5Fha_D7MbRsmuQY9-hogag" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Pizarra" data-niv="N3 · Problema aware" data-arq="Voz en off" data-mk="Lagos Wellness" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-3IK9Dr9FgCprNs1we7osS12DtbDxTsJ96W-yslTpiJo.jpg?alt=media&token=999c3887-0484-4e13-806c-1282a14fcf4c" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-3IK9Dr9FgCprNs1we7osS12DtbDxTsJ96W-yslTpiJo.mp4?alt=media&token=98b92cd6-c263-4475-bc67-e8a69a28eee5"></video><span class="badge">Lagos Wellness</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Si tenés brazos flojos, crema sin base de agua, llega donde otras quedan arriba.</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Pizarra</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">55d</b> activo · esc. <b>15×</b> · #1/193 · 57s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/3IK9Dr9FgCprNs1we7osS12DtbDxTsJ96W-yslTpiJo" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N6 · Solución aware" data-arq="Pantalla verde" data-mk="The Lymph Journal" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-dWlzBnxMYCN16at2jke3mn6efXrIAK_6VZLMK0A76eY.jpg?alt=media&token=b9b4f1e4-2401-4c10-8535-c439a8a86770" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-dWlzBnxMYCN16at2jke3mn6efXrIAK_6VZLMK0A76eY.mp4?alt=media&token=91e0baef-85ee-4e32-99f2-2c8615d3be0c"></video><span class="badge">The Lymph Journal</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Whatever you do do not buy these drops if you&#x27;ve been drinking for years.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">Pantalla verde</span>
+    </div>
+    <div class="stats"><b class="hot">156d</b> activo · esc. <b>4×</b> · #1/134 · 57s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/dWlzBnxMYCN16at2jke3mn6efXrIAK_6VZLMK0A76eY" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N9-10 · Producto aware" data-arq="testimonio a camara" data-mk="Penrose Skin" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-j8PhaTYQUGBpajz48XsIOusAHgMJzG62JEi8mveCiCk.jpg?alt=media&token=34e8626a-03d1-4a52-ada4-406374e29dde" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-j8PhaTYQUGBpajz48XsIOusAHgMJzG62JEi8mveCiCk.mp4?alt=media&token=50d63d75-d095-453e-8804-9fa2bb99d8d2"></video><span class="badge">Penrose Skin</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">We owe an apology to everybody who&#x27;s bought the Body Butter from our videos because we lied.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">137d</b> activo · esc. <b>4×</b> · #11/18759 · 85s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/j8PhaTYQUGBpajz48XsIOusAHgMJzG62JEi8mveCiCk" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Ingredientes" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="Dr. Benjamin Harrington" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-588t3B5nCmVPx57VWoiMUq9SYACqweMAuFcmVVidztg.jpg?alt=media&token=d0a8ecce-2a1c-48f5-9fb7-79589a605ca1" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-588t3B5nCmVPx57VWoiMUq9SYACqweMAuFcmVVidztg.mp4?alt=media&token=59ec9758-4e22-4cf0-8ddb-29bfc7ebf021"></video><span class="badge">Dr. Benjamin Harrington</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">This Drops A1C 3X Faster Than Metformin? This is the inside of a type 2 diabetics artery.</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Ingredientes</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">28d</b> activo · esc. <b>11×</b> · #1/798 · 369s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/588t3B5nCmVPx57VWoiMUq9SYACqweMAuFcmVVidztg" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N9-10 · Producto aware" data-arq="remocion de objecion" data-mk="Lymphatic Wellness Explained" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-n8OiDcy9Ffe9etKrzE5Din90JVAjtISHEzYMPV_xxXs.jpg?alt=media&token=f601e3c0-0737-4a58-8520-e4f1a76f5886" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-n8OiDcy9Ffe9etKrzE5Din90JVAjtISHEzYMPV_xxXs.mp4?alt=media&token=50224692-217f-44f1-a1c6-153d41f2ef44"></video><span class="badge">Lymphatic Wellness Explained</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">I do not buy Lymphoria. That shit is a scam.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">remocion de objecion</span>
+    </div>
+    <div class="stats"><b class="">38d</b> activo · esc. <b>10×</b> · #1/565 · 89s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/n8OiDcy9Ffe9etKrzE5Din90JVAjtISHEzYMPV_xxXs" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N3 · Problema aware" data-arq="storytime o confesion" data-mk="Meno Arg" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-JILhWXtjmNvDEqTzU1A2VOAg1Ukw6JMAqDTs4yh1d9Y.jpg?alt=media&token=97f0e9cc-c20b-4f79-94b3-2177a2d15704" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-JILhWXtjmNvDEqTzU1A2VOAg1Ukw6JMAqDTs4yh1d9Y.mp4?alt=media&token=088c2f0d-920a-4039-9650-cc366a1456de"></video><span class="badge">Meno Arg</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">SI PARECES EMBARAZADA Y NO LO ESTAS, ESCUCHA ESTO</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">storytime o confesion</span>
+    </div>
+    <div class="stats"><b class="">50d</b> activo · esc. <b>9×</b> · #3/754 · 93s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/JILhWXtjmNvDEqTzU1A2VOAg1Ukw6JMAqDTs4yh1d9Y" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Médico · viral" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Dr. Cornelius Carter" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-6str1-IBbs4AOZQUB4LD3iCcxdlFMlf-acuP0o0cYNY.jpg?alt=media&token=1452fc04-b057-4b2b-926e-c9fd6c7379c8" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-6str1-IBbs4AOZQUB4LD3iCcxdlFMlf-acuP0o0cYNY.mp4?alt=media&token=43034b67-e859-47d9-9a6f-032543acc016"></video><span class="badge">Dr. Cornelius Carter</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Asking a nephrologist to rank blood sugar supplements 1-10</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Médico · viral</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">29d</b> activo · esc. <b>10×</b> · #5/1177 · 266s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/6str1-IBbs4AOZQUB4LD3iCcxdlFMlf-acuP0o0cYNY" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico · psicología inversa" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Sandra Kellerman, RN" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-fTSNgb8YNzw4C67bxKiXYAuAGHLfZwhk1JO-WPkRI4c.jpg?alt=media&token=c3fc1669-5755-4d74-840e-d4511a64179c" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-fTSNgb8YNzw4C67bxKiXYAuAGHLfZwhk1JO-WPkRI4c.mp4?alt=media&token=9dd76a86-63a1-429d-ba03-123b214a83d1"></video><span class="badge">Sandra Kellerman, RN</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">3 Side effects of Metabolae: If you take Metformin, there are 3 side effects of Metabolae you need to know about.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico · psicología inversa</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">27d</b> activo · esc. <b>10×</b> · #5/1294 · 124s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/fTSNgb8YNzw4C67bxKiXYAuAGHLfZwhk1JO-WPkRI4c" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Actuación" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Primal Queen" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-FJajWXzYgFkKi1wBdjveVXE_zE7215yTCvXVpp1nglM.jpg?alt=media&token=759099b3-496b-4da0-b22e-a8a361f5b7c8" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-FJajWXzYgFkKi1wBdjveVXE_zE7215yTCvXVpp1nglM.mp4?alt=media&token=6b30e727-55ef-4cb7-9797-36b75b465974"></video><span class="badge">Primal Queen</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">You didn&#x27;t tell me that taking this damn GLP was gonna make my libido leave</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Actuación</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">68d</b> activo · esc. <b>7×</b> · #5/3322 · 69s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/FJajWXzYgFkKi1wBdjveVXE_zE7215yTCvXVpp1nglM" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Drama" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Balanced Body Journal" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-I8jtnJEJaOMDgl64SDVxb1mcvm5s1_9BPosWq1eqZPc.jpg?alt=media&token=04489c31-1861-49eb-8c05-7550983c92fc" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-I8jtnJEJaOMDgl64SDVxb1mcvm5s1_9BPosWq1eqZPc.mp4?alt=media&token=cc97329a-eb00-41c6-ae78-19009a0b960e"></video><span class="badge">Balanced Body Journal</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">If my husband looked like you, I wouldn&#x27;t leave the house.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Drama</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">74d</b> activo · esc. <b>6×</b> · #1/294 · 115s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/I8jtnJEJaOMDgl64SDVxb1mcvm5s1_9BPosWq1eqZPc" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Podcast" data-niv="N9-10 · Producto aware" data-arq="otro" data-mk="Dr. Micheal Jones" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-SEQV0iILNSxaFiTiQaLVW_xIUgaCT973sHnUookNBKo.jpg?alt=media&token=dce33d5c-1eeb-4e7a-981f-1a0a0b8a9b09" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-SEQV0iILNSxaFiTiQaLVW_xIUgaCT973sHnUookNBKo.mp4?alt=media&token=5e20fd61-fdd4-4313-b9a3-03c44cacc78d"></video><span class="badge">Dr. Micheal Jones</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">Love Lymphoria, but it&#x27;s too expensive for me. Can you guys lower the price?</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Podcast</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">73d</b> activo · esc. <b>6×</b> · #3/508 · 80s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/SEQV0iILNSxaFiTiQaLVW_xIUgaCT973sHnUookNBKo" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Médico" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Noticias Para Mujeres" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-v4TL44jkn-4HJCpZc92-xA9RLdFhUf8k_5XuhlQ_QXE.jpg?alt=media&token=bd4cf9c7-bbce-4c9b-ba00-b41a13841434" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-v4TL44jkn-4HJCpZc92-xA9RLdFhUf8k_5XuhlQ_QXE.mp4?alt=media&token=327e75b2-0104-493d-89ed-bc7b82eeec60"></video><span class="badge">Noticias Para Mujeres</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Los rollitos al lado de la cadera es tu cortisol alto.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Médico</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>9×</b> · #3/287 · 103s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/v4TL44jkn-4HJCpZc92-xA9RLdFhUf8k_5XuhlQ_QXE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Viral · timelapse" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Lipo HB Argentina" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-T1OcoRcwFwkqaoZEYYNYJEnOXd87e2Nv86P91JDM7LE.jpg?alt=media&token=0afe2650-073f-40d4-9c2f-172119f5c3d7" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-T1OcoRcwFwkqaoZEYYNYJEnOXd87e2Nv86P91JDM7LE.mp4?alt=media&token=761fca15-94df-4167-92ff-0aded6cfe016"></video><span class="badge">Lipo HB Argentina</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">si tomás lipo una semana podés notar la panza menos hinchada</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Viral · timelapse</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">38d</b> activo · esc. <b>7×</b> · #13/758 · 79s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/T1OcoRcwFwkqaoZEYYNYJEnOXd87e2Nv86P91JDM7LE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Médico · timelapse" data-niv="N6 · Solución aware" data-arq="otro" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-5tcIWQvQYj7q6ChpZvJ1BGG1foZ_oekowLZ4k_Pnfvk.jpg?alt=media&token=e989a22e-6110-4ba7-92ab-f7db615dd4ba" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-5tcIWQvQYj7q6ChpZvJ1BGG1foZ_oekowLZ4k_Pnfvk.mp4?alt=media&token=9697a838-32af-4cb7-810c-805d5245d4e1"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Brother, think this mushroom coffee doesn&#x27;t work?</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Médico · timelapse</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">66d</b> activo · esc. <b>5×</b> · #30/4774 · 160s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/5tcIWQvQYj7q6ChpZvJ1BGG1foZ_oekowLZ4k_Pnfvk" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral · timelapse" data-niv="N6 · Solución aware" data-arq="Demo" data-mk="Dr. Micheal Jones" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-k-S89LUQb4huBXdO0zV8jX-WPk4MbeABfLvDV703SkE.jpg?alt=media&token=ab870e38-2337-4d78-8759-8f84a43c2afc" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-k-S89LUQb4huBXdO0zV8jX-WPk4MbeABfLvDV703SkE.mp4?alt=media&token=0e3de356-f5f6-4aca-b2ff-55fd1e690e55"></video><span class="badge">Dr. Micheal Jones</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">If you take lymphatic drainage drops for just 1 week, you might notice less bloating and poops that come out more easily.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral · timelapse</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="hot">93d</b> activo · esc. <b>3×</b> · #1/508 · 70s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/k-S89LUQb4huBXdO0zV8jX-WPk4MbeABfLvDV703SkE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Médico · timelapse" data-niv="N3 · Problema aware" data-arq="Voz en off" data-mk="Everyday Natural Wellness" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-pFQlsJnaHpq8__V4QtzTFwxeG12oaoSrtCKhgtmXko0.jpg?alt=media&token=b4d7058f-e9fe-4af4-89e7-964530120848" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-pFQlsJnaHpq8__V4QtzTFwxeG12oaoSrtCKhgtmXko0.mp4?alt=media&token=4fffc14f-3a22-4d7a-9176-e0d69317bd48"></video><span class="badge">Everyday Natural Wellness</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Here&#x27;s what taking lymphatic drainage drops every day actually does to your body.</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Médico · timelapse</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">16d</b> activo · esc. <b>8×</b> · #2/1084 · 104s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/pFQlsJnaHpq8__V4QtzTFwxeG12oaoSrtCKhgtmXko0" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N6 · Solución aware" data-arq="otro" data-mk="South Bay Diabetes Clinic" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-0xBSOEo80VCzN2ork7qxMCwdfcDzSsvYBU1FEQF4pRQ.jpg?alt=media&token=bb0a17c7-59a0-4f2c-b2c5-601bd0a66241" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-0xBSOEo80VCzN2ork7qxMCwdfcDzSsvYBU1FEQF4pRQ.mp4?alt=media&token=0a6dc19b-ff61-4eea-aee6-8f1e85fef7cb"></video><span class="badge">South Bay Diabetes Clinic</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Asking My Southern Dad To Rank Diabetes Cures From 1 to 10</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">10d</b> activo · esc. <b>8×</b> · #1/488 · 231s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/0xBSOEo80VCzN2ork7qxMCwdfcDzSsvYBU1FEQF4pRQ" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N3 · Problema aware" data-arq="testimonio a camara" data-mk="Noticias Para Mujeres" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-G4EvWonRSABTlI5jYvaNhtPkc15ALpS7eb0Hgo-tfqQ.jpg?alt=media&token=839fe199-4c7e-4428-add2-23949ae5638b" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-G4EvWonRSABTlI5jYvaNhtPkc15ALpS7eb0Hgo-tfqQ.mp4?alt=media&token=ee54ecf1-878d-4703-930b-530fd7970338"></video><span class="badge">Noticias Para Mujeres</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Esto es desequilibrio hormonal. Esto es desequilibrio hormonal. Esto es desequilibrio hormonal.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">54d</b> activo · esc. <b>4×</b> · #1/287 · 99s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/G4EvWonRSABTlI5jYvaNhtPkc15ALpS7eb0Hgo-tfqQ" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Médico" data-niv="N3 · Problema aware" data-arq="otro" data-mk="Lipo HB Argentina" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Zxb2E8oOEmu7cD4rGXewkK8SUrc_sHScjx_af7etXH8.jpg?alt=media&token=23009c4c-cb6c-485e-94db-b53fae3119ef" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Zxb2E8oOEmu7cD4rGXewkK8SUrc_sHScjx_af7etXH8.mp4?alt=media&token=4191a012-619d-406a-9006-e1e01a19b709"></video><span class="badge">Lipo HB Argentina</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Esto es un kilo de grasa abdominal.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Médico</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">9d</b> activo · esc. <b>7×</b> · #46/758 · 95s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/Zxb2E8oOEmu7cD4rGXewkK8SUrc_sHScjx_af7etXH8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Empleado" data-niv="N10 · Producto aware" data-arq="Empleado insider" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-S8SbbBcR0EeOqp0y8nihZzldeyzCY2ScRH0qWTwPjcw.jpg?alt=media&token=73836da0-a2aa-456a-b54f-42fe0b79d286" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-S8SbbBcR0EeOqp0y8nihZzldeyzCY2ScRH0qWTwPjcw.mp4?alt=media&token=508d29e8-6424-437e-a322-eb7c62689cd3"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N10 · Producto aware</div>
+    <p class="hook">Trabajo en el depósito y las empaco todos los días: no las compres en [Amazon].</p>
+    <p class="horig">Warehouse worker tells the truth: I pack these every day. Do not buy them on Amazon.</p>
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Empleado</span>
+      <span class="t arq">Empleado insider</span>
+    </div>
+    <div class="stats"><b class="">24d</b> activo · esc. <b>5×</b> · #1/227 · 51s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/S8SbbBcR0EeOqp0y8nihZzldeyzCY2ScRH0qWTwPjcw" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Timelapse" data-niv="N3 · Problema aware" data-arq="Antes/después" data-mk="MenLab" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-yp1vy6XYq8HF-eUiRnDP2DAHY4sGtSN00dV7xnjwNp0.jpg?alt=media&token=411fafc5-636b-4414-895e-e15bee5bfdcb" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-yp1vy6XYq8HF-eUiRnDP2DAHY4sGtSN00dV7xnjwNp0.mp4?alt=media&token=a78867fd-f14f-4033-bfa4-1c438a4d9bd1"></video><span class="badge">MenLab</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Esto es lo que le pasa a uno que va cuatro veces por semana al gimnasio y no se define cuando arranca con MenLab.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Timelapse</span>
+      <span class="t arq">Antes/después</span>
+    </div>
+    <div class="stats"><b class="">8d</b> activo · esc. <b>6×</b> · #6/370 · 101s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/yp1vy6XYq8HF-eUiRnDP2DAHY4sGtSN00dV7xnjwNp0" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Pizarra · timelapse" data-niv="N6 · Solución aware" data-arq="Demo" data-mk="Lipo HB Argentina" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-r5EoUkwV4QgOWOiWPwUdjKc6LvGGrm8npUvfnP8cIO8.jpg?alt=media&token=d1067e2c-cdb6-4d3a-a42a-34020c1e9456" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-r5EoUkwV4QgOWOiWPwUdjKc6LvGGrm8npUvfnP8cIO8.mp4?alt=media&token=9f8b1d24-a3aa-4baa-b0f4-37275f528c83"></video><span class="badge">Lipo HB Argentina</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Hoy te voy a mostrar cómo funciona Lipo semana a semana.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Pizarra · timelapse</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="">7d</b> activo · esc. <b>6×</b> · #36/758 · 79s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/r5EoUkwV4QgOWOiWPwUdjKc6LvGGrm8npUvfnP8cIO8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N12 · Más consciente" data-arq="remocion de objecion" data-mk="Lymphologist Dr. Nancy Snyderman, MD" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-uohMjG0OBc0lgWIsEgllD0S1c9FNlQCa-HPV4CAwMbE.jpg?alt=media&token=5bc344da-5b8c-455f-8c33-ae20e582ce74" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-uohMjG0OBc0lgWIsEgllD0S1c9FNlQCa-HPV4CAwMbE.mp4?alt=media&token=aac58adb-02ed-44d6-9a2c-6784639d765b"></video><span class="badge">Lymphologist Dr. Nancy Snyderman, MD</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">Don&#x27;t get scammed</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">remocion de objecion</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>5×</b> · #2/155 · 96s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/uohMjG0OBc0lgWIsEgllD0S1c9FNlQCa-HPV4CAwMbE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N9-10 · Producto aware" data-arq="Pantalla verde" data-mk="Penrose Skin" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-QGjvcOjk-ltXOISqmxFFYQ7gCzX3tofffjHga1z8OJY.jpg?alt=media&token=426f4d1e-c16f-424f-a7ed-83629eddd8f6" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-QGjvcOjk-ltXOISqmxFFYQ7gCzX3tofffjHga1z8OJY.mp4?alt=media&token=de55208d-a483-4e4c-8cdb-ed2dceec3539"></video><span class="badge">Penrose Skin</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">Ranking all the Penrose pheromone body butter colognes that I&#x27;ve actually tried, tier list edition.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">Pantalla verde</span>
+    </div>
+    <div class="stats"><b class="hot">60d</b> activo · esc. <b>2×</b> · #12/18759 · 94s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/QGjvcOjk-ltXOISqmxFFYQ7gCzX3tofffjHga1z8OJY" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Ilustrado / storybook (paper)" data-niv="N1 · Inconsciente" data-arq="Pattern (dato shock)" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-AETlbHQwyJxnVyvNSg69OUiCdchAONrjiFNHM7ev0f8.jpg?alt=media&token=0e9913f0-a63e-40a4-ab02-a70e51528710" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-AETlbHQwyJxnVyvNSg69OUiCdchAONrjiFNHM7ev0f8.mp4?alt=media&token=7b9f50ab-3d38-4ecc-8720-7faea8c03a2e"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N1 · Inconsciente</div>
+    <p class="hook">Tu [órgano] sabe que vas a tener [un infarto] tres años antes que tu médico.</p>
+    <p class="horig">Your penis knows you&#x27;re going to have a heart attack three years before your doctor does.</p>
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Ilustrado / storybook (paper)</span>
+      <span class="t arq">Pattern (dato shock)</span>
+    </div>
+    <div class="stats"><b class="">29d</b> activo · esc. <b>4×</b> · #1/231 · 199s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/AETlbHQwyJxnVyvNSg69OUiCdchAONrjiFNHM7ev0f8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Fábrica" data-niv="N12 · Más consciente" data-arq="otro" data-mk="Nature&#x27;s Health Secrets" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-b3xujp5V_XiR3rHdN_3HFwRE4D7-I2PE52qKyFPSNqI.jpg?alt=media&token=e790734b-cdce-4787-8961-8895645a04e7" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-b3xujp5V_XiR3rHdN_3HFwRE4D7-I2PE52qKyFPSNqI.mp4?alt=media&token=f62933ca-7b8b-49ed-a07b-f54124687be6"></video><span class="badge">Nature&#x27;s Health Secrets</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">Okay, so it&#x27;s buy three, get one free gift, right? No. I made it three.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Fábrica</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">14d</b> activo · esc. <b>5×</b> · #7/1310 · 44s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/b3xujp5V_XiR3rHdN_3HFwRE4D7-I2PE52qKyFPSNqI" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Timelapse" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="True Nutra Plus" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-V0fXXc8L2k6IUnp1asuDKHv_tu9XW05YsIBab4PR9e4.jpg?alt=media&token=865f3f67-f6f7-4bd3-948a-420339016ef8" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-V0fXXc8L2k6IUnp1asuDKHv_tu9XW05YsIBab4PR9e4.mp4?alt=media&token=0e6e79e1-e797-4b59-b76d-cb22aa1f244c"></video><span class="badge">True Nutra Plus</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">This is what happens to that gut over your belt when you take 6 botanicals for 14 days.</p>
+    
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Timelapse</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">27d</b> activo · esc. <b>4×</b> · #4/3860 · 111s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/V0fXXc8L2k6IUnp1asuDKHv_tu9XW05YsIBab4PR9e4" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="B-roll" data-niv="N6 · Solución aware" data-arq="listicle con popups" data-mk="Grüns" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-2JzxfRvOTIPvwCj6xhCI1_U2LjZUXvW9rZ0VEmMDpIU.jpg?alt=media&token=533a6a4c-3554-4a8d-b4eb-987e51e49aa6" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-2JzxfRvOTIPvwCj6xhCI1_U2LjZUXvW9rZ0VEmMDpIU.mp4?alt=media&token=bd1efec2-b575-48d8-a1fc-ca4c603138fa"></video><span class="badge">Grüns</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Here are 3 reasons why Grüns is called GLP-1&#x27;s new bestie.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">B-roll</span>
+      <span class="t arq">listicle con popups</span>
+    </div>
+    <div class="stats"><b class="">16d</b> activo · esc. <b>4×</b> · #10/180 · 30s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/2JzxfRvOTIPvwCj6xhCI1_U2LjZUXvW9rZ0VEmMDpIU" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="UGC drama (VSL)" data-niv="N3 · Problema aware" data-arq="Movie skit" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-R-bebFqd58_GIaQ5XOuySCr8EnedDmbb7Ju3zW66uuw.jpg?alt=media&token=082ed7a1-64a8-434f-836e-b72488934ab8" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-R-bebFqd58_GIaQ5XOuySCr8EnedDmbb7Ju3zW66uuw.mp4?alt=media&token=0b9a4d22-27ad-4723-b415-064ea3af0e1e"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Perdoná… te doy [$400] para que finjas ser mi [novio] 10 minutos.</p>
+    <p class="horig">Excuse me. I&#x27;ll give you $400 to pretend you&#x27;re my boyfriend just for 10 minutes.</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">UGC drama (VSL)</span>
+      <span class="t arq">Movie skit</span>
+    </div>
+    <div class="stats"><b class="">25d</b> activo · esc. <b>3×</b> · #1/243 · 553s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/R-bebFqd58_GIaQ5XOuySCr8EnedDmbb7Ju3zW66uuw" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Empleado" data-niv="N10 · Producto aware" data-arq="Empleado insider" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-N-A8QtUrrf0ABeyJXBg0X3_scCsgrQDjUeNDLzWz2Gg.jpg?alt=media&token=e30ff043-2bad-42ed-87ec-040bbdeb5ff7" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-N-A8QtUrrf0ABeyJXBg0X3_scCsgrQDjUeNDLzWz2Gg.mp4?alt=media&token=a56811fb-f1fd-4a1f-87d3-7ab6ac356eb1"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N10 · Producto aware</div>
+    <p class="hook">Trabajo en el depósito y las empaco todos los días: no las compres en [Amazon].</p>
+    <p class="horig">Warehouse worker tells the truth: I pack these every day. Do not buy them on Amazon.</p>
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Empleado</span>
+      <span class="t arq">Empleado insider</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>3×</b> · #2/243 · 51s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/N-A8QtUrrf0ABeyJXBg0X3_scCsgrQDjUeNDLzWz2Gg" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Psicología inversa" data-niv="N9-10 · Producto aware" data-arq="testimonio a camara" data-mk="Lipo HB Argentina" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-JbRl-PspdbooHNapbyZkBxJhxEE_11EUCFkFtaHy8eQ.jpg?alt=media&token=0953e62e-6ff2-4885-b957-587adf7a9f7d" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-JbRl-PspdbooHNapbyZkBxJhxEE_11EUCFkFtaHy8eQ.mp4?alt=media&token=ee2e50dd-607b-476f-9a81-499b0c333252"></video><span class="badge">Lipo HB Argentina</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">Ustedes son unas chantas. No me hizo nada. Eso me escribió una clienta.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">48d</b> activo · esc. <b>1×</b> · 69s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/JbRl-PspdbooHNapbyZkBxJhxEE_11EUCFkFtaHy8eQ" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N6 · Solución aware" data-arq="remocion de objecion" data-mk="Everyday Natural Wellness" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Bh96TCe-ajO7XYGLMevuoVZc548JwWFlb4CzToM6chE.jpg?alt=media&token=5899cdf5-0e08-4825-a384-8b5e245acd72" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Bh96TCe-ajO7XYGLMevuoVZc548JwWFlb4CzToM6chE.mp4?alt=media&token=8ec5ed51-6d4b-42b5-89c5-39c59a3e9d2c"></video><span class="badge">Everyday Natural Wellness</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Does it get rid of the puffiness? Yes.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">remocion de objecion</span>
+    </div>
+    <div class="stats"><b class="">24d</b> activo · esc. <b>2×</b> · #16/1084 · 67s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/Bh96TCe-ajO7XYGLMevuoVZc548JwWFlb4CzToM6chE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N12 · Más consciente" data-arq="testimonio a camara" data-mk="Grüns" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-qpHoV5GJdtbchqBmOLFqkI75Xms_i8rFBTM17lehHVE.jpg?alt=media&token=209f0b98-6252-46dc-93a8-f7f406664108" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-qpHoV5GJdtbchqBmOLFqkI75Xms_i8rFBTM17lehHVE.mp4?alt=media&token=f43c549d-7732-47a9-b428-b276039a5bd3"></video><span class="badge">Grüns</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">We apologize to anyone on a GLP-1 who&#x27;s ever bought greens gummies from our videos because we lied.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">21d</b> activo · esc. <b>2×</b> · #10/180 · 25s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/qpHoV5GJdtbchqBmOLFqkI75Xms_i8rFBTM17lehHVE" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Timelapse" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-oMkaIqY_lNkogbeGEs7MjXUf8gNDONv_ZW6QyXGKvBQ.jpg?alt=media&token=81a45f98-d302-46a6-9e17-c8b9b9f86ad3" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-oMkaIqY_lNkogbeGEs7MjXUf8gNDONv_ZW6QyXGKvBQ.mp4?alt=media&token=7ca1e58b-e700-4a4b-9fd7-894ccc98c85e"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">THIS IS WHAT WOULD HAPPEN TO YOU IF YOU DRANK ONE DAILY CUP OF MUSHROOM COFFEE FOR TWO WEEKS</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Timelapse</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>2×</b> · #170/4774 · 46s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/oMkaIqY_lNkogbeGEs7MjXUf8gNDONv_ZW6QyXGKvBQ" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Psicología inversa" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Penrose Skin" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-6y3wWljyOUHKmaDSvLguqXUFIe6tT4bDvwntQlObrEA.jpg?alt=media&token=f922bfda-e18c-4541-a965-239b99c676da" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-6y3wWljyOUHKmaDSvLguqXUFIe6tT4bDvwntQlObrEA.mp4?alt=media&token=076428aa-4499-40a1-901f-cd9a1e6a4de4"></video><span class="badge">Penrose Skin</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Do not buy this if you don&#x27;t like getting attention from random people.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Psicología inversa</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>2×</b> · #39/18759 · 39s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/6y3wWljyOUHKmaDSvLguqXUFIe6tT4bDvwntQlObrEA" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Pizarra" data-niv="N3 · Problema aware" data-arq="Demo" data-mk="Lagos Wellness" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-h0YBCXxow_IVOZH3oxgqCHQKiOuTLZ6jbHAYOH3wjcg.jpg?alt=media&token=b16489b9-6062-4fae-ae1b-081f93bdacc2" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-h0YBCXxow_IVOZH3oxgqCHQKiOuTLZ6jbHAYOH3wjcg.mp4?alt=media&token=8fe5eb22-a9a7-44cd-ae91-7b31d2dc4770"></video><span class="badge">Lagos Wellness</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">¿HACE CUÁNTO ENTRENÁS Y TUS MUSLOS SIGUEN IGUAL?</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Pizarra</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="">27d</b> activo · esc. <b>1×</b> · #1/193 · 34s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/h0YBCXxow_IVOZH3oxgqCHQKiOuTLZ6jbHAYOH3wjcg" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Actuación" data-niv="N3 · Problema aware" data-arq="POV / situacion cotidiana" data-mk="Lagos Body Lab" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Jw7e-gPRz7HCeSiJPDhT8vbGMGbcjnTbwjXyS_b1kU8.jpg?alt=media&token=84244cf0-0ab2-43c6-a4fa-1411b47e5a46" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Jw7e-gPRz7HCeSiJPDhT8vbGMGbcjnTbwjXyS_b1kU8.mp4?alt=media&token=22171f47-1f16-48f0-ae8c-0f7957af6e7f"></video><span class="badge">Lagos Body Lab</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">LA VENDEDORA DE MALLAS TAMBIÉN SE TAPABA</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Actuación</span>
+      <span class="t arq">POV / situacion cotidiana</span>
+    </div>
+    <div class="stats"><b class="">24d</b> activo · esc. <b>1×</b> · #1/20 · 69s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/Jw7e-gPRz7HCeSiJPDhT8vbGMGbcjnTbwjXyS_b1kU8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="B-roll · timelapse" data-niv="N6 · Solución aware" data-arq="Timeline" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-opJs_T8PHrJA1gsmPttQLzJEvEg4EG6QfQ_VVh7xF-8.jpg?alt=media&token=2a1a43c4-8ab3-4e63-b63e-a7accf50d557" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-opJs_T8PHrJA1gsmPttQLzJEvEg4EG6QfQ_VVh7xF-8.mp4?alt=media&token=6bffd1e8-dc53-475f-860f-21449449d054"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Esto es lo que le pasaría a alguien que toma [alcohol] seguido si arrancara con [una taza de producto]…</p>
+    <p class="horig">This is what would happen to a man who drinks alcohol regularly if he started drinking one cup...</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">B-roll · timelapse</span>
+      <span class="t arq">Timeline</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>1×</b> · #26/4774 · 75s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/opJs_T8PHrJA1gsmPttQLzJEvEg4EG6QfQ_VVh7xF-8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="B-roll · timelapse" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-HHvQsWQm7SrCAePUC__VWca5Urf_kjkAwE9Ia1xVyaI.jpg?alt=media&token=b789ad84-0d1b-4c1a-9176-3cdd5ed9eb42" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-HHvQsWQm7SrCAePUC__VWca5Urf_kjkAwE9Ia1xVyaI.mp4?alt=media&token=21fe97bb-f9f6-467f-ba8f-1d857cb44bc2"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">This is what could happen to your nerve damage, if you drank Mushroom Coffee every day for two weeks.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">B-roll · timelapse</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>1×</b> · #44/4774 · 46s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/HHvQsWQm7SrCAePUC__VWca5Urf_kjkAwE9Ia1xVyaI" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Comparación" data-niv="N3 · Problema aware" data-arq="otro" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-CR8fqtu7PXSCojRQEziDdZh0D9pYL4jKXXsdcKcvHS4.jpg?alt=media&token=a3f83a83-0b69-4773-b370-be5f8226477a" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-CR8fqtu7PXSCojRQEziDdZh0D9pYL4jKXXsdcKcvHS4.mp4?alt=media&token=7f436238-33b3-405b-8d80-e7a0c52f8d8d"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">The worst thing for your gut: french fries. The best thing for your gut: Turkey Tail.</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Comparación</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">18d</b> activo · esc. <b>1×</b> · #88/4774 · 55s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/CR8fqtu7PXSCojRQEziDdZh0D9pYL4jKXXsdcKcvHS4" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N3 · Problema aware" data-arq="Voz en off" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Q-Y_annFaGcTkdL4OKWTSOjGfN6JG68xFBTDEe1upwA.jpg?alt=media&token=a5b11f8b-697c-4ddd-84b0-ca8f2a23f373" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-Q-Y_annFaGcTkdL4OKWTSOjGfN6JG68xFBTDEe1upwA.mp4?alt=media&token=e327225d-6039-4679-9a8a-dc8000bc6558"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">If you fart and it smells like you shit yourself, your face is always puffy</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">32d</b> activo · #53/4774 · 86s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/Q-Y_annFaGcTkdL4OKWTSOjGfN6JG68xFBTDEe1upwA" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Podcast" data-niv="N1-2 · Inconsciente" data-arq="otro" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-dA4nJGSenbv_mCZkyCKWpb_OclFLjV2-L4DecMK5I1s.jpg?alt=media&token=8ccfb9bf-aa20-47e2-aaad-61f858e653de" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-dA4nJGSenbv_mCZkyCKWpb_OclFLjV2-L4DecMK5I1s.mp4?alt=media&token=c8710406-d6ad-4299-b63c-5ba8ecf98b1d"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N1-2 · Inconsciente</div>
+    <p class="hook">If your poop always sticks to the bowl, that is a massive warning sign most people ignore.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Podcast</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">32d</b> activo · #168/4774 · 88s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/dA4nJGSenbv_mCZkyCKWpb_OclFLjV2-L4DecMK5I1s" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC real" data-est="Viral" data-niv="N6 · Solución aware" data-arq="Timeline" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-0eF4_SIrK7XwEnCP6RdjFZHTYMxOhFVtKs036S394a8.jpg?alt=media&token=e72c6b4a-0192-47ed-a8ac-2c28a04ecf4a" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-0eF4_SIrK7XwEnCP6RdjFZHTYMxOhFVtKs036S394a8.mp4?alt=media&token=9e0d8fad-d971-442f-bb58-c6aacc453346"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Si tomás [producto] una semana, fijate cómo se te empieza a [desinflar la panza]…</p>
+    <p class="horig">If you start drinking mushroom coffee for just one week, you might notice the bloating calming...</p>
+    <div class="tags">
+      <span class="t tipo">UGC real</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">Timeline</span>
+    </div>
+    <div class="stats"><b class="">25d</b> activo · #9/4774 · 64s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/0eF4_SIrK7XwEnCP6RdjFZHTYMxOhFVtKs036S394a8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="UGC IA" data-est="Viral" data-niv="N9-10 · Producto aware" data-arq="otro" data-mk="Noticias Para Mujeres" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-fbjABwoHI01UqYQMvSlowfdd2c_EiEjE8lXLctRsGwM.jpg?alt=media&token=30c134b5-4bad-4a42-97d9-23bb1cffebc6" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-fbjABwoHI01UqYQMvSlowfdd2c_EiEjE8lXLctRsGwM.mp4?alt=media&token=9b39e5f3-82ca-4f27-92f9-4714e9c05f3e"></video><span class="badge">Noticias Para Mujeres</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">15 Preguntas sobre Meno. ¿Ayuda a bajar la panza de la menopausia?</p>
+    
+    <div class="tags">
+      <span class="t tipo">UGC IA</span>
+      <span class="t est">Viral</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">10d</b> activo · esc. <b>1×</b> · #6/287 · 57s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/fbjABwoHI01UqYQMvSlowfdd2c_EiEjE8lXLctRsGwM" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Skeleton" data-niv="N3 · Problema aware" data-arq="Storytelling (3ra persona)" data-mk="MenLab" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-RwhfmNm5JMVvnq0hucrG9ch5AiTCdL1hcycuzBihGYM.jpg?alt=media&token=8638f0b2-938b-4b5d-9836-1162aaea51fe" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-RwhfmNm5JMVvnq0hucrG9ch5AiTCdL1hcycuzBihGYM.mp4?alt=media&token=99bfa111-deb9-46b6-9ae4-037bd44de788"></video><span class="badge">MenLab</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Esto es lo que le pasó a mi [marido], el que se dormía en el sillón, cuando arrancó con [producto].</p>
+    <p class="horig">Esto es lo que le pasó a mi marido, el que se dormía en el sillón, cuando arrancó con MenLab.</p>
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Skeleton</span>
+      <span class="t arq">Storytelling (3ra persona)</span>
+    </div>
+    <div class="stats"><b class="">8d</b> activo · esc. <b>1×</b> · #9/370 · 95s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/RwhfmNm5JMVvnq0hucrG9ch5AiTCdL1hcycuzBihGYM" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Fábrica" data-niv="N9-10 · Producto aware" data-arq="otro" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-nIJhJipYNf2aUKbySg4O5vvbQzODiWrQuZ4w_mhuGO8.jpg?alt=media&token=02f9ec43-a40b-4738-ae5f-5a28900c8ab6" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-nIJhJipYNf2aUKbySg4O5vvbQzODiWrQuZ4w_mhuGO8.mp4?alt=media&token=a2a50596-9303-4d28-abb5-c1c05b27f933"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">We&#x27;re really sorry, but we had a big oopsie. Our warehouse factory malfunctioned</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Fábrica</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="">22d</b> activo · #104/4774 · 84s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/nIJhJipYNf2aUKbySg4O5vvbQzODiWrQuZ4w_mhuGO8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="Animado" data-est="Skeleton" data-niv="N7 · Mecanismo aware" data-arq="Timeline" data-mk="Resilia" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-GqXAlbbKeJArIy4nouItcX0YgwtnNrMLb5rBoSOYGe8.jpg?alt=media&token=bfa2238b-f741-4d67-a0df-b0f8b6775b7a" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-GqXAlbbKeJArIy4nouItcX0YgwtnNrMLb5rBoSOYGe8.mp4?alt=media&token=999e2d48-d8de-4e2d-8704-bdafad7036d2"></video><span class="badge">Resilia</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N7 · Mecanismo aware</div>
+    <p class="hook">Esto es lo que se despega de tus [arterias] si tomás [producto] dos semanas seguidas.</p>
+    <p class="horig">This is what drops off your arteries when you take aged garlic every morning for two weeks.</p>
+    <div class="tags">
+      <span class="t tipo">Animado</span>
+      <span class="t est">Skeleton</span>
+      <span class="t arq">Timeline</span>
+    </div>
+    <div class="stats"><b class="">16d</b> activo · #5/231 · 168s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/GqXAlbbKeJArIy4nouItcX0YgwtnNrMLb5rBoSOYGe8" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-oAat3gntEwThc8HgdZXc5XgO9QI5qmrDGNDgUiG2xE4.jpg?alt=media&token=4d693eda-8fd8-44d5-903c-4b2904362ac2" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-oAat3gntEwThc8HgdZXc5XgO9QI5qmrDGNDgUiG2xE4.mp4?alt=media&token=a0b9945f-84a1-4f5e-82d4-4e21e7c80cfc"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Most people don&#x27;t realize how fast mushroom coffee works.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="">11d</b> activo · #59/4774 · 80s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/oAat3gntEwThc8HgdZXc5XgO9QI5qmrDGNDgUiG2xE4" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="Médico" data-niv="N6 · Solución aware" data-arq="Demo" data-mk="RYZE" data-estado="Aprobado">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-_RzusXDA-52NHmm97n165vAiWlbou07b_Ei3NdiGYcs.jpg?alt=media&token=e832f77c-2bf6-4cc2-a0e9-767d2224089c" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-_RzusXDA-52NHmm97n165vAiWlbou07b_Ei3NdiGYcs.mp4?alt=media&token=cba670e1-97a4-484f-a815-f793876c2b7c"></video><span class="badge">RYZE</span><span class="eb ap">✓ Aprobado</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Drink alcohol if you want to destroy your liver.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">Médico</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="">10d</b> activo · #189/4774 · 68s</div>
+    
+    <a class="ver" href="https://app.trendtrack.io/es/share/ad/_RzusXDA-52NHmm97n165vAiWlbou07b_Ei3NdiGYcs" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1456250535698868.jpg?alt=media&token=1e1b6b59-d82a-4804-8094-6fed653f1d55" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1456250535698868.mp4?alt=media&token=edb4c795-4d6c-40af-9023-2a74463afc60"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">I need to publicly apologize to anyone who&#x27;s ever bought Resilia oil of oregano before because I lied.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">479d</b> activo · esc. <b>280×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1456250535698868" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N1-2 · Inconsciente" data-arq="Pantalla verde" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_25047216178234572.jpg?alt=media&token=39edb5cf-6653-441d-8d00-fe1a26759bc2" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_25047216178234572.mp4?alt=media&token=f318d46d-4547-4c4f-8a8c-90fcff7eedd7"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N1-2 · Inconsciente</div>
+    <p class="hook">Did you know if you&#x27;re not hungry for breakfast, that&#x27;s parasites?</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Pantalla verde</span>
+    </div>
+    <div class="stats"><b class="hot">386d</b> activo · esc. <b>228×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=25047216178234572" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Comparación" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1434241875086444.jpg?alt=media&token=bdd6a98a-b702-4519-ab0a-4a56e2119964" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1434241875086444.mp4?alt=media&token=17cd54de-2895-4108-8f1c-155f2c559d34"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">CHECK THIS OUT!! nature&#x27;s antibiotic 3 FOR $17</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Comparación</span>
+    </div>
+    <div class="stats"><b class="hot">339d</b> activo · esc. <b>105×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1434241875086444" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N9-10 · Producto aware" data-arq="testimonio a camara" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_877741634895904.jpg?alt=media&token=b5e01876-5d76-4b7d-8c8b-29ad5bb77549" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_877741634895904.mp4?alt=media&token=b471e450-7fdf-4d87-b162-9527e6b48cd6"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">This is fake, this is fake, and this is definitely fake. Whatever you do, do not get scammed buying these fake products.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">330d</b> activo · esc. <b>81×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=877741634895904" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1574314257349482.jpg?alt=media&token=1f9f3ce5-2c56-4e36-a349-b2a1a9fcca0e" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1574314257349482.mp4?alt=media&token=3778593f-b3d1-43cc-8a24-f23a48679ca8"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Here&#x27;s how to take Oil of Oregano the right way.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">420d</b> activo · esc. <b>65×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1574314257349482" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N9-10 · Producto aware" data-arq="Demo" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1583481359481549.jpg?alt=media&token=f4e581a1-ae95-4e8f-ad7d-2d1df99e59ce" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1583481359481549.mp4?alt=media&token=02ca0eb5-62e9-44d2-b1b9-d299497eebe3"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">Lowest Price of the Year</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="hot">396d</b> activo · esc. <b>53×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1583481359481549" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1097258265652464.jpg?alt=media&token=97567a16-def0-46cf-80b4-f34aebdf2bf9" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1097258265652464.mp4?alt=media&token=96bd79d9-be78-447f-aefc-daa49e3f612c"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Here&#x27;s how to take Oil of Oregano the right way</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">392d</b> activo · esc. <b>51×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1097258265652464" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N3 · Problema aware" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1344866564196931.jpg?alt=media&token=cd920f0d-d8d0-4de0-b4be-4fc13c96d50e" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1344866564196931.mp4?alt=media&token=5b452637-a8ca-40e9-bebc-d18514e6e9ec"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N3 · Problema aware</div>
+    <p class="hook">Most people don&#x27;t realize how fast oregano oil works.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">234d</b> activo · esc. <b>59×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1344866564196931" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="IM8" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2974765269372152.jpg?alt=media&token=80b8ac9d-b428-4077-b562-70c1eda6aac8" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2974765269372152.mp4?alt=media&token=364da896-06b3-4c9a-8a4f-eadfeb09100e"></video><span class="badge">IM8</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">It contains a lot of the essential nutrients, 7.8g in a sachet of professional grade therapeutic dosing.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">430d</b> activo · esc. <b>44×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=2974765269372152" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="oferta garantia" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1581885352802352.jpg?alt=media&token=aae6b699-b732-47d4-99ae-0feee0f2cdc2" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1581885352802352.mp4?alt=media&token=d7e305f0-75ea-4e9b-85c7-9485e8de89d1"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">YOU HAVE ONE DAY BUY 2 GET 1 FREE !! 70% OFF RIGHT NOW HUGE FLASH SALE</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">oferta garantia</span>
+    </div>
+    <div class="stats"><b class="hot">392d</b> activo · esc. <b>42×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1581885352802352" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1922380895344058.jpg?alt=media&token=1a9df114-e731-4e22-af56-4532f7c00586" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1922380895344058.mp4?alt=media&token=9d43f858-7409-4a75-8483-f1d606ef7c3c"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">I eat whatever I want... and still watch the scale go down. 3 for only $17</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">370d</b> activo · esc. <b>36×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1922380895344058" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_837232269343071.jpg?alt=media&token=05728137-4392-4a22-a624-0dc0fd482788" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_837232269343071.mp4?alt=media&token=bd658fb8-89f0-4f98-aecb-730e4d3b682f"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">I eat whatever I want... and still watch the scale go down.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">332d</b> activo · esc. <b>38×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=837232269343071" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N9-10 · Producto aware" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_26961055780250383.jpg?alt=media&token=e7e5b47a-70e6-48d1-99f0-c2da9142a364" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_26961055780250383.mp4?alt=media&token=2e707508-a8ee-4da3-8a92-7fb18e06fe0b"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">If you&#x27;re thinking of buying Resilia Oil of Oregano on Amazon, stop. You need to hear this first. I just got a fake one from Amazon and it looked almost identical to the real thing.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">224d</b> activo · esc. <b>40×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=26961055780250383" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N9-10 · Producto aware" data-arq="otro" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1383132953651446.jpg?alt=media&token=a2307c52-0e38-4ea6-993b-94fd280ac864" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1383132953651446.mp4?alt=media&token=c86b7a5b-1bc4-4180-8295-3b15ee6fa862"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">I want to try Resilia so bad but damn that price.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">187d</b> activo · esc. <b>42×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1383132953651446" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N9-10 · Producto aware" data-arq="Pantalla verde" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1408930046958557.jpg?alt=media&token=d6c7faa5-0966-4eb8-a88c-b48f9b405c69" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1408930046958557.mp4?alt=media&token=b875303a-03d2-4407-9c63-473d8ad238ff"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N9-10 · Producto aware</div>
+    <p class="hook">This is fake, this is fake, and this is definitely fake. Whatever you do, do not get scammed buying these fake products.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Pantalla verde</span>
+    </div>
+    <div class="stats"><b class="hot">294d</b> activo · esc. <b>33×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1408930046958557" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="Comparación" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2903883633289406.jpg?alt=media&token=cbf1c4de-221e-450d-9ee0-abf1350a56b4" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2903883633289406.mp4?alt=media&token=013dd128-0bb0-46b7-b833-6c20e7cf34e4"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Do not buy oregano oil from Amazon, here&#x27;s why.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Comparación</span>
+    </div>
+    <div class="stats"><b class="hot">264d</b> activo · esc. <b>32×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=2903883633289406" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="otro" data-mk="IM8" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1441818456935405.jpg?alt=media&token=fc32ea08-21b6-453c-8a3e-6cd29dd5b0e5" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1441818456935405.mp4?alt=media&token=98b953d5-131f-450e-ad26-52c09a5bba4f"></video><span class="badge">IM8</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">THE RUMORS ARE TRUE THIS IS HOW BUSY PEOPLE STAY HEALTHY!</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">otro</span>
+    </div>
+    <div class="stats"><b class="hot">459d</b> activo · esc. <b>10×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1441818456935405" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="Pantalla verde" data-mk="IM8" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2646522452354634.jpg?alt=media&token=9c2a3c8e-1f22-42b9-aca5-a4b4fff6334d" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_2646522452354634.mp4?alt=media&token=829c512a-8118-4153-af3d-91255982a5eb"></video><span class="badge">IM8</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">I saw world class athletes taking it so I did too... it literally changed MY LIFE!</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Pantalla verde</span>
+    </div>
+    <div class="stats"><b class="hot">459d</b> activo · esc. <b>9×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=2646522452354634" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="testimonio a camara" data-mk="IM8" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_814780288388737.jpg?alt=media&token=cb61ea7b-eb7e-4bae-9277-4db671eeb646" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_814780288388737.mp4?alt=media&token=62953da7-6aab-4beb-9a6e-021d9c0bee0b"></video><span class="badge">IM8</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Aryna Sabalenka World #1 Women&#x27;s Singles Tennis Player: It&#x27;s an amazing product.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">testimonio a camara</span>
+    </div>
+    <div class="stats"><b class="hot">424d</b> activo · esc. <b>11×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=814780288388737" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Demo" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1550252659527812.jpg?alt=media&token=25931944-d7f6-407f-8bef-9d2b08ae0f9b" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1550252659527812.mp4?alt=media&token=f1ffe567-0965-44bd-a5c8-eef198b11f56"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">What do you mean the sale ends today?</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Demo</span>
+    </div>
+    <div class="stats"><b class="hot">339d</b> activo · esc. <b>16×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1550252659527812" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N6 · Solución aware" data-arq="Voz en off" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_985172201061246.jpg?alt=media&token=ed508793-e076-496c-a437-67abe2f9c86a" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_985172201061246.mp4?alt=media&token=14db98ce-9825-4aef-aba5-aee322abf968"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N6 · Solución aware</div>
+    <p class="hook">Yeah, I&#x27;m definitely returning this.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Voz en off</span>
+    </div>
+    <div class="stats"><b class="hot">196d</b> activo · esc. <b>16×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=985172201061246" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+<article class="card" data-tipo="—" data-est="—" data-niv="N12 · Más consciente" data-arq="Comparación" data-mk="Resilia" data-estado="A revisar">
+  <div class="media"><video class="po" controls playsinline preload="metadata" poster="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1687504839064450.jpg?alt=media&token=3ac540e4-032f-4054-93a4-c8104e95d0ed" src="https://firebasestorage.googleapis.com/v0/b/cleargy-creators.firebasestorage.app/o/animados_luz%2Fluz%2F2026-12-12%2Fsala-gan-fmt-srch_1687504839064450.mp4?alt=media&token=e934a987-8d06-4ea7-9e01-d71ec1427473"></video><span class="badge">Resilia</span><span class="eb rev">👀 A revisar</span></div>
+  <div class="cbody">
+    <div class="niv">N12 · Más consciente</div>
+    <p class="hook">If you bought Resilia Aged Garlic last month, I owe you an apology. Here&#x27;s why.</p>
+    
+    <div class="tags">
+      <span class="t tipo">—</span>
+      <span class="t est">—</span>
+      <span class="t arq">Comparación</span>
+    </div>
+    <div class="stats"><b class="hot">189d</b> activo · esc. <b>11×</b></div>
+    
+    <a class="ver" href="https://www.facebook.com/ads/library/?id=1687504839064450" target="_blank" rel="noopener">Ver en TrendTrack ↗</a>
+  </div>
+</article>
+</div>
+<div class="empty" id="empty" style="display:none">No hay formatos con esos filtros.</div>
+</div>
+<script>
+const F={tipo:new Set(),est:new Set(),niv:new Set(),arq:new Set(),mk:new Set(),estado:new Set()};
+const cards=[...document.querySelectorAll('.card')];
+function apply(){let n=0;cards.forEach(c=>{let ok=Object.entries(F).every(([k,s])=>!s.size||s.has(c.dataset[k]));c.style.display=ok?'':'none';if(ok)n++});document.getElementById('n').textContent=n;document.getElementById('empty').style.display=n?'none':'block';}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const f=b.dataset.f,v=b.dataset.v;F[f].has(v)?F[f].delete(v):F[f].add(v);b.classList.toggle('on');apply();});
+document.getElementById('clear').onclick=()=>{Object.values(F).forEach(s=>s.clear());document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));apply();};
+</script></body></html>
