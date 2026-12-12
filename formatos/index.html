@@ -51,6 +51,10 @@ h1{font-size:22px;margin:0;letter-spacing:-.3px}
 .edbtns{display:flex;gap:6px;margin-top:3px}
 .sv{background:var(--good);color:#05311d;border:none;border-radius:8px;padding:7px;font-weight:800;cursor:pointer;flex:2}
 .del{background:none;border:1px solid #ff6b6b;color:#ff8f8f;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
+.edmode{gap:7px!important}
+.fsel{background:var(--card2);border:1px solid var(--warn);color:var(--fg);border-radius:8px;padding:6px 8px;font-size:12px;width:100%;font-family:inherit;cursor:pointer}
+.fhook{background:var(--card2);border:1px solid var(--warn);color:var(--fg);border-radius:8px;padding:7px 9px;font-size:13px;line-height:1.3;width:100%;font-family:inherit;resize:vertical}
+.edrow3{display:flex;gap:5px}.edrow3>.fsel{flex:1;min-width:0}
 .pencil{position:absolute;bottom:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center}
 body.editmode .pencil{display:flex}
 .empty{color:var(--muted);text-align:center;padding:40px}
@@ -115,33 +119,46 @@ const nn=x=>{const m=/N?(\d+)/.exec(x||'');return m?+m[1]:99};
 function chips(){for(const g of Object.keys(F)){const row=document.querySelector('.frow[data-g="'+g+'"]');row.querySelectorAll('.chip').forEach(b=>b.remove());
   let vals=[...new Set(DATA.map(r=>r[g]).filter(Boolean))]; vals.sort((a,b)=>g==='nivel'?nn(a)-nn(b):String(a).localeCompare(String(b)));
   for(const v of vals){const b=document.createElement('button');b.className='chip'+(F[g].has(v)?' on':'');b.textContent=v;b.onclick=()=>{F[g].has(v)?F[g].delete(v):F[g].add(v);b.classList.toggle('on');render()};row.appendChild(b)}}}
+const TIPOS=['UGC real','UGC IA','Animado'];
+const NIVELES=['N1 · Inconsciente','N2 · Síntoma aware','N3 · Problema aware','N4 · Causa (tu causa)','N5 · Causa (una causa)','N6 · Solución aware','N7 · Mecanismo (tu ingrediente)','N8 · Mecanismo (otro)','N9 · Producto (tu marca)','N10 · Producto aware','N11 · Marca (sin oferta)','N12 · Más consciente'];
+const distinct=f=>[...new Set(DATA.map(r=>r[f]).filter(Boolean))].sort();
+function selHtml(field,cur,list){const all=[...new Set([cur,...(list||[])].filter(Boolean))];
+  return '<select data-f="'+field+'" class="fsel">'+all.map(o=>'<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('')+'<option value="__otro">✏️ otro…</option></select>';}
+async function chg(r,field,el){let v=el.value;if(v==='__otro'){v=(prompt('Nuevo '+field+':',r[field]||'')||r[field]||'').trim();}
+  if(v===r[field]){render();return;} const old=r[field]; r[field]=v;
+  try{await patch(r._id,{[field]:v,editadoPor:'nacho'})}catch(e){r[field]=old;alert('No se guardó: '+e)} render();}
 function render(){
   const g=document.getElementById('grid');g.innerHTML='';
   let f=DATA.filter(r=>r.estado!=='borrado').filter(r=>Object.keys(F).every(k=>!F[k].size||F[k].has(r[k])));
   f.sort((a,b)=>(a.aprobacion==='A revisar'?0:1)-(b.aprobacion==='A revisar'?0:1)||(b.orden||0)-(a.orden||0));
+  const Es=distinct('estilo'),Ar=distinct('arquetipo'),Mk=distinct('brand'),Ni=[...new Set([...NIVELES,...distinct('nivel')])];
   for(const r of f){
-    const d=document.createElement('article');d.className='card'+(EDIT?' ':'');d.dataset.id=r._id;
+    const d=document.createElement('article');d.className='card'+(r._ed?' editing':'');d.dataset.id=r._id;
+    const vid='<video controls playsinline preload="none" poster="'+esc(r.img)+'" src="'+esc(r.video)+'"></video>';
     const stats=[r.dias?('<b class="'+(r.dias>=60?'hot':'')+'">'+r.dias+'d</b> activo'):'',r.dupes?('esc. <b>'+r.dupes+'×</b>'):'',r.rank||'',r.dur?(r.dur+'s'):''].filter(Boolean).join(' · ');
-    d.innerHTML=
-     '<div class="media"><video controls playsinline preload="none" poster="'+esc(r.img)+'" src="'+esc(r.video)+'"></video>'+
-       '<span class="badge">'+esc(r.brand)+'</span><span class="eb '+(r.aprobacion==='A revisar'?'rev':'ap')+'">'+(r.aprobacion==='A revisar'?'👀 A revisar':'✓ Aprobado')+'</span>'+
-       '<button class="pencil" title="Editar">✏️</button></div>'+
-     '<div class="cbody"><div class="niv">'+esc(r.nivel)+'</div>'+
-       '<p class="hook">'+esc(r.hook)+'</p>'+
-       '<div class="tags"><span class="t tipo">'+esc(r.tipo)+'</span><span class="t est">'+esc(r.estilo)+'</span><span class="t arq">'+esc(r.arquetipo)+'</span></div>'+
-       '<div class="stats">'+stats+'</div>'+
-       (r.link?'<a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener">fuente ↗</a>':'')+
-       '<div class="ed">'+
-         '<label>Hook (plantilla)</label><textarea data-f="hook">'+esc(r.hook)+'</textarea>'+
-         '<div class="edrow"><div><label>Tipo</label><input data-f="tipo" value="'+esc(r.tipo)+'"></div><div><label>Estilo</label><input data-f="estilo" value="'+esc(r.estilo)+'"></div></div>'+
-         '<div class="edrow"><div><label>Nivel</label><input data-f="nivel" value="'+esc(r.nivel)+'"></div><div><label>Arquetipo</label><input data-f="arquetipo" value="'+esc(r.arquetipo)+'"></div></div>'+
-         '<div class="edrow"><div><label>Estado</label><select data-f="aprobacion"><option'+(r.aprobacion!=='A revisar'?' selected':'')+'>Aprobado</option><option'+(r.aprobacion==='A revisar'?' selected':'')+'>A revisar</option></select></div><div><label>Marca</label><input data-f="brand" value="'+esc(r.brand)+'"></div></div>'+
-         '<div class="edbtns"><button class="sv">💾 Guardar</button><button class="del">🗑 Borrar</button></div>'+
-       '</div></div>';
-    d.querySelector('.pencil').onclick=()=>d.classList.toggle('editing');
-    d.querySelector('.sv').onclick=async()=>{const o={};d.querySelectorAll('.ed [data-f]').forEach(el=>o[el.dataset.f]=el.value.trim());o.editadoPor='nacho';
-      const b=d.querySelector('.sv');b.textContent='Guardando…';try{await patch(r._id,o);Object.assign(r,o);b.textContent='✓ Guardado';setTimeout(()=>{d.classList.remove('editing');render()},600)}catch(e){b.textContent='Error';alert(e)}};
-    d.querySelector('.del').onclick=async()=>{if(!confirm('¿Borrar este formato?'))return;try{await patch(r._id,{estado:'borrado',editadoPor:'nacho'});r.estado='borrado';render()}catch(e){alert(e)}};
+    if(r._ed){
+      d.innerHTML='<div class="media">'+vid+'<span class="badge">'+esc(r.brand)+'</span></div>'+
+        '<div class="cbody edmode">'+
+          selHtml('nivel',r.nivel,Ni)+
+          '<textarea class="fhook" data-f="hook" rows="3">'+esc(r.hook)+'</textarea>'+
+          '<div class="edrow3">'+selHtml('tipo',r.tipo,TIPOS)+selHtml('estilo',r.estilo,Es)+selHtml('arquetipo',r.arquetipo,Ar)+'</div>'+
+          '<div class="edrow3">'+selHtml('aprobacion',r.aprobacion,['Aprobado','A revisar'])+selHtml('brand',r.brand,Mk)+'</div>'+
+          '<div class="edbtns"><button class="sv">✓ Listo</button><button class="del">🗑 Borrar</button></div>'+
+        '</div>';
+      d.querySelectorAll('select[data-f]').forEach(s=>s.addEventListener('change',()=>chg(r,s.dataset.f,s)));
+      const ta=d.querySelector('.fhook');ta.addEventListener('blur',()=>{if(ta.value.trim()!==r.hook)chg(r,'hook',{value:ta.value.trim()})});
+      d.querySelector('.sv').onclick=()=>{r._ed=false;render()};
+      d.querySelector('.del').onclick=async()=>{if(!confirm('¿Borrar este formato?'))return;try{await patch(r._id,{estado:'borrado',editadoPor:'nacho'});r.estado='borrado';render()}catch(e){alert(e)}};
+    }else{
+      d.innerHTML='<div class="media">'+vid+
+        '<span class="badge">'+esc(r.brand)+'</span><span class="eb '+(r.aprobacion==='A revisar'?'rev':'ap')+'">'+(r.aprobacion==='A revisar'?'👀 A revisar':'✓ Aprobado')+'</span>'+
+        '<button class="pencil" title="Editar esta ficha">✏️</button></div>'+
+        '<div class="cbody"><div class="niv">'+esc(r.nivel)+'</div><p class="hook">'+esc(r.hook)+'</p>'+
+        '<div class="tags"><span class="t tipo">'+esc(r.tipo)+'</span><span class="t est">'+esc(r.estilo)+'</span><span class="t arq">'+esc(r.arquetipo)+'</span></div>'+
+        '<div class="stats">'+stats+'</div>'+
+        (r.link?'<a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener">fuente ↗</a>':'')+'</div>';
+      d.querySelector('.pencil').onclick=()=>{r._ed=true;render()};
+    }
     g.appendChild(d)}
   document.getElementById('n').textContent=f.length;
   document.getElementById('st').style.display=f.length?'none':'block';
