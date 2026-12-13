@@ -845,7 +845,7 @@ function lista(){
   return GUsub().filter(g => (!fl.quien || g.quien === fl.quien) && (!fl.fmt || g.fmt === fl.fmt) && (!fl.subido || (fl.subido === 'si' ? !!g.sub : !g.sub)) && (!fl.angulo || g.angulo === fl.angulo) && (!fl.idea || g.idea === fl.idea) &&
     (!fl.estado || estadoVista('gui-' + g.codigo) === (fl.estado === 'sin' ? '' : fl.estado)) &&
     (!q || (g.num + ' ' + g.titulo + ' ' + g.quien + ' ' + nombreFmt(g.fmt) + ' ' + (g.angulo || '') + ' ' + (g.idea || '') + ' ' + (g.envia || '')).toLowerCase().includes(q)))
-    .map((g, i) => [g, i]).sort((a, b) => ((a[0].sub ? 1 : 0) - (b[0].sub ? 1 : 0)) || (esPrio(b[0]) - esPrio(a[0])) || (verEnvio() ? (b[0].envia ? 1 : 0) - (a[0].envia ? 1 : 0) : 0) || a[1] - b[1]).map(x => x[0]);   // lo ya subido a la app, al fondo (Nacho, 14/11) · 26/11: winners, BF y ⭐ arriba de todo («veo varios abajo»)
+    .map((g, i) => [g, i]).sort((a, b) => ((a[0].sub ? 1 : 0) - (b[0].sub ? 1 : 0)) || ((b[0].iter ? 1 : 0) - (a[0].iter ? 1 : 0)) || (esPrio(b[0]) - esPrio(a[0])) || (verEnvio() ? (b[0].envia ? 1 : 0) - (a[0].envia ? 1 : 0) : 0) || a[1] - b[1]).map(x => x[0]);   // lo ya subido a la app, al fondo (Nacho, 14/11) · 26/11: winners, BF y ⭐ arriba de todo («veo varios abajo»)
 }
 function render(){
   ['ganadores', 'formatos'].forEach(t => { const b = $('#t-' + t); b.classList.toggle('on', S.tab === t); b.setAttribute('aria-selected', S.tab === t); });
@@ -892,7 +892,7 @@ function pintarLista(){
   else { let corte = false;   // los que ya se subieron a la app van abajo de todo, separados: no se graban de nuevo (Nacho, 14/11)
     h = items.map(g => { const st = estadoVista('gui-' + g.codigo);
     const sep = (g.sub && !corte) ? ((corte = true), '<div class="grp">\u2705 Ya los subiste</div>') : '';
-    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + '><span class="cod">' + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">🔁</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
+    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="Bloqueado: primero los 🏆"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">🔁</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
   }).join(''); }
   box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.subido ? 'Nada coincide con el filtro.' : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ir(S.tab, b.dataset.id));
@@ -969,9 +969,15 @@ function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en 
   return d ? '<div class="mas-b suelto ng"><dl>' + d + '</dl></div>' : '';
 }
 function alOrigen(){ const g = guionAct(); if (!g) return; S.gan = g.ref; pintarRef(); pintarNuestro(true); }
+// 13/12 Nacho: candado. A la CREADORA, mientras le quede alguna iteración de un ganador (g.iter) aprobada y sin subir a la app,
+// el resto de sus guiones se ven con 🔒 y no se pueden abrir: «que lo vean ahí, que se desbloquea después de hacer estos».
+const iterPend = () => (S.cli && S.rol === 'creadora') ? S.GU.filter(g => g.iter && !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado') : [];
+const bloqueado = g => !!g && !g.iter && iterPend().length > 0;
 function pintarMain(){
   const main = $('#main'); if (!S.cargado) return;
   if (S.tab === 'ganadores') { main.classList.remove('sim'); return pintarGanadores(); }
+  { const gb = S.tab !== 'formatos' && guionAct(); if (bloqueado(gb)) { const ps = iterPend();
+    main.innerHTML = '<div class="vacio"><b>🔒 Este guion está bloqueado</b>Se desbloquea cuando subas a la app ' + (ps.length === 1 ? 'el guion' : 'los ' + ps.length + ' guiones') + ' 🏆 de videos que ya vendieron: ' + ps.map(x => '<a href="#g-' + esc(x.codigo) + '">' + esc(x.num) + '</a>').join(' · ') + '</div>'; return; } }
   const esF = S.tab === 'formatos', f = esF ? S.F.find(x => x.id === S.fmt) : null, g = esF ? null : guionAct();
   if (esF && !f) { main.innerHTML = '<div class="vacio"><b>Elegí un formato</b>En la lista están los formatos con sus anuncios ganadores.</div>'; return; }
   if (!esF && !g) { main.innerHTML = '<div class="vacio"><b>Todavía no hay guiones</b>Cada guion aparece acá con el video de su referencia y, al lado, la referencia y el nuestro tramo por tramo.</div>'; return; }
