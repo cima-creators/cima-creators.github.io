@@ -116,6 +116,20 @@
       if (k > 0.56) { g.globalAlpha = paso(0.56, 0.64, k); g.textAlign = 'center'; g.font = 'italic 600 ' + (chico ? 15 : 20) + 'px ' + TIT; g.fillStyle = '#c2b4a6'; g.fillText('el bajón', X(0.59), Y(0.1) - (chico ? 9 : 14)); g.globalAlpha = 1; }
       if (k > 0.7 && !chico) { g.globalAlpha = paso(0.7, 0.76, k); g.font = '600 11px ' + TXT; g.fillStyle = 'rgba(194,180,166,.85)'; g.textAlign = 'center';
         g.fillText('2.º café', X(0.72), Y(comun(0.72)) - 10); if (k > 0.87) g.fillText('3.º café', X(0.88), Y(comun(0.88)) - 10); g.globalAlpha = 1; }
+      // dos tacitas de Pulso sobre la curva: 9 h y 13:30 h (Nacho 15/12); aparecen cuando el día llega a esa hora
+      [[ (9 - 7) / 12, '9 h' ], [ (13.5 - 7) / 12, '13:30' ]].forEach(function(tz){
+        var t0 = tz[0]; if (k < t0 - 0.01) return;
+        var al = paso(t0 - 0.01, t0 + 0.05, k), cx = X(t0), cy = Y(pulso(t0)) - (chico ? 30 : 38), u = chico ? 0.8 : 1;
+        g.save(); g.globalAlpha = al; g.translate(cx, cy + (1 - al) * 8); g.scale(u, u);
+        g.fillStyle = 'rgba(36,26,18,.85)'; g.beginPath(); g.arc(0, 2, 19, 0, 7); g.fill();
+        g.strokeStyle = '#e08a5c'; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = '#FFFAF2'; g.beginPath(); g.moveTo(-8, -3); g.lineTo(8, -3); g.lineTo(6.5, 8); g.quadraticCurveTo(0, 11, -6.5, 8); g.closePath(); g.fill();
+        g.strokeStyle = '#FFFAF2'; g.lineWidth = 2; g.beginPath(); g.arc(9.5, 1.5, 3.4, -1.3, 1.3); g.stroke();
+        g.strokeStyle = 'rgba(255,250,242,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-2.5, -6); g.quadraticCurveTo(-5, -9, -2.5, -12); g.moveTo(2.5, -6); g.quadraticCurveTo(0, -9, 2.5, -12); g.stroke();
+        g.restore();
+        g.globalAlpha = al; g.setLineDash([2, 4]); g.strokeStyle = 'rgba(224,138,92,.55)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(cx, cy + 19 * u + 2); g.lineTo(cx, Y(pulso(t0)) - 8); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      });
       var min = Math.round((7 * 60 + k * 12 * 60) / 5) * 5, hh2 = Math.floor(min / 60), mm = min % 60;
       rl.firstChild.textContent = (hh2 < 10 ? '0' : '') + hh2 + ':' + (mm < 10 ? '0' : '') + mm;
       var m = MOM[0][1]; MOM.forEach(function(x){ if (k >= x[0]) m = x[1]; }); rl.lastChild.textContent = m;
