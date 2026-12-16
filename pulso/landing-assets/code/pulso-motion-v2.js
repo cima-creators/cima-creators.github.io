@@ -45,7 +45,7 @@
     '#testimonios{background:#35261b;color:#f8f4ee;z-index:1}',
     '#testimonios .eyebrow{color:#e3cbb0}#testimonios .heading,#testimonios h2{color:#f8f4ee}#testimonios .heading .tono{color:#e08a5c}#testimonios .section-head p,#testimonios .copy{color:#d8cabb}',
     '#testimonios .vt-card,#testimonios .vt-card p,#testimonios .vt-card .vt-quote,#testimonios .vt-card b,#testimonios .vt-who{color:#35261b!important}',
-    '#beneficios{background:#f3e7d8;z-index:2}#diferencia{background:#fffdfa;z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
+    '#beneficios{background:#f3e7d8;z-index:2}#diferencia{z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
     '#preparar{background:#fffdfa;z-index:5}#experta{background:#f3e7d8;z-index:6}#comparar{background:#fffdfa;z-index:7}',
     '#portaza{z-index:8;overflow:hidden}#kit{background:#f3e7d8!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
     /* curva de energía */
@@ -167,11 +167,16 @@
 
     // celu: un toque en la tarjeta la hace saltar un poquito
     if (matchMedia('(hover:none)').matches) document.addEventListener('touchstart', function(e){
-      var c = e.target.closest && e.target.closest('.rf-card,.vt-card,.kit-card,.b-card'); if (!c) return;
+      var c = e.target.closest && e.target.closest('.rf-card,.vt-card,.kit-card,.b-card,.ing'); if (!c) return;
       c.classList.remove('mo-toque','mo-flota'); void c.offsetWidth; c.classList.add('mo-toque');
       c.addEventListener('animationend', function(){ c.classList.remove('mo-toque'); }, {once:true});
     }, {passive:true});
     curva();
+    // ingredientes: Reishi antes que Inulina (Nacho 15/12), salvo en la landing de panza, donde la fibra va primero
+    (function(){ var g = document.querySelector('#formula .ing-grid'); if (!g || window.PULSO_D === 'panza') return;
+      var cards = [].slice.call(g.querySelectorAll('.ing')), ino = cards.filter(function(c){ return /Inulina/.test(c.textContent); })[0],
+          rei = cards.filter(function(c){ return /Reishi/.test(c.textContent); })[0];
+      if (ino && rei && cards.indexOf(rei) > cards.indexOf(ino)) g.insertBefore(rei, ino); })();
     setInterval(function(){ [].forEach.call(document.querySelectorAll('.mo-hijo:not(.vis),.reveal:not(.vis)'), function(el){
       var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && !el.closest('.vis')) el.classList.add('vis'); }); }, 2500);
     // la sección de abajo se monta 36px: la de arriba suma ese aire para no tapar su botón
