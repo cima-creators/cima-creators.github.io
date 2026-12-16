@@ -45,9 +45,16 @@
     '#testimonios{background:#35261b;color:#f8f4ee;z-index:1}',
     '#testimonios .eyebrow{color:#e3cbb0}#testimonios .heading,#testimonios h2{color:#f8f4ee}#testimonios .heading .tono{color:#e08a5c}#testimonios .section-head p,#testimonios .copy{color:#d8cabb}',
     '#testimonios .vt-card,#testimonios .vt-card p,#testimonios .vt-card .vt-quote,#testimonios .vt-card b,#testimonios .vt-who{color:#35261b!important}',
-    '#beneficios{background:#f3e7d8;z-index:2}#diferencia{z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
-    '#preparar{background:#fffdfa;z-index:5}#experta{background:#f3e7d8;z-index:6}#comparar{background:#fffdfa;z-index:7}',
-    '#portaza{z-index:8;overflow:hidden}#kit{background:#f3e7d8!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
+    /* calco del ritmo de IM8: oscuro cada 2 secciones, claras alternando crema / blanco, una de acento (su rosado = nuestro latte);
+       en lo claro las tarjetas van al revés del fondo (blancas sobre crema, crema sobre blanco) */
+    '#resenas{background:#f8f4ee}#resenas .rf-card{background:#fffdfa}',
+    '#beneficios{background:#fffdfa;z-index:2}#beneficios .b-card{background:#f8efe3}',
+    '#diferencia{z-index:3}',
+    '#formula{background-color:#f8f4ee;z-index:4}#formula .ing{background:#fffdfa}',
+    '#preparar{background:#fffdfa;z-index:5}',
+    '#experta{background:#efe0cf;z-index:6}',
+    '#comparar{background:#fffdfa;z-index:7}',
+    '#portaza{z-index:8;overflow:hidden}#kit{background:#f8f4ee!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
     /* sin palabras solas en un renglón (regla de Nacho) */
     'h1,h2,h3,.heading,.copy,.vt-quote,.rf-card p,.b-card p,.step p,.ing p,.faq p,.answer{text-wrap:pretty}',
     'h1,h2,.heading{text-wrap:balance}',
