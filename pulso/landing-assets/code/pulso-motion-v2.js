@@ -40,6 +40,13 @@
     '.pk-list.v2 .pk.on{border-color:var(--cobre,#b4633a)!important;background:#fffaf3!important;box-shadow:0 34px 60px -30px rgba(180,99,58,.75),0 0 0 4px rgba(180,99,58,.06)!important;transform:translateY(-2px)}',
     '.pk-list.v2 .pk.on .pk-radio{border-color:var(--cobre,#b4633a)!important}.pk-list.v2 .pk.on .pk-radio::after{background:var(--cobre,#b4633a)!important}',
     '@media (hover:hover){.pk-list.v2 .pk:not(.on):hover{transform:translateY(-2px);box-shadow:0 18px 34px -26px rgba(180,99,58,.55)}}',
+    /* ritmo de fondos (Nacho: «de clarito a cremita, más oscuro, más marrón»): cada sección se monta sobre la anterior con esquinas redondeadas */
+    '#resenas~section.section:not(#kit),#portaza{position:relative;border-top:0!important;border-radius:36px 36px 0 0;margin-top:-36px}',
+    '#testimonios{background:#35261b;color:#f8f4ee;z-index:1}',
+    '#testimonios .eyebrow{color:#e3cbb0}#testimonios .heading,#testimonios h2{color:#f8f4ee}#testimonios .heading .tono{color:#e08a5c}#testimonios .section-head p,#testimonios .copy{color:#d8cabb}',
+    '#beneficios{background:#f3e7d8;z-index:2}#diferencia{background:#fffdfa;z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
+    '#preparar{background:#fffdfa;z-index:5}#experta{background:#f3e7d8;z-index:6}#comparar{background:#fffdfa;z-index:7}',
+    '#portaza{z-index:8;overflow:hidden}#kit{background:#f3e7d8!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
     /* curva de energía */
     '.mo-curva-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}',
     '.mo-reloj{text-align:right;line-height:.9}',
@@ -164,6 +171,11 @@
       c.addEventListener('animationend', function(){ c.classList.remove('mo-toque'); }, {once:true});
     }, {passive:true});
     curva();
+    // la sección de abajo se monta 36px: la de arriba suma ese aire para no tapar su botón
+    [].forEach.call(document.querySelectorAll('section'), function(sec){
+      var sig = sec.nextElementSibling; while (sig && sig.tagName !== 'SECTION') sig = sig.nextElementSibling;
+      if (sig && parseFloat(getComputedStyle(sig).marginTop) < 0) sec.style.paddingBottom = (parseFloat(getComputedStyle(sec).paddingBottom) + 36) + 'px';
+    });
     // flechita en los botones (sin tocar el texto)
     function flecha(b){ if (!b || b.querySelector('.mo-flecha') || /→/.test(b.textContent)) return;
       var s = document.createElement('span'); s.className = 'mo-flecha'; s.setAttribute('aria-hidden','true'); s.textContent = '→'; b.appendChild(s); }
