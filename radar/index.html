@@ -535,7 +535,7 @@ function guardarCopia() { if (DEMO || !est.conexion) return; const d = {}; for (
   try { localStorage.setItem("radar_" + CK, JSON.stringify({ conexion: est.conexion, cache: d })); } catch (_) { try { localStorage.removeItem("radar_" + CK); } catch (_) {} } }
 // Precarga en segundo plano los otros períodos y el optimizador, así cambiar de pantalla es instantáneo
 function precargar() { if (DEMO) return; setTimeout(async () => {
-  for (const p of Object.keys(PRESETS)) if (!est.cache[p]) { try { est.cache[p] = await api("datos", { preset: p }); } catch (_) {} }
+  for (const p of Object.keys(PRESETS)) if (!est.cache[p]) { try { est.cache[p] = await bajar(p); } catch (_) {} }
   if (!est.opt) { try { est.opt = await api("optimizador"); } catch (_) {} }
   guardarCopia(); }, 300); }
 
@@ -713,10 +713,26 @@ function marco(contenido, titulo) {
   </main></div>
   <div class="panel" id="panel" onclick="if(event.target.id==='panel')this.classList.remove('on')"><div class="hoja" id="hoja"></div></div>`;
 }
+// 16/12 (Nacho): «Últimos N días» de Meta termina AYER; las ventas de hoy no aparecían en Lanzamientos. Se le suma «Hoy».
+const SUMA_HOY = ["spend", "impressions", "reach", "clicks", "purchases", "value", "atc", "ic", "lpv", "v3", "thru", "p25", "p50", "p75", "p100"];
+function sumarHoy(base, hoy) {
+  if (!base || !hoy?.filas?.length) return base;
+  const filas = (base.filas || []).map(f => Object.assign({}, f)), por = new Map(filas.map(f => [f.id, f]));
+  for (const h of hoy.filas) { const f = por.get(h.id);
+    if (f) { for (const k of SUMA_HOY) if (h[k]) f[k] = (f[k] || 0) + h[k]; if (h.activos != null) f.activos = h.activos; }
+    else { const n = Object.assign({}, h); delete n.prev; filas.push(n); } }
+  return Object.assign({}, base, { filas, conHoy: true, actualizado: Math.min(base.actualizado || Infinity, hoy.actualizado || Infinity) });
+}
+async function bajar(p) {
+  if (!String(p).startsWith("last_")) return api("datos", { preset: p });
+  const [b, h] = await Promise.all([api("datos", { preset: p }), est.cache.today ? Promise.resolve(est.cache.today) : api("datos", { preset: "today" }).catch(() => null)]);
+  if (h && !est.cache.today) est.cache.today = h;
+  return sumarHoy(b, h);
+}
 function rangoTexto() {
   const d = k => fechaCorta(new Date(Date.now() - 3 * 3600e3 - k * 864e5).toISOString().slice(0, 10));
   if (est.preset === "today") return d(0); if (est.preset === "yesterday") return d(1); if (est.preset === "this_month") return `${d(DIAS.this_month - 1)} al ${d(0)}`;
-  return `${d(DIAS[est.preset])} al ${d(1)}`;
+  return `${d(DIAS[est.preset] - 1)} al ${d(0)} (con hoy)`;
 }
 function selectorPeriodo(pre) {
   return `<span class="chip" onclick="abrir(event,'mper')">${pre ? `<span class="rg">${pre}</span>` : "📅"} <b>${PRESETS[est.preset]}</b> <span class="rg">· ${rangoTexto()}</span> ▾
@@ -1846,7 +1862,7 @@ function detalleId(id) { const x = derivar(est.datos.filas).find(f => f.id === i
 // Período propio del pop-up: se cambia adentro sin tocar el de la pantalla
 async function periodoDet(p) {
   const i = window._det, base = window._fs[i]; est.mp = p;
-  try { const d = est.cache[p] || (est.cache[p] = DEMO ? demoDatos(p) : await api("datos", { preset: p }));
+  try { const d = est.cache[p] || (est.cache[p] = DEMO ? demoDatos(p) : await bajar(p));
     est.mpF = derivar(d.filas || []).find(y => y.id === base.id) || "nada"; } catch (_) { est.mpF = "nada"; }
   detalle(i, window._dtab);
 }
@@ -1988,15 +2004,15 @@ async function refrescar() {
 }
 async function cargarDatos() {
   if (est.nm === undefined) est.nm = DEMO ? null : await fetch(`naming/${MARCA}.json?v=${Date.now() >> 22}`).then(r => r.ok ? r.json() : null).catch(() => null);
-  const traer = async p => est.cache[p] = est.cache[p] || (DEMO ? demoDatos(p) : await api("datos", { preset: p }));
+  const traer = async p => est.cache[p] = (est.cache[p] && (DEMO || est.cache[p].conHoy || !p.startsWith("last_")) ? est.cache[p] : null) || (DEMO ? demoDatos(p) : await bajar(p));
   est.datos = await traer(est.preset);
   rellenarMinis(est.datos?.filas || []);
   if (est.pantalla === "r:lanzamientos") await traer("last_90d");
   // "Hoy" cambia todo el día: si lo que hay tiene más de 10 minutos, se pide de nuevo por detrás y se redibuja
-  if (!DEMO && ["today", "this_month"].includes(est.preset) && (Date.now() - (est.datos?.actualizado || 0)) > 10 * 60e3 && Date.now() - (est.hoyPedido || 0) > 10 * 60e3) {
+  if (!DEMO && (["today", "this_month"].includes(est.preset) || est.preset.startsWith("last_") || est.pantalla === "r:lanzamientos") && (Date.now() - (est.datos?.actualizado || 0)) > 10 * 60e3 && Date.now() - (est.hoyPedido || 0) > 10 * 60e3) {
     est.hoyPedido = Date.now();
     api("hoy").then(async r => { if (r.esperar && est.datos?.actualizado && Date.now() - est.datos.actualizado < 20 * 60e3) return;
-      delete est.cache.today; delete est.cache.this_month; if (["today", "this_month"].includes(est.preset)) { await cargarDatos(); dibujar(); guardarCopia(); } }).catch(() => {});
+      delete est.cache.today; delete est.cache.this_month; for (const k of Object.keys(est.cache)) if (k.startsWith("last_")) delete est.cache[k]; if (["today", "this_month"].includes(est.preset) || est.preset.startsWith("last_") || est.pantalla === "r:lanzamientos") { await cargarDatos(); dibujar(); guardarCopia(); } }).catch(() => {});
   }
   if ((est.pantalla === "salud" || est.pantalla === "n:audiencia") && !est.salud && !DEMO) est.salud = (await api("salud").catch(() => ({}))).salud || { error: "sin datos" };
   if (est.pantalla === "salud") { await traer("last_7d"); await traer("last_30d"); }
