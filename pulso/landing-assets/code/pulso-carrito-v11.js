@@ -62,6 +62,7 @@
     // 16/12 Nacho: va abajo de todo lo que ya se lleva, después de «¿Necesitás factura A?»
     var fac=$('crCuit'); if(fac&&fac.nextSibling!==box) fac.parentNode.insertBefore(box,fac.nextSibling);
     if(fac){ fac.hidden=true; fac.style.display='none'; } /* 16/12 Nacho: sin «¿Necesitás factura A?», distrae */
+    var stp=cr.querySelector('.cr-step'); if(stp){ stp.hidden=true; stp.style.display='none'; } /* 16/12 Nacho: sin el − 30 tazas +, queda solo el botón de la barra */
     var top=+pack('4').dataset.p, p3=+pack('3').dataset.p, sig=pack(String(+k+1));
     var tit, btn='';
     if(sig){
