@@ -44,6 +44,7 @@
     '#resenas~section.section:not(#kit),#portaza{position:relative;border-top:0!important;border-radius:36px 36px 0 0;margin-top:-36px}',
     '#testimonios{background:#35261b;color:#f8f4ee;z-index:1}',
     '#testimonios .eyebrow{color:#e3cbb0}#testimonios .heading,#testimonios h2{color:#f8f4ee}#testimonios .heading .tono{color:#e08a5c}#testimonios .section-head p,#testimonios .copy{color:#d8cabb}',
+    '#testimonios .vt-card,#testimonios .vt-card p,#testimonios .vt-card .vt-quote,#testimonios .vt-card b,#testimonios .vt-who{color:#35261b!important}',
     '#beneficios{background:#f3e7d8;z-index:2}#diferencia{background:#fffdfa;z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
     '#preparar{background:#fffdfa;z-index:5}#experta{background:#f3e7d8;z-index:6}#comparar{background:#fffdfa;z-index:7}',
     '#portaza{z-index:8;overflow:hidden}#kit{background:#f3e7d8!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
@@ -171,6 +172,8 @@
       c.addEventListener('animationend', function(){ c.classList.remove('mo-toque'); }, {once:true});
     }, {passive:true});
     curva();
+    setInterval(function(){ [].forEach.call(document.querySelectorAll('.mo-hijo:not(.vis),.reveal:not(.vis)'), function(el){
+      var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && !el.closest('.vis')) el.classList.add('vis'); }); }, 2500);
     // la sección de abajo se monta 36px: la de arriba suma ese aire para no tapar su botón
     [].forEach.call(document.querySelectorAll('section'), function(sec){
       var sig = sec.nextElementSibling; while (sig && sig.tagName !== 'SECTION') sig = sig.nextElementSibling;
