@@ -111,7 +111,7 @@
     $('crOff').hidden=!off; $('crOff').textContent=off+'% OFF';
     $('crSubWas').textContent=was?plata(was):''; $('crSubWas').hidden=!was;
     $('crSubNow').textContent=plata(now);
-    $('crRen').textContent='Hoy pagás '+plata(now)+' con envío gratis a sucursal. Después, '+plata(ren)+' + envío cada 28 días. Cancelás con un link.';
+    $('crRen').textContent='Hoy pagás '+plata(now)+' y el primer envío es gratis a sucursal. Después, '+plata(ren)+' + envío cada 28 días. Cancelás con un link.';
     $('crConf3').querySelector('span').textContent='Pausás o cancelás';
     $('crCupo').hidden=false;
     $('crPagar').setAttribute('href','/checkout');
