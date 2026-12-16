@@ -216,6 +216,7 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
 .mpanel{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#fff}
 .mtar{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mpanel>*{flex-shrink:0} /* 16/12: sin esto las tarjetas se aplastaban y cortaban el contenido (no se podía scrollear) */
 .mtar .pad{padding:14px 16px}.mtar h4{margin:0 0 10px;font-size:13.5px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .mgrid div{padding:12px 16px;font-size:12px;color:#71717a;border-bottom:1px solid var(--line)}.mgrid div:nth-child(odd){border-right:1px solid var(--line)}
@@ -259,7 +260,7 @@ select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;a
 .tar .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .tar .play span{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-size:15px;padding-left:3px}
 .tar .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}
-@media(max-width:900px){.mcuerpo{grid-template-columns:1fr;overflow:auto}.mmedia{min-height:70vh}.mlado{border-left:0;border-top:1px solid var(--line)}
+@media(max-width:900px){.mcuerpo{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto;-webkit-overflow-scrolling:touch}.mmedia{min-height:60vh}.mlado{border-left:0;border-top:1px solid var(--line);min-height:auto}.mpanel{flex:none;overflow:visible}
   .lbcab,.lbfila{grid-template-columns:36px 64px minmax(0,1fr) 92px 70px}.lbfila img{width:64px;height:64px}.lbcab span:nth-child(4),.lbfila .sem{display:none}
   .lzt{grid-template-columns:70px 1fr .6fr .6fr 1fr}.lzt .ths{display:none}}
 .matriz td,.matriz th{text-align:center;font-size:12px;padding:7px 9px}
@@ -1848,7 +1849,9 @@ function detalle(i, tab) {
   if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
       ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${chipNivel(f)}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
-      <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div></div></div>
+      <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div>
+      <div>Frecuencia<b>${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</b><span style="font-size:11px;color:#71717a">${f.frecuencia == null ? "" : rolFrec(f.frecuencia)}</span></div><div>Compras<b>${f.purchases ? fmtN(f.purchases, 0) : "—"}</b></div></div></div>
+    ${f.titulo || f.copy ? `<div class="mtar"><div class="pad"><h4>Texto del anuncio</h4>${f.titulo ? `<div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(f.titulo)}</div>` : ""}${f.copy ? `<div class="copy" style="max-height:160px;overflow:auto">${esc(f.copy)}</div>` : ""}</div></div>` : ""}
     <div class="mtar"><div class="pad"><h4>Puntajes</h4>${sugerencia(f) ? `<div style="font-size:13px;margin-bottom:10px">💡 <b>Qué hacer:</b> ${sugerencia(f)}</div>` : ""}
       ${barra("Hook", f.sHook)}${barra("Retención", f.sWatch)}${barra("Clic", f.sClick)}${barra("Compra", f.sConvert)}
       ${[f.sHook, f.sWatch, f.sClick, f.sConvert].every(v => v == null) ? `<div style="font-size:12.5px;color:#71717a">Todavía tiene pocas impresiones para puntuarlo.</div>` : ""}
@@ -1858,8 +1861,11 @@ function detalle(i, tab) {
     ${t.compliance ? `<div class="aviso">⚠️ Compliance: ${esc(t.compliance)}</div>` : ""}
     <div class="mtar"><div class="pad"><h4>Lo que vio la IA</h4>${t.hook ? `<div style="font-size:12px;color:#71717a">Hook (0-3 s)</div><div style="font-size:13px;margin:2px 0 10px">${esc(t.hook)}</div>` : ""}
       ${["tipo_pieza", "tema_mensaje", "quien_habla"].filter(k => t[k]).map(k => fila(TAGS[k] || k, esc(t[k]))).join("") || `<div style="font-size:12.5px;color:#71717a">Se etiqueta en la próxima actualización.</div>`}</div></div>`;
-  if (on === "ren") panel = `${f.v3 ? `<div class="mtar"><div class="pad"><h4>Análisis del video <span class="chipe">Retención</span></h4>
-      <div style="display:flex;gap:6px;align-items:flex-end;height:90px">${[["3 s", 100], ["25 %", f.r25], ["50 %", f.r50], ["75 %", f.r75], ["100 %", f.r100]].map(([n, v]) => `<div style="flex:1;text-align:center;font-size:11px;color:#71717a"><div style="background:#a5b4fc;border-radius:4px 4px 0 0;height:${Math.max(2, (v || 0) * 0.6)}px"></div>${n}<br><b style="color:var(--txt)">${v == null ? "—" : fmtN(v, 0) + "%"}</b></div>`).join("")}</div></div></div>` : ""}
+  const VV = { ret: "Retención", eng: "Hook y retención", cos: "Costos y clic" }, vv = VV[est.vidV] ? est.vidV : "ret";
+  const vidCuerpo = vv === "ret" ? `<div style="display:flex;gap:6px;align-items:flex-end;height:90px">${[["3 s", 100], ["25 %", f.r25], ["50 %", f.r50], ["75 %", f.r75], ["100 %", f.r100]].map(([n, v]) => `<div style="flex:1;text-align:center;font-size:11px;color:#71717a"><div style="background:#a5b4fc;border-radius:4px 4px 0 0;height:${Math.max(2, (v || 0) * 0.6)}px"></div>${n}<br><b style="color:var(--txt)">${v == null ? "—" : fmtN(v, 0) + "%"}</b></div>`).join("")}</div>`
+    : (vv === "eng" ? ["hook_rate", "hold_rate", "r25", "frecuencia", "seg"] : ["ctr_link", "cpc_link", "cpm", "costo_atc", "cpa"]).filter(m => METRICAS[m]).map(m => fila(METRICAS[m].n, METRICAS[m].f(f[m]))).join("");
+  if (on === "ren") panel = `${f.v3 ? `<div class="mtar"><div class="pad"><h4 style="display:flex;align-items:center;justify-content:space-between;gap:8px">Análisis del video <select class="mper" style="border:1px solid var(--line);border-radius:8px;padding:4px 26px 4px 8px;font-size:12px" onchange="est.vidV=this.value;detalle(window._det,'ren')">${Object.entries(VV).map(([k, n]) => `<option value="${k}"${k === vv ? " selected" : ""}>${n}</option>`).join("")}</select></h4>
+      ${vidCuerpo}</div></div>` : ""}
     <div class="mtar"><div class="pad"><h4>Métricas de rendimiento</h4>${["roas", "spend", "purchase_value", "purchases", "atc", "ctr_link", "cpc_link", "cpa", "costo_atc", "impressions", "cpm", "frecuencia", "hook_rate", "hold_rate"].filter(m => METRICAS[m]).map(m => fila(METRICAS[m].n, METRICAS[m].f(f[m]))).join("")}</div></div>
     ${f.campanas?.length ? `<div class="mtar"><div class="pad"><h4>Campañas</h4><div style="font-size:12.5px;color:#3f3f46;line-height:1.6">${f.campanas.map(esc).join("<br>")}</div><div style="font-size:12px;color:#71717a;margin-top:6px">${f.ads} anuncio${f.ads === 1 ? "" : "s"} con este creativo</div></div></div>` : ""}`;
   if (on === "ia") panel = f.tags ? `<div class="mtar"><div class="pad">${t.hook ? `<div class="copy" style="margin-bottom:10px">🪝 ${esc(t.hook)}</div>` : ""}${Object.entries(TAGS).map(([k, n]) => t[k] ? fila(n, esc(t[k])) : "").join("")}</div></div>` : `<div class="vacio">Se etiqueta en la próxima actualización.</div>`;
