@@ -148,12 +148,12 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 .bev .barra b{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .bev .barra u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111;border-radius:2px}
 .bev .lbl{font-size:11.5px;color:#6b6b6b}
-.tira{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #ececec;border-radius:16px;background:#fff;margin:0 0 18px;overflow:hidden}
+.tira{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #ececec;border-radius:16px;background:#fff;margin:0 0 18px;overflow:hidden}
 .tira>div{padding:14px 18px;border-left:1px solid #f0f0f0}.tira>div:first-child{border-left:0}
 .tira .t{font-size:12px;color:#6b6b6b;font-weight:500}
 .tira .v{font-size:20px;font-weight:650;color:#111;margin:4px 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .tira .hpie{font-size:11.5px;color:#9a9a9a;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-@media(max-width:900px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.tira{grid-template-columns:repeat(2,minmax(0,1fr))}.tira>div:nth-child(3){border-left:0}.tira>div:nth-child(n+3){border-top:1px solid #f0f0f0}}
+@media(max-width:900px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.tira{grid-template-columns:repeat(2,minmax(0,1fr))}.tira>div:nth-child(odd){border-left:0}.tira>div:nth-child(n+3){border-top:1px solid #f0f0f0}}
 .puntajes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .punt{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:var(--sub)}
 .punt b{display:block;font-size:20px;color:var(--txt)}
@@ -216,7 +216,8 @@ tr:hover td,tr:hover td:first-child{background:#fafafa}
 select.mper{font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
 .mpanel{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#fff}
 .mtar{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.mpanel>*{flex-shrink:0} /* 16/12: sin esto las tarjetas se aplastaban y cortaban el contenido (no se podía scrollear) */
+.mpanel>*{flex-shrink:0}
+.girando{display:inline-block;animation:gira 2s linear infinite}@keyframes gira{to{transform:rotate(360deg)}} /* 16/12: sin esto las tarjetas se aplastaban y cortaban el contenido (no se podía scrollear) */
 .mtar .pad{padding:14px 16px}.mtar h4{margin:0 0 10px;font-size:13.5px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .mgrid div{padding:12px 16px;font-size:12px;color:#71717a;border-bottom:1px solid var(--line)}.mgrid div:nth-child(odd){border-right:1px solid var(--line)}
@@ -467,6 +468,20 @@ function fmtM(v) { if (v == null || !isFinite(v)) return "—"; return "$ " + fm
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
 function fecha(iso) { if (!iso) return "—"; const d = new Date(iso); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; }
 function fechaCorta(iso) { const d = new Date(iso + (iso.length === 10 ? "T12:00" : "")); return `${d.getDate()} ${MESES[d.getMonth()]}`; }
+// 16/12 (Nacho): «si está actualizando, poneme algo». La Mac marca `sincronizando` en radar_conexiones mientras baja la cuenta.
+function sincEnCurso() { const c = est.conexion || {}, t = c.sincronizando; return !!t && t > (c.ultimoSync || 0) && Date.now() - t < 90 * 60000; }
+function avisoSync() {
+  if (!sincEnCurso()) return "";
+  const t = new Date(est.conexion.sincronizando), hh = t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }), m = Math.round((Date.now() - t) / 60000);
+  return `<div style="margin:10px 16px 0;padding:10px 14px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;font-size:13px;color:#713f12;display:flex;gap:8px;align-items:center"><span class="girando">⏳</span><span><b>Actualizando los datos de la cuenta</b> · empezó a las ${hh} (hace ${m} min, tarda unos 15). «Hoy» ya está al día. Cuando termine, la página se recarga sola.</span></div>`;
+}
+setInterval(async () => {
+  if (DEMO || !MARCA || !K || !est.conexion || document.hidden) return;
+  try { const e = await api("estado"); const antes = est.conexion; est.conexion = e;
+    if (e.ultimoSync && e.ultimoSync !== antes.ultimoSync) { est.cache = {}; est.opt = null; est.salud = null; await cargarDatos(); if (!$("#modal")?.classList.contains("on")) dibujar(); guardarCopia(); }
+    else if ((e.sincronizando || null) !== (antes.sincronizando || null) && !$("#modal")?.classList.contains("on")) dibujar();
+  } catch (_) {}
+}, 60000);
 function hace(ms) { if (!ms) return "nunca"; const m = Math.round((Date.now() - ms) / 60000); if (m < 2) return "este minuto"; if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); return h < 24 ? `hace ${h} h` : `hace ${Math.round(h / 24)} días`; }
 function delta(a, b, menor) {
   if (b == null || !isFinite(b) || b === 0 || a == null) return "";
@@ -694,7 +709,7 @@ function marco(contenido, titulo) {
       <span class="muted">${est.datos ? "Actualizado " + hace(est.datos.actualizado) : ""}</span>
       <button class="btn" id="refrescar" onclick="refrescar()" title="Traer datos nuevos de Meta">↻</button>
     </div>
-    <div class="cuerpo">${contenido}</div>
+    ${avisoSync()}<div class="cuerpo">${contenido}</div>
   </main></div>
   <div class="panel" id="panel" onclick="if(event.target.id==='panel')this.classList.remove('on')"><div class="hoja" id="hoja"></div></div>`;
 }
@@ -912,7 +927,7 @@ function pantallaHome() {
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
     <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
-    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
+    <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("Costo por carrito", fmtM(t.costo_atc ?? div(t.spend, t.atc)), "costo_atc", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
     ${(() => { const D = est.datos?.diaria || [], [d0, h0] = rangoPeriodo(), sel = D.filter(x => { const t = +new Date(x.d + "T12:00:00-03:00"); return t >= d0 - 864e5 && t < h0; }); return cierreDiario(sel.length >= 7 ? sel : D.slice(-14), be); })()}
     <div class="grid2 g11">
       <div class="box"><h3 style="display:flex;align-items:center">ROAS por día<span class="sp" style="flex:1"></span><button class="chip ${est.sobre?.roas ? "filt" : ""}" style="font-size:12px" onclick="togSobre('roas')">${est.sobre?.roas ? "✓" : "＋"} Gasto</button></h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Zona resaltada: este período. Antes, en gris: el anterior, para comparar.${est.sobre?.roas ? " Barras verdes: gasto por día (eje de la derecha)." : ""}</p>${grafDia(dias, nP, d => div(d.value, d.spend), "linea", v => METRICAS.roas.f(v), be, est.sobre?.roas ? { f: d => d.spend, tipo: "barras", color: "#10b981" } : null)}</div>
