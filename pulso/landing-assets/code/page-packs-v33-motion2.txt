@@ -89,7 +89,7 @@
   <div class="gallery">
     <div class="gallery-main"><div class="gal-track" id="galTrack"></div><button class="gal-nav gal-prev" type="button" aria-label="Foto anterior">‹</button><button class="gal-nav gal-next" type="button" aria-label="Foto siguiente">›</button></div>
     <div class="thumbs">
-      <button class="on" data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-v2-42.jpg?v=2&width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-v2-42.jpg?v=2&width=1000" alt=""></button>
+      <button class="on" data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-general-v6b.jpg?width=1600"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-general-v6b.jpg?width=1600" alt=""></button>
       
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-resena-ba-panza.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-resena-ba-panza.jpg?width=1000" alt=""></button>
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-objecion-general.jpg?v=5&width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-objecion-general.jpg?v=5&width=1000" alt=""></button>
@@ -857,11 +857,11 @@
   [].forEach.call(document.querySelectorAll('.pk'),function(b){ b.addEventListener('click',function(){ setTimeout(pintar,0); }); });
 })();
 </script>
-<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v7.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v8.js"></script>
 
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-2-v6.js"></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-carrito-v5.js"></script>
-<script src="https://cima-creators.github.io/pulso/landing-assets/code/pulso-motion-v2.js?v=6" defer></script>
+<script src="https://cima-creators.github.io/pulso/landing-assets/code/pulso-motion-v2.js?v=7" defer></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-lanzamiento-v2.js"></script>
 </body>
 </html>

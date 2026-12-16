@@ -48,6 +48,9 @@
     '#beneficios{background:#f3e7d8;z-index:2}#diferencia{z-index:3}#formula{background-color:#ecdcc8;z-index:4}',
     '#preparar{background:#fffdfa;z-index:5}#experta{background:#f3e7d8;z-index:6}#comparar{background:#fffdfa;z-index:7}',
     '#portaza{z-index:8;overflow:hidden}#kit{background:#f3e7d8!important;position:relative;z-index:9}#faq{background:#fffdfa;z-index:10}',
+    /* sin palabras solas en un renglón (regla de Nacho) */
+    'h1,h2,h3,.heading,.copy,.vt-quote,.rf-card p,.b-card p,.step p,.ing p,.faq p,.answer{text-wrap:pretty}',
+    'h1,h2,.heading{text-wrap:balance}',
     /* curva de energía */
     '.mo-curva-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}',
     '.mo-reloj{text-align:right;line-height:.9}',
@@ -145,6 +148,18 @@
     leer(); dibujar(0);
   }
 
+  // y para los navegadores que no hacen text-wrap:pretty: une las 2 últimas palabras de cada título y párrafo con un espacio duro
+  function sinViudas(){
+    [].forEach.call(document.querySelectorAll('h1,h2,h3,.heading,.copy,p,figcaption,.vt-quote,li'), function(el){
+      if (el.closest('script,style,svg,.mo-reloj') || el.dataset.moViuda === el.textContent) return;
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, ult = null;
+      while ((n = w.nextNode())) if (/\S/.test(n.nodeValue)) ult = n;
+      if (!ult) return;
+      var t = ult.nodeValue, m = t.match(/^([\s\S]*\S)\s+(\S+\s*)$/);
+      if (m && m[2].replace(/\s/g,'').length < 16) ult.nodeValue = m[1] + ' ' + m[2];
+      el.dataset.moViuda = el.textContent;
+    });
+  }
   function listo(fn){ if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
   listo(function(){
     // escalonado: hijos de las filas que aparecen juntas
@@ -186,6 +201,8 @@
       c.addEventListener('animationend', function(){ c.classList.remove('mo-toque'); }, {once:true});
     }, {passive:true});
     curva();
+    sinViudas(); setTimeout(sinViudas, 1500); setTimeout(sinViudas, 4000);
+    [].forEach.call(document.querySelectorAll('.pk'), function(p){ p.addEventListener('click', function(){ setTimeout(sinViudas, 60); }); });
     // ingredientes: Reishi antes que Inulina (Nacho 15/12), salvo en la landing de panza, donde la fibra va primero
     (function(){ var g = document.querySelector('#formula .ing-grid'); if (!g || window.PULSO_D === 'panza') return;
       var cards = [].slice.call(g.querySelectorAll('.ing')), ino = cards.filter(function(c){ return /Inulina/.test(c.textContent); })[0],
