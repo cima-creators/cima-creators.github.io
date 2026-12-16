@@ -51,7 +51,7 @@
       <p class="pop-sub">Ya está aplicado en esta página y se confirma al pagar. No necesitás código.</p>
       <p class="pop-fin-regalo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5c0 .6.4 1 1 1h12c.6 0 1-.4 1-1V12M12 8v12.5M12 8c-1.4-3.3-5.5-4.2-5.5-1.6C6.5 8 9.6 8 12 8zm0 0c1.4-3.3 5.5-4.2 5.5-1.6C17.5 8 14.4 8 12 8z"/></svg><span>Incluye envío gratis a sucursal y taza Pulso de regalo.</span></p>
       <button class="pop-cta" id="popFinOk">Elegir mi tamaño</button>
-      <p class="pop-fin-letra" id="popFinLetra">Precio de lanzamiento + kit de regalo · envío gratis a sucursal Andreani · cancelás con un link.</p>
+      <p class="pop-fin-letra" id="popFinLetra">Precio de lanzamiento + kit de regalo · envío gratis a sucursal Andreani · cancelás con un clic.</p>
     </div>
     </div>
   </div>
@@ -705,7 +705,7 @@
     </div>
     <div class="rg-pie">
       <button type="button" class="cta-big" id="rgOk">Quiero 30 tazas — $59.900</button>
-      <p id="rgLetra">Cada 28 días a $59.900, con un regalo en cada caja · cancelás con un link.</p>
+      <p id="rgLetra">Cada 28 días a $59.900, con un regalo en cada caja · cancelás con un clic.</p>
     </div>
   </div>
 </div>
@@ -779,7 +779,7 @@
   </div>
   <div class="cr-pie" id="crPie">
     <div class="cr-sub"><span class="cr-sub-lbl">Subtotal</span><span class="cr-badge" id="crOff">31% OFF</span><s id="crSubWas">$103.900</s><span class="cr-sub-tot" id="crSubNow" tabindex="-1">$59.900</span></div>
-    <p class="cr-ren" id="crRen">Hoy pagás $59.900 y el primer envío es gratis a sucursal. Después, $59.900 + envío cada 28 días. Cancelás con un link.</p>
+    <p class="cr-ren" id="crRen">Hoy pagás $59.900 y el primer envío es gratis a sucursal. Después, $59.900 + envío cada 28 días. Cancelás con un clic.</p>
     <a class="cta-big cr-pagar" id="crPagar" href="checkout.html#q=1&amp;plan=sub">Pagar seguro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></a>
     
     <div class="cr-confianza">
@@ -837,7 +837,7 @@
   urg.parentNode.insertBefore(ren,urg.nextSibling);
   var ml=document.querySelector('.mp-logos'), logos=document.getElementById('pagoLogos'); if(ml&&logos) ml.innerHTML=logos.innerHTML;
   var T=[['✕','Sin compromiso','No hay permanencia mínima. Te suscribís para tener el mejor precio y lo dejás cuando quieras.'],
-         ['›','Cancelás cuando quieras','Con un link: pausás, cambiás la fecha o cancelás. Y te avisamos antes de cada envío.']];
+         ['›','Cancelás cuando quieras','Con un clic: pausás, cambiás la fecha o cancelás. Y te avisamos antes de cada envío.']];
   var fr=document.createElement('div'); fr.className='pk-frw';
   fr.innerHTML='<div class="pk-fr2">'+T.map(function(t,k){return '<button type="button" data-k="'+k+'" aria-expanded="false"><span aria-hidden="true">'+t[0]+'</span> <u>'+t[1]+'</u></button>';}).join('')+'</div><p class="pk-fr-txt" hidden></p>';
   ren.parentNode.insertBefore(fr,ren.nextSibling);
@@ -857,9 +857,9 @@
   [].forEach.call(document.querySelectorAll('.pk'),function(b){ b.addEventListener('click',function(){ setTimeout(pintar,0); }); });
 })();
 </script>
-<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v10.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v11.js"></script>
 
-<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-2-v7.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-2-v8.js"></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-carrito-v11.js"></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-motion-v3.js" defer></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-lanzamiento-v2.js"></script>
