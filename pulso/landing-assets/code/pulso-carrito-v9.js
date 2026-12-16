@@ -89,8 +89,8 @@
     $('crLleno').hidden=vacio; $('crVacio').hidden=!vacio; $('crPie').hidden=vacio;
     if(vacio){ $('crEmpezar').textContent='Empezar con 30 tazas — '+plata(+pack('2').dataset.p); return; }
     $('crDesc').hidden=!off; $('crDesc').textContent='Precio de lanzamiento aplicado';
-    $('crDiv').textContent='Llega cada 28 días';
-    $('crDet').textContent=NOM[k]+' · '+TAZAS[k]+' tazas cada 28 días';
+    $('crDiv').hidden=true; $('crDiv').style.display='none'; /* 16/12 Nacho: sin «Llega cada 28 días» arriba */
+    $('crDet').textContent=NOM[k]+' · '+TAZAS[k]+' tazas';
     $('crSabor').textContent=LINEA[s];
     var f=FOTO_SABOR[s]||FOTO[k]; if($('crFotoImg').getAttribute('src')!==f) $('crFotoImg').src=f;
     $('crFotoImg').alt='Pulso Café + Adaptógenos · '+NOM[k];
