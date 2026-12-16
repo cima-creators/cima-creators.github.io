@@ -789,6 +789,7 @@ async function conectarFirebase(){   // la revisión vive en Firebase, documento
   const app = A.initializeApp(FB); await U.signInAnonymously(U.getAuth(app));
   const fs = F.getFirestore(app), prueba = new URLSearchParams(location.search).has('prueba');   // ?prueba usa la marca de pruebas (smoketest)
   if (!prueba) escucharSubidos(F, fs, S.paquete.videos_col || S.paquete.marca + '_videos');
+  if (!prueba) leerCola(F, fs, S.paquete.app_col || S.paquete.marca);
   const ref = F.doc(fs, prueba ? 'smoketest' : S.paquete.marca, 'sala');
   const vacio = () => ({revision: {}, notas: []}), leer = d => { try { return Object.assign(vacio(), d.exists() ? JSON.parse(d.data().data) : {}); } catch (e) { return vacio(); } };
   let est = vacio(), cache = true, listo = false; const subs = {revision: [], notas: []}, errs = [];
@@ -803,6 +804,17 @@ async function conectarFirebase(){   // la revisión vive en Firebase, documento
   const ganadores = { onSnapshot: (cb, err) => F.onSnapshot(qG, x => cb(x.docs.map(d => Object.assign({id: d.id}, d.data()))), err || (() => {})),
                       guardar: (id, c) => F.setDoc(F.doc(fs, 'estaticos', id), Object.assign({}, c, {actualizado: new Date().toISOString()}), {merge: true}) };
   return { ganadores, collection: col, doc(p){ const [c, id] = p.split('/'); return col(c).doc(id); } };
+}
+function leerCola(F, fs, col){   // 16/12: orden de la cola de la app y `ventana` (cuántos guiones abiertos ve la creadora). Una lectura al abrir: lo que
+  // se mueve en vivo es lo subido (escucharSubidos), y con eso la ventana ya corre sola. Si falla, queda la regla del 13/12.
+  if (!(S.cli && S.rol === 'creadora')) return;
+  F.getDoc(F.doc(fs, col, 'main')).then(d => {
+    let x = {}; try { x = JSON.parse(d.data().data); } catch (e) { return; }
+    const ven = parseInt(x.ventana) || 0; if (!ven) return;
+    const c = {}; (x.guiones || []).forEach((g, i) => { const k = String(g.code || '').trim().toUpperCase(); if (k && !(k in c)) c[k] = i; });
+    S.cola = c; S.ventana = ven;
+    if (S.cargado && S.tab === 'guiones') { pintarLista(); pintarMain(); if (typeof pintarNav === 'function') pintarNav(); }
+  }).catch(() => {});
 }
 function escucharSubidos(F, fs, col){   // «✅ Ya los subiste» EN VIVO desde la app de la marca (<marca>_videos). 16/11: una creadora de Lagos subió 7 y la Sala le mostraba 2,
   // porque grabados.json era una foto del 14/11 que nadie volvía a armar. Ahora cada video subido aparece al toque; la foto horneada queda solo de respaldo
@@ -892,7 +904,7 @@ function pintarLista(){
   else { let corte = false;   // los que ya se subieron a la app van abajo de todo, separados: no se graban de nuevo (Nacho, 14/11)
     h = items.map(g => { const st = estadoVista('gui-' + g.codigo);
     const sep = (g.sub && !corte) ? ((corte = true), '<div class="grp">\u2705 Ya los subiste</div>') : '';
-    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="Bloqueado: primero los 🏆"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">🔁</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
+    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="' + (libres() ? 'Bloqueado: se abre cuando subas los de arriba' : 'Bloqueado: primero los 🏆') + '"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">🔁</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
   }).join(''); }
   box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.subido ? 'Nada coincide con el filtro.' : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ir(S.tab, b.dataset.id));
@@ -972,12 +984,22 @@ function alOrigen(){ const g = guionAct(); if (!g) return; S.gan = g.ref; pintar
 // 13/12 Nacho: candado. A la CREADORA, mientras le quede alguna iteración de un ganador (g.iter) aprobada y sin subir a la app,
 // el resto de sus guiones se ven con 🔒 y no se pueden abrir: «que lo vean ahí, que se desbloquea después de hacer estos».
 const iterPend = () => (S.cli && S.rol === 'creadora') ? S.GU.filter(g => g.iter && !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado') : [];
-const bloqueado = g => !!g && !g.iter && iterPend().length > 0;
+// 16/12 Nacho: «que vean de a 8 guiones desbloqueados. No de a 5, porque a veces graban 5 y capaz que no lo suben y quieren grabar más».
+// Con candado, la cola de la app (<marca>/main) trae `ventana` (8): abiertos los 8 primeros que le faltan subir, en el MISMO orden que
+// la app (leerCola); el resto con 🔒. Sin ventana (Lagos, Uniderma) o si la cola no carga: la regla del 13/12.
+const libres = () => {
+  if (!S.ventana || !S.cola || !(S.cli && S.rol === 'creadora')) return null;
+  const pos = g => { const p = S.cola[String(g.codigo).toUpperCase()]; return p === undefined ? 1e9 : p; };
+  return S.GU.filter(g => !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado')
+    .sort((a, b) => pos(a) - pos(b) || String(a.codigo).localeCompare(String(b.codigo), 'es', {numeric: true})).slice(0, S.ventana);
+};
+const bloqueado = g => { if (!g) return false; const L = libres(); if (L) return !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado' && !L.includes(g); return !g.iter && iterPend().length > 0; };
 function pintarMain(){
   const main = $('#main'); if (!S.cargado) return;
   if (S.tab === 'ganadores') { main.classList.remove('sim'); return pintarGanadores(); }
-  { const gb = S.tab !== 'formatos' && guionAct(); if (bloqueado(gb)) { const ps = iterPend();
-    main.innerHTML = '<div class="vacio"><b>🔒 Este guion está bloqueado</b>Se desbloquea cuando subas a la app ' + (ps.length === 1 ? 'el guion' : 'los ' + ps.length + ' guiones') + ' 🏆 de videos que ya vendieron: ' + ps.map(x => '<a href="#g-' + esc(x.codigo) + '">' + esc(x.num) + '</a>').join(' · ') + '</div>'; return; } }
+  { const gb = S.tab !== 'formatos' && guionAct(); if (bloqueado(gb)) { const L = libres(), ps = L || iterPend(), lk = ps.map(x => '<a href="#g-' + esc(x.codigo) + '">' + esc(x.num) + '</a>').join(' · ');
+    main.innerHTML = '<div class="vacio"><b>🔒 Este guion está bloqueado</b>' + (L ? 'Ves ' + S.ventana + ' guiones por vez: se desbloquea a medida que subas a la app los que tenés abiertos: ' + lk
+      : 'Se desbloquea cuando subas a la app ' + (ps.length === 1 ? 'el guion' : 'los ' + ps.length + ' guiones') + ' 🏆 de videos que ya vendieron: ' + lk) + '</div>'; return; } }
   const esF = S.tab === 'formatos', f = esF ? S.F.find(x => x.id === S.fmt) : null, g = esF ? null : guionAct();
   if (esF && !f) { main.innerHTML = '<div class="vacio"><b>Elegí un formato</b>En la lista están los formatos con sus anuncios ganadores.</div>'; return; }
   if (!esF && !g) { main.innerHTML = '<div class="vacio"><b>Todavía no hay guiones</b>Cada guion aparece acá con el video de su referencia y, al lado, la referencia y el nuestro tramo por tramo.</div>'; return; }
