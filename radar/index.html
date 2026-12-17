@@ -464,16 +464,21 @@ function aplicarFiltros(p) {
 function guardarFiltros() { est.filtros[est.pantalla] = { preset: est.preset, minGasto: est.minGasto, formatos: est.formatos, vista: est.vista, conds: est.conds || [] }; guardar("filtros2", est.filtros); }
 aplicarFiltros(est.pantalla);
 function fmtN(v, d) { return Number(v || 0).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-function fmtM(v) { if (v == null || !isFinite(v)) return "—"; return "$ " + fmtN(v, Math.abs(v) >= 1000 ? 0 : 2); }
+// 17/12: link de EQUIPO (Abril) = sin plata. Ningún monto en pesos; el gasto se ve como % del gasto del período (fmtG).
+const EQUIPO = () => !!est.conexion?.equipo;
+let GASTO_TOT = 1;
+function fmtM(v) { if (v == null || !isFinite(v) || EQUIPO()) return "—"; return "$ " + fmtN(v, Math.abs(v) >= 1000 ? 0 : 2); }
+function fmtG(v) { if (!EQUIPO()) return fmtM(v); if (v == null || !isFinite(v)) return "—"; const p = v / GASTO_TOT * 100; return fmtN(p, p >= 10 ? 0 : 1) + " % del gasto"; }
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
 function fecha(iso) { if (!iso) return "—"; const d = new Date(iso); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; }
 function fechaCorta(iso) { const d = new Date(iso + (iso.length === 10 ? "T12:00" : "")); return `${d.getDate()} ${MESES[d.getMonth()]}`; }
 // 16/12 (Nacho): «si está actualizando, poneme algo». La Mac marca `sincronizando` en radar_conexiones mientras baja la cuenta.
 function sincEnCurso() { const c = est.conexion || {}, t = c.sincronizando; return !!t && t > (c.ultimoSync || 0) && Date.now() - t < 90 * 60000; }
 function avisoSync() {
-  if (!sincEnCurso()) return "";
+  const eq = EQUIPO() ? `<div style="margin:10px 16px 0;padding:8px 14px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;font-size:13px;color:#3730a3">👀 <b>Vista de equipo</b> · sin montos en pesos: el gasto se ve como % del gasto de la cuenta en el período. ROAS, compras y métricas del creativo son los reales.</div>` : "";
+  if (!sincEnCurso()) return eq;
   const t = new Date(est.conexion.sincronizando), hh = t.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }), m = Math.round((Date.now() - t) / 60000);
-  return `<div style="margin:10px 16px 0;padding:10px 14px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;font-size:13px;color:#713f12;display:flex;gap:8px;align-items:center"><span class="girando">⏳</span><span><b>Actualizando los datos de la cuenta</b> · empezó a las ${hh} (hace ${m} min, tarda unos 15). «Hoy» ya está al día. Cuando termine, la página se recarga sola.</span></div>`;
+  return eq + `<div style="margin:10px 16px 0;padding:10px 14px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;font-size:13px;color:#713f12;display:flex;gap:8px;align-items:center"><span class="girando">⏳</span><span><b>Actualizando los datos de la cuenta</b> · empezó a las ${hh} (hace ${m} min, tarda unos 15). «Hoy» ya está al día. Cuando termine, la página se recarga sola.</span></div>`;
 }
 setInterval(async () => {
   if (DEMO || !MARCA || !K || !est.conexion || document.hidden) return;
@@ -522,9 +527,9 @@ async function abrirMarcas(ev) {
       : `<div class="vacio">Abrí una vez el link de Radar de cada marca y quedan acá para cambiar.</div>`;
   };
   box.hidden = false; const vistas = marcasVistas(); pintar(vistas);
-  const cima = vistas.find(x => x.m === "cima");
+  const cima = EQUIPO() ? { m: MARCA, k: K } : vistas.find(x => x.m === "cima");
   if (cima) try {
-    const r = await (await fetch(`${FN_LEE}?accion=marcas&marca=cima&k=${encodeURIComponent(cima.k)}`)).json();
+    const r = await (await fetch(`${FN_LEE}?accion=marcas&marca=${encodeURIComponent(cima.m)}&k=${encodeURIComponent(cima.k)}`)).json();
     if (r.ok) { const l = vistas.concat(r.marcas); guardar("marcas", l.filter(x => x.conectada !== false).map(({ m, k, n }) => ({ m, k, n })).concat(vistas.filter(v => !r.marcas.some(x => x.m === v.m)))); pintar(l); }
   } catch (_) {}
 }
@@ -536,7 +541,7 @@ function guardarCopia() { if (DEMO || !est.conexion) return; const d = {}; for (
 // Precarga en segundo plano los otros períodos y el optimizador, así cambiar de pantalla es instantáneo
 function precargar() { if (DEMO) return; setTimeout(async () => {
   for (const p of Object.keys(PRESETS)) if (!est.cache[p]) { try { est.cache[p] = await bajar(p); } catch (_) {} }
-  if (!est.opt) { try { est.opt = await api("optimizador"); } catch (_) {} }
+  if (!est.opt && !EQUIPO()) { try { est.opt = await api("optimizador"); } catch (_) {} }
   guardarCopia(); }, 300); }
 
 // ── métricas derivadas, estado y puntajes ──────────────────────────
@@ -555,6 +560,7 @@ function calcular(x) {
 }
 function derivar(filas) {
   const be = est.conexion?.breakEven || 2, total = filas.reduce((s, f) => s + f.spend, 0) || 1;
+  if (filas === est.datos?.filas) GASTO_TOT = total;
   const out = filas.map(f => calcular(Object.assign({}, f)));
   for (const x of out) x.nm = nmDe(x);
   for (const x of out) {
@@ -606,7 +612,7 @@ function sumar(lista) {
 }
 function base() {
   if (!est.datos) return [];
-  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && f.spend >= est.minGasto && (!est.minRoas || (f.roas || 0) >= est.minRoas) && pasaConds(f));
+  return derivar(est.datos.filas).filter(f => est.formatos.includes(f.formato) && (EQUIPO() || f.spend >= est.minGasto) && (!est.minRoas || (f.roas || 0) >= est.minRoas) && pasaConds(f));
 }
 // ── Filtros libres (7/12, como el Radar original): cualquier métrica, texto, estado, etiqueta de la IA o fecha de lanzamiento ──
 const CAMPOS_TXT = { nombre: "Nombre del creativo", campana: "Campaña", copy: "Texto del anuncio", titulo: "Titular", link: "Landing" };
@@ -696,7 +702,7 @@ function marco(contenido, titulo) {
   return `<div class="app">
   <aside id="lado">
     <div class="msel"><button class="marca" onclick="abrirMarcas(event)"><i>${esc(nombre[0] || "R").toUpperCase()}</i><span>${esc(nombre)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mlist" hidden></div></div>
-    <div>${enOrden("top", ["home", "winrate", "n:perf", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], winrate: ["🎯", "Win rate"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
+    <div>${enOrden("top", ["home", "winrate", "n:perf", "r:tendencia", "salud", "optimizador", "leaderboard", "temas"]).filter(k => k !== "n:perf" || est.nm).filter(k => !EQUIPO() || (k !== "salud" && k !== "optimizador")).map(k => navArr("top", k, ...({ home: ["🏠", "Home"], "n:perf": ["🏷️", "Naming (resumen)"], winrate: ["🎯", "Win rate"], "r:tendencia": ["📅", "Tendencia semanal"], salud: ["🩺", "Salud de la cuenta"], optimizador: ["🧮", "Optimizador"], leaderboard: ["🏅", "Leaderboard"], temas: ["💬", "Temas de mensaje"] }[k]))).join("")}</div>
     ${enOrden("grp", ["rep", "pat", "nm"]).map(g => bloqueGrupo(g)).join("")}
     ${grupo("cta", "Cuenta", `<button class="nav" onclick="ajustes()"><span class="e">⚙️</span>Ajustes</button>
     ${navBtn("embudo", "🧲", "Embudo de la tienda")}`)}
@@ -849,7 +855,7 @@ function cierreDiario(dias, be) {
   const gan = x => x.spend ? x.value / be - x.spend : null, mg = x => x.value ? gan(x) / x.value : null;
   const hayLpv = d.some(x => x.lpv), hayAds = d.some(x => x.ads != null);
   const filas = [
-    ["Gasto", x => fmtM(x.spend)], ["Facturación", x => fmtM(x.value)],
+    ["Gasto", x => fmtG(x.spend)], ["Facturación", x => fmtM(x.value)],
     ["ROAS", x => { const r = div(x.value, x.spend); return r == null ? "—" : `<b style="color:${r >= be ? "#16a34a" : "#dc2626"}">${fmtN(r, 2)}</b>`; }],
     ["Ganancia estimada", x => { const g = gan(x); return g == null ? "—" : `<span style="color:${g >= 0 ? "#16a34a" : "#dc2626"}">${fmtM(g)}</span>`; }, "Facturación ÷ break-even − gasto. Lo que deja después de pagar la publicidad, con el margen que dice el break-even."],
     ["% margen", x => { const m = mg(x); return m == null ? "—" : `<span style="color:${m >= 0 ? "#16a34a" : "#dc2626"}">${fmtN(m * 100, 1)} %</span>`; }],
@@ -883,11 +889,11 @@ function cajasHome(fs, t) {
     ["Muy malos", "#dc2626", x => x.spend >= umbral && (x.roas || 0) < be * 0.7],
     ["Regulares", "#ca8a04", x => x.spend >= umbral], ["En prueba", "#8b5cf6", () => true]];
   const usados = new Set(), carp = cs.map(([n, col, f]) => { const l = fs.filter(x => !usados.has(x.id) && f(x)); l.forEach(x => usados.add(x.id)); return Object.assign(sumar(l), { n, col, cant: l.length }); });
-  const tipG = (titulo, g, extra) => `<div class="tt">${esc(titulo)}</div>` + tipFila("Gasto", fmtM(g.spend)) + tipFila("Parte del gasto", fmtN(g.spend / total * 100, 1) + " %") + tipFila("ROAS", METRICAS.roas.f(g.roas)) +
+  const tipG = (titulo, g, extra) => `<div class="tt">${esc(titulo)}</div>` + tipFila("Gasto", fmtG(g.spend)) + tipFila("Parte del gasto", fmtN(g.spend / total * 100, 1) + " %") + tipFila("ROAS", METRICAS.roas.f(g.roas)) +
     tipFila("Compras", fmtN(g.purchases, 0)) + tipFila("CPA", fmtM(g.cpa)) + tipFila("CTR (enlace)", pct(g.ctr_link)) + tipFila("CPM", fmtM(g.cpm)) + (extra || "");
   const plata = `<div class="box"><h3>Dónde está la plata</h3><p class="desc" style="margin:-4px 0 10px;font-size:12.5px">Cada creativo va a su carpeta por cómo rindió en este período: winner o muy malo desde ${fmtM(umbral)} gastados; abajo de eso, en prueba.</p>
     <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:10px">${carp.filter(c => c.spend > 0).map(c => `<div data-tip="${esc(tipG(c.n, c, tipFila("Creativos", c.cant)))}" style="background:${c.col};width:${c.spend / total * 100}%;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;padding-left:6px">${c.spend / total >= .08 ? fmtN(c.spend / total * 100, 0) + "%" : ""}</div>`).join("")}</div>
-    <table><thead><tr><th>Carpeta</th><th class="num">Gasto</th><th class="num">Parte</th><th class="num">ROAS</th></tr></thead><tbody>${carp.map(c => `<tr data-tip="${esc(tipG(c.n, c, tipFila("Creativos", c.cant)))}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.col};margin-right:7px"></i>${c.n} <span style="color:var(--sub);font-size:12px">${c.cant}</span></td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.spend / total * 100, 0)}%</td><td class="num" style="font-weight:600;${roasCol(c.roas)}">${c.roas == null ? "—" : fmtN(c.roas, 2)}</td></tr>`).join("")}</tbody></table></div>`;
+    <table><thead><tr><th>Carpeta</th><th class="num">Gasto</th><th class="num">Parte</th><th class="num">ROAS</th></tr></thead><tbody>${carp.map(c => `<tr data-tip="${esc(tipG(c.n, c, tipFila("Creativos", c.cant)))}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.col};margin-right:7px"></i>${c.n} <span style="color:var(--sub);font-size:12px">${c.cant}</span></td><td class="num">${fmtG(c.spend)}</td><td class="num">${fmtN(c.spend / total * 100, 0)}%</td><td class="num" style="font-weight:600;${roasCol(c.roas)}">${c.roas == null ? "—" : fmtN(c.roas, 2)}</td></tr>`).join("")}</tbody></table></div>`;
   // Del clic a la compra
   const pasos = [["Clics en el enlace", t.clicks, "por clic"], ["Vistas de la landing", t.lpv, "por visita"], ["Carritos", t.atc, "por carrito"], ["Pagos iniciados", t.ic, "por pago"], ["Compras", t.purchases, "CPA"]].filter(p => p[1] > 0);
   const embudo = `<div class="box"><h3>Del clic a la compra</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">${fmtN(t.impressions, 0)} impresiones · CPM ${fmtM(t.cpm)}. Cuánto pasa de un paso al otro y cuánto cuesta cada uno.</p>
@@ -903,14 +909,14 @@ function cajasHome(fs, t) {
     <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;letter-spacing:-.02em">${fmtN(tp.spend / total * 100, 0)}%</b><span style="color:var(--sub)">del gasto</span></div>
     <div style="height:8px;border-radius:5px;background:#e4e4e7;margin:8px 0 12px"><div style="height:8px;border-radius:5px;background:#6366f1;width:${Math.min(100, tp.spend / total * 100)}%"></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px"><div>Prospectan<br><b style="color:var(--txt);font-size:14px">${pros.length} (${pros.filter(x => x.activos > 0).length} activos)</b></div><div>ROAS<br><b style="font-size:14px;${roasCol(tp.roas)}">${tp.roas == null ? "—" : fmtN(tp.roas, 2)}</b></div><div>Costo por carrito<br><b style="color:var(--txt);font-size:14px">${fmtM(tp.costo_atc)}</b></div></div>
-    ${pros.slice(0, 4).map(x => barraH(x.nombre, x.spend, pros[0].spend, fmtM(x.spend), `ROAS ${x.roas == null ? "—" : fmtN(x.roas, 2)} · frecuencia ${fmtN(x.frecuencia, 2)}`, `detalleId(${esc(JSON.stringify(x.id))})`,
+    ${pros.slice(0, 4).map(x => barraH(x.nombre, x.spend, pros[0].spend, fmtG(x.spend), `ROAS ${x.roas == null ? "—" : fmtN(x.roas, 2)} · frecuencia ${fmtN(x.frecuencia, 2)}`, `detalleId(${esc(JSON.stringify(x.id))})`,
       tipG(x.nombre, x, tipFila("Frecuencia", fmtN(x.frecuencia, 2)) + tipFila("Hook rate", pct(x.hook_rate)) + tipFila("Costo por carrito", fmtM(x.costo_atc)) + `<div class="tn">Clic para abrir el creativo</div>`))).join("") || `<div class="vacio">Ningún creativo prospectando con ese gasto.</div>`}</div>`;
   // Ángulos
   const clave = fs.some(x => x.tags?.angulo) ? "angulo" : "tema_mensaje";
   const ang = agruparPor(fs, x => x.tags?.[clave]).filter(g => g.clave !== "(sin etiqueta)").sort((a, b) => b.spend - a.spend).slice(0, 6);
   const angs = `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${clave === "angulo" ? "Ángulos" : "Temas de mensaje"}</h3><a href="javascript:void 0" onclick="ir('${PATRONES[clave] ? "p:" + clave : "temas"}')" style="font-size:12.5px">Ver todos</a></div>
     <p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Los motivos de compra con más gasto en este período (los etiqueta la IA).</p>
-    ${ang.length ? ang.map(g => barraH(g.clave, g.spend, ang[0].spend, fmtM(g.spend), `ROAS ${g.roas == null ? "—" : fmtN(g.roas, 2)} · ${fmtN(g.purchases, 0)} compras · ${g.n} creativo${g.n === 1 ? "" : "s"}`, null,
+    ${ang.length ? ang.map(g => barraH(g.clave, g.spend, ang[0].spend, fmtG(g.spend), `ROAS ${g.roas == null ? "—" : fmtN(g.roas, 2)} · ${fmtN(g.purchases, 0)} compras · ${g.n} creativo${g.n === 1 ? "" : "s"}`, null,
       tipG(g.clave, g, tipFila("Creativos", g.n) + tipFila("Acierto", fmtN(g.acierto * 100, 0) + " %") + tipFila("Frecuencia", fmtN(g.frecuencia, 2))))).join("") : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}</div>`;
   return `<div class="grid2 g11">${plata}${embudo}</div><div class="grid2 g11">${prosp}${angs}</div>`;
 }
@@ -942,7 +948,7 @@ function pantallaHome() {
   const atajos = ["mejores", "activos", "lanzamientos", "hooks", "frecuencia", "clics", "copies"];
   return `<h1>Home</h1><p class="desc">${PRESETS[est.preset]} de un vistazo.</p>${avisos()}
     <div class="filtros">${selectorPeriodo()}</div>
-    <div class="hero">${hk("Gasto total", "#6366f1", fmtM(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
+    <div class="hero">${hk("Gasto total", "#6366f1", fmtG(t.spend), "spend", false, spark(d => d.spend, "#6366f1"))}${hk("Facturación", "#0ea5e9", fmtM(t.value), "value", false, spark(d => d.value, "#0ea5e9"))}${hkRoas}${hk("Compras", "#f59e0b", fmtN(t.purchases, 0), "purchases", false, spark(d => d.purchases, "#f59e0b"))}</div>
     <div class="tira">${tc("CPA", fmtM(t.cpa), "cpa", true)}${tc("Costo por carrito", fmtM(t.costo_atc ?? div(t.spend, t.atc)), "costo_atc", true)}${tc("CTR (enlace)", pct(t.ctr_link), "ctr_link")}${tc("CPM", fmtM(t.cpm), "cpm", true)}${tc("Creativos lanzados", lanzados.length, null, false, `${fs.length} con gasto en el período`)}${tc("AOV (ticket promedio)", fmtM(t.aov), "aov")}${(() => { const f7 = derivar(est.cache.last_7d?.filas || []).filter(x => est.formatos.includes(x.formato)), ok = f7.filter(x => ["ACEPTABLE", "WINNER", "MEGA"].includes(nivel(x))).length, w = f7.filter(x => ["WINNER", "MEGA"].includes(nivel(x))).length; return tc("Hit rate · 7 días", f7.length ? fmtN(ok / f7.length * 100, 1) + " %" : "—", null, false, `<a href="#" onclick="ir('winrate');return false" style="color:inherit">${ok} aceptables · ${w} winners</a>`); })()}</div>
     ${(() => { const D = est.datos?.diaria || [], [d0, h0] = rangoPeriodo(), sel = D.filter(x => { const t = +new Date(x.d + "T12:00:00-03:00"); return t >= d0 - 864e5 && t < h0; }); return cierreDiario(sel.length >= 7 ? sel : D.slice(-14), be); })()}
     <div class="grid2 g11">
@@ -953,7 +959,7 @@ function pantallaHome() {
     <div class="grid2 g11">
       <div class="box"><h3>CPM por día</h3><p class="desc" style="margin:-4px 0 6px;font-size:12.5px">Cuánto cuesta mostrar el anuncio 1.000 veces. Si sube y el ROAS no, la cuenta se está saturando.</p>${grafDia(dias, nP, cpmD, "linea", fmtM)}</div>
       <div class="box"><h3>El creativo de más gasto</h3>${top ? `<div class="fila" onclick='detalleId(${JSON.stringify(top.id)})'><img class="mini" src="${esc(top.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(top.nombre)}</span></div>
-        <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi">Gasto<b>${fmtM(top.spend)}</b><small>${delta(top.spend, top.prev?.spend)}</small></div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi">Gasto<b>${fmtG(top.spend)}</b><small>${delta(top.spend, top.prev?.spend)}</small></div>
         <div class="kpi ${sombra("roas", top.roas, [])}">ROAS<b>${METRICAS.roas.f(top.roas)}</b><small>${top.prev ? delta(top.roas, div(top.prev.value, top.prev.spend)) : ""}</small></div></div>
         ${sugerencia(top) ? `<div class="sugerencia">💡 ${sugerencia(top)}</div>` : ""}
         <p style="margin:12px 0 0"><button class="btn" onclick="ir('leaderboard')">Ver el Leaderboard →</button></p>` : `<div class="vacio">Sin gasto en el período.</div>`}</div>
@@ -961,7 +967,7 @@ function pantallaHome() {
     <h2>Temas de mensaje que estás probando</h2><p class="desc">Lo agrupa la IA mirando cada creativo. Hit rate = creativos aceptables o más.</p>
     ${temas.length ? `<div class="grid3">${temas.map(g => `<div class="box" style="cursor:pointer" onclick="ir('temas')"><h3>${esc(g.clave)}</h3>
       <div class="v" style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.acierto * 100, 0)} % de hit rate · ${g.wins || 0} winners</div>
-      <div style="display:flex;gap:16px;margin-top:8px"><span>Gasto <b>${fmtM(g.spend)}</b></span><span class="${sombra("roas", g.roas, [])}" style="border-radius:6px;padding:0 6px">ROAS <b>${METRICAS.roas.f(g.roas)}</b></span></div></div>`).join("")}</div>`
+      <div style="display:flex;gap:16px;margin-top:8px"><span>Gasto <b>${fmtG(g.spend)}</b></span><span class="${sombra("roas", g.roas, [])}" style="border-radius:6px;padding:0 6px">ROAS <b>${METRICAS.roas.f(g.roas)}</b></span></div></div>`).join("")}</div>`
       : `<div class="vacio">Las etiquetas de la IA aparecen después de la primera actualización.</div>`}
     <h2>Tus reportes</h2><div class="atajos">${[...enOrden("rep", Object.keys(REPORTES).filter(k => k !== "tendencia")).filter(k => !ocultos().includes("r:" + k)).map(k => ["r:" + k, REPORTES[k].e, REPORTES[k].t, REPORTES[k].d]), ...(est.nm ? [["n:perf", "🏷️", "Naming", "Ranking, cortes y cruce"]] : []), ["winrate", "🎯", "Win rate", "Mega, winners, aceptables y promesas"], ["salud", "🩺", "Salud de la cuenta", "¿Abrimos público nuevo o quemamos el mismo?"], ["embudo", "🧲", "Embudo de la tienda", "Dónde se cae después del clic"]].slice(0, 12).map(([id, e, t, d]) => `<div class="atajo" onclick="ir('${id}')"><div class="ic">${e}</div><div><b>${esc(t)}</b><span class="d">${esc(d || "")}</span></div><span class="fl">›</span></div>`).join("")}</div>`;
 }
@@ -978,13 +984,13 @@ function pantallaLeaderboard() {
   const antes = fs.filter(x => x.prev).sort((a, b) => b.prev.spend - a.prev.spend).map(x => x.id);
   const premio = (m, t) => { const x = fs.filter(f => f[m] != null && f.impressions >= 1000).sort((a, b) => b[m] - a[m])[0]; return x ? `<div class="box"><h3>${t}</h3><div class="fila" onclick='detalleId(${JSON.stringify(x.id)})'><img class="mini" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(x.nombre)}</span><span class="v">${METRICAS[m].f(x[m])}</span></div></div>` : ""; };
   const tarjetaMov = x => `<div class="box" style="cursor:pointer" onclick='detalleId(${JSON.stringify(x.id)})'><div class="fila" style="border:0;padding-top:0"><img class="mini" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(x.nombre)}</span></div>
-    <div style="display:flex;gap:18px;font-size:12.5px;color:var(--sub)"><span>Gasto<br><b style="color:var(--txt);font-size:14px">${fmtM(x.spend)}</b> ${delta(x.spend, x.prev.spend)}</span><span>ROAS<br><b style="color:var(--txt);font-size:14px">${METRICAS.roas.f(x.roas)}</b> ${delta(x.roas, div(x.prev.value, x.prev.spend))}</span></div></div>`;
+    <div style="display:flex;gap:18px;font-size:12.5px;color:var(--sub)"><span>Gasto<br><b style="color:var(--txt);font-size:14px">${fmtG(x.spend)}</b> ${delta(x.spend, x.prev.spend)}</span><span>ROAS<br><b style="color:var(--txt);font-size:14px">${METRICAS.roas.f(x.roas)}</b> ${delta(x.roas, div(x.prev.value, x.prev.spend))}</span></div></div>`;
   const semanasDe = x => { if (!x.lanzado) return ["—", ""]; const w = Math.max(1, Math.ceil((Date.now() - new Date(x.lanzado)) / (7 * 864e5))); return [w > 6 ? "6+" : w, w === 1 ? "semana" : "semanas"]; };
   const fila = (x, i) => { const pa = antes.indexOf(x.id), mv = pa < 0 ? `<small style="color:#2563eb">nuevo</small>` : pa > i ? `<small class="sube">↑ ${pa - i}</small>` : pa < i ? `<small class="cae">↓ ${i - pa}</small>` : `<small style="color:#a1a1aa">→</small>`;
     const [w, wt] = semanasDe(x), pr = x.prev ? div(x.prev.value, x.prev.spend) : null;
     return `<div class="lbfila" onclick='detalleId(${JSON.stringify(x.id)})'><div class="pos">${i + 1}${mv}</div><img loading="lazy" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'">
       <div class="nom"><b title="${esc(x.nombre)}">${esc(x.nombre)}</b><small>${x.ads} anuncio${x.ads === 1 ? "" : "s"}</small><em>${fmtN(x.purchases, 0)} compras · CPA ${fmtM(x.cpa)}${x.activos ? "" : " · pausado"}</em></div>
-      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtM(x.spend)}<div class="d">${x.prev && !parcial() ? delta(x.spend, x.prev.spend) : ""}</div></div>
+      <div class="c sem">${w}<small>${wt}</small></div><div class="c">${fmtG(x.spend)}<div class="d">${x.prev && !parcial() ? delta(x.spend, x.prev.spend) : ""}</div></div>
       <div class="c"><span class="${(x.roas || 0) >= be ? "" : "cae"}" style="font-size:14px;display:inline">${METRICAS.roas.f(x.roas)}</span><div class="d">${pr != null ? delta(x.roas, pr) : ""}</div></div></div>`; };
   return `<div class="lb"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>Leaderboard</h1>${selectorPeriodo()}</div>${avisos()}
     <h3 style="margin:22px 0 10px;font-size:14px">Ranking de creativos</h3>
@@ -997,9 +1003,9 @@ function pantallaLeaderboard() {
     <h2>Ranking de creativos</h2><div class="caja"><div class="scroll"><table><thead><tr><th>#</th><th>Creativo</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">CPA</th><th>Qué hacer</th></tr></thead><tbody>
     ${ranking.map((x, i) => { const pa = antes.indexOf(x.id), mv = pa < 0 ? `<span class="pill test">nuevo</span>` : pa > i ? `<span class="sube">▲${pa - i}</span>` : pa < i ? `<span class="cae">▼${i - pa}</span>` : "="; return `<tr><td><span class="rank">${i + 1}</span> <span class="mov">${mv}</span></td>
       <td><div class="crea" onclick='detalleId(${JSON.stringify(x.id)})'><img class="mini" loading="lazy" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="n">${esc(x.nombre)}</div><div class="s">${x.ads} anuncio${x.ads === 1 ? "" : "s"} <span class="pill ${x.estado[1]}">${x.estado[0]}</span></div></div></div></td>
-      <td class="num">${fmtM(x.spend)}</td><td class="num ${sombra("roas", x.roas, [])}">${METRICAS.roas.f(x.roas)}</td><td class="num">${fmtM(x.cpa)}</td><td class="texto" style="font-size:12.5px;color:#3f3f46">${sugerencia(x) || ""}</td></tr>`; }).join("")}
+      <td class="num">${fmtG(x.spend)}</td><td class="num ${sombra("roas", x.roas, [])}">${METRICAS.roas.f(x.roas)}</td><td class="num">${fmtM(x.cpa)}</td><td class="texto" style="font-size:12.5px;color:#3f3f46">${sugerencia(x) || ""}</td></tr>`; }).join("")}
     </tbody></table></div></div>
-    ${pausados.length ? `<h2>Pausados hace poco</h2><p class="desc">Gastaron en los ${n} días anteriores y en este período no.</p><div class="box">${pausados.slice(0, 12).map(x => `<div class="fila"><img class="mini" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(x.nombre)}</span><span class="v">gastó ${fmtM(x.spend)} · ROAS ${METRICAS.roas.f(div(x.value, x.spend))}</span></div>`).join("")}</div>` : ""}`;
+    ${pausados.length ? `<h2>Pausados hace poco</h2><p class="desc">Gastaron en los ${n} días anteriores y en este período no.</p><div class="box">${pausados.slice(0, 12).map(x => `<div class="fila"><img class="mini" src="${esc(x.mini)}" onerror="this.style.visibility='hidden'"><span class="n">${esc(x.nombre)}</span><span class="v">gastó ${fmtG(x.spend)} · ROAS ${METRICAS.roas.f(div(x.value, x.spend))}</span></div>`).join("")}</div>` : ""}`;
 }
 
 // ── Optimizador (solo recomienda: Radar lee, no toca la cuenta) ─────
@@ -1037,7 +1043,7 @@ function pantallaOptimizador() {
   } else if (tab === "campanas") {
     cuerpo = `<div class="caja"><div class="scroll"><table><thead><tr><th>Campaña</th><th class="num">Presupuesto</th><th class="num">Gasto 6 d</th><th class="num">Compras</th><th class="num">ROAS</th><th class="num">× BEP</th><th>Últimos 6 días</th><th>Qué hacer</th></tr></thead><tbody>
       ${o.campanas.map(c => `<tr><td><div class="n" style="font-weight:500;max-width:340px;overflow:hidden;text-overflow:ellipsis">${esc(c.nombre)}</div><div class="s" style="font-size:11.5px;color:var(--sub)">${c.estado === "ACTIVE" ? "Activa" : "Pausada"} · ${c.nAds} anuncio${c.nAds === 1 ? "" : "s"} prendido${c.nAds === 1 ? "" : "s"}</div></td>
-        <td class="num">${c.ppto ? fmtM(c.ppto) + "/día" : "ABO"}</td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.comp, 0)}</td><td class="num">${METRICAS.roas.f(c.roas)}</td><td class="num ${xbClase(c.xb)}">${xbF(c.xb)}</td>
+        <td class="num">${c.ppto ? fmtM(c.ppto) + "/día" : "ABO"}</td><td class="num">${fmtG(c.spend)}</td><td class="num">${fmtN(c.comp, 0)}</td><td class="num">${METRICAS.roas.f(c.roas)}</td><td class="num ${xbClase(c.xb)}">${xbF(c.xb)}</td>
         <td><span class="chispa">${c.serie.map(v => `<i class="${v == null ? "" : v >= 1 ? "b" : "m"}" style="height:${v == null ? 3 : Math.max(3, Math.min(22, v * 11))}px" title="${v == null ? "sin gasto" : fmtN(v, 2) + "× bep"}"></i>`).join("")}</span></td>
         <td><span class="que ${c.que.startsWith("Escalar") ? "escala" : c.que.startsWith("Cortar") ? "corta" : c.que === "Bien" ? "aguanta" : ""}">${esc(c.que)}</span><div class="por">${esc(c.porque)}</div></td></tr>`).join("")}
     </tbody></table></div></div>`;
@@ -1049,13 +1055,13 @@ function pantallaOptimizador() {
         <td><span class="que ${a.veredicto === "Se apagó mal" ? "escala" : a.veredicto.startsWith("Dudoso") ? "aguanta" : ""}">${esc(a.veredicto)}</span>${a.veredicto === "Se apagó mal" ? `<div class="por">Volvé a prenderlo o duplicalo en una campaña nueva.</div>` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No hay apagados con señal para juzgar.</div>`}`;
   } else if (tab === "nuevos") {
     cuerpo = `<p class="nota">Creativos lanzados en los últimos 7 días y en qué andan.</p>${o.nuevos.length ? `<div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>Lanzado</th><th>Campaña</th><th class="num">Gasto</th><th class="num">Compras</th><th class="num">ROAS</th><th>Estado</th></tr></thead><tbody>
-      ${o.nuevos.map(n => `<tr><td><div class="crea"><img class="mini" src="${esc(n.mini)}" onerror="this.style.visibility='hidden'"><div class="n">${esc(n.nombre)}</div></div></td><td>${fecha(n.creado)}</td><td class="por">${esc(n.campana)}</td><td class="num">${n.spend ? fmtM(n.spend) : "Sin gasto"}</td><td class="num">${n.comp}</td><td class="num">${METRICAS.roas.f(n.roas)}</td><td>${esc(n.que)}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No se lanzó nada en los últimos 7 días.</div>`}`;
+      ${o.nuevos.map(n => `<tr><td><div class="crea"><img class="mini" src="${esc(n.mini)}" onerror="this.style.visibility='hidden'"><div class="n">${esc(n.nombre)}</div></div></td><td>${fecha(n.creado)}</td><td class="por">${esc(n.campana)}</td><td class="num">${n.spend ? fmtG(n.spend) : "Sin gasto"}</td><td class="num">${n.comp}</td><td class="num">${METRICAS.roas.f(n.roas)}</td><td>${esc(n.que)}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No se lanzó nada en los últimos 7 días.</div>`}`;
   } else if (tab === "escala") {
     const t = o.tendencia, est_ = t.r7 == null ? "sin datos" : t.r7 / be > 1.15 && t.r4 >= t.r7 * 0.9 ? "estable arriba: se puede escalar lo que pase su vara" : t.r7 >= be ? "justo arriba: escalar de a poco (20 % por día)" : "abajo del equilibrio: no escalar, primero cortar lo que pierde";
     cuerpo = `<div class="kpis"><div class="kpi">ROAS 4 días<b>${METRICAS.roas.f(t.r4)}</b></div><div class="kpi ${xbClase(t.r7 == null ? null : t.r7 / be)}">ROAS 7 días<b>${METRICAS.roas.f(t.r7)}</b><small>contra ${fmtN(be, 2)}</small></div><div class="kpi">ROAS 14 días<b>${METRICAS.roas.f(t.r14)}</b></div><div class="kpi">Gasta por día<b>${fmtM(t.gastoDia)}</b></div></div>
       <p class="nota">Semana contra la anterior: gasto ${t.dGasto == null ? "—" : (t.dGasto >= 0 ? "+" : "") + fmtN(t.dGasto * 100, 0) + " %"} · compras ${t.dComp == null ? "—" : (t.dComp >= 0 ? "+" : "") + fmtN(t.dComp * 100, 0) + " %"} · ROAS ${t.dRoas == null ? "—" : (t.dRoas >= 0 ? "+" : "") + fmtN(t.dRoas * 100, 1) + " %"}. <b>Cuenta ${est_}.</b></p>
       <h2>Videos que se bancaron el gasto</h2><p class="nota">Gastaron 3 veces el CPA de equilibrio en 7 días con ROAS 1,3× el breakeven o más: son los candidatos para duplicar en una campaña de escala.</p>
-      ${o.bancaron.length ? `<div class="box">${o.bancaron.map(b => `<div class="fila"><span class="n">${esc(b.nombre)}</span><span class="v">${fmtM(b.spend)} · ROAS ${fmtN(b.roas, 2)} · ${b.comp} compras</span></div>`).join("")}</div>` : `<div class="vacio">Ninguno todavía.</div>`}
+      ${o.bancaron.length ? `<div class="box">${o.bancaron.map(b => `<div class="fila"><span class="n">${esc(b.nombre)}</span><span class="v">${fmtG(b.spend)} · ROAS ${fmtN(b.roas, 2)} · ${b.comp} compras</span></div>`).join("")}</div>` : `<div class="vacio">Ninguno todavía.</div>`}
       ${o.enCamino.length ? `<p class="nota"><b>En camino</b> (rinden pero les falta gasto): ${o.enCamino.map(esc).join(", ")}</p>` : ""}`;
   } else if (tab === "plan") {
     const p = o.plan, total = Math.max(20, Math.round(p.lanzados90 / 3));
@@ -1068,7 +1074,7 @@ function pantallaOptimizador() {
       ${l.map(x => `<tr><td class="texto" style="max-width:380px;word-break:break-all">${esc(x.nombre)}</td><td class="num">${fmtM(x.spend7)}</td><td class="num">${x.comp7}</td><td class="num ${xbClase(x.xb7)}">${xbF(x.xb7)}</td><td class="num">${xbF(x.xbAnt)} ${x.xb7 != null && x.xbAnt ? delta(x.xb7, x.xbAnt) : ""}</td><td class="num">${fmtM(x.spend30)}</td><td class="num ${xbClase(x.xb30)}">${xbF(x.xb30)}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">Sin datos.</div>`}`;
     const nb = { baja: "Baja · gente nueva", media: "Media", alta: "Alta · cierre" };
     cuerpo = `<h2 style="margin-top:0">Embudo por frecuencia (7 días)</h2><p class="nota">Frecuencia diaria de cada anuncio cada día: baja (menos de 1,3) = gente nueva · media (1,3 a 1,7) · alta (más de 1,7) = los que ya vieron, para cerrar. Lo alto tiene que gastar menos y rendir más.</p>
-      <div class="kpis">${o.frecuencia.map(f => `<div class="kpi ${xbClase(f.xb)}">${nb[f.banda]}<b>${fmtN(f.share * 100, 1)} %</b><small>del gasto (${fmtM(f.spend)}) · ${xbF(f.xb)} el breakeven</small></div>`).join("")}</div>
+      <div class="kpis">${o.frecuencia.map(f => `<div class="kpi ${xbClase(f.xb)}">${nb[f.banda]}<b>${fmtN(f.share * 100, 1)} %</b><small>del gasto (${fmtG(f.spend)}) · ${xbF(f.xb)} el breakeven</small></div>`).join("")}</div>
       ${tabla("Fanpages (quién publica el anuncio)", o.fanpages, "Fanpage")}${tabla("Landings y listicles", o.landings, "Página de destino")}`;
   }
   return cab + cuerpo;
@@ -1118,9 +1124,9 @@ function verGrupo(i) {
   $("#hoja").innerHTML = `<button class="btn cerrar" onclick="$('#panel').classList.remove('on')">✕</button><h2>${esc(g.clave)}</h2>
     <div style="color:var(--sub);font-size:12.5px">${g.n} creativo${g.n === 1 ? "" : "s"} · ${fmtN(g.share * 100, 0)} % del gasto · ${fmtN(g.acierto * 100, 0)} % de acierto</div>
     <div class="kpis">${["spend", "roas", "purchases", "cpa", "ctr_link", "hook_rate"].map(m => `<div class="kpi ${m === "roas" ? sombra(m, g[m], []) : ""}">${METRICAS[m].n}<b>${METRICAS[m].f(g[m])}</b></div>`).join("")}</div>
-    <div class="box">${g.items.map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})' data-tip="${esc(`<div class="tt">${esc(x.nombre)}</div>` + tipFila("Gasto", fmtM(x.spend)) + tipFila("ROAS", METRICAS.roas.f(x.roas)) + tipFila("Compras", fmtN(x.purchases, 0)) + tipFila("CPA", fmtM(x.cpa)) + tipFila("Frecuencia", fmtN(x.frecuencia, 2)) + tipFila("CPM", fmtM(x.cpm)) + tipFila("Hook rate", pct(x.hook_rate)) + tipFila("CTR (enlace)", pct(x.ctr_link)))}"><img class="mini" src="${esc(x.mini)}" onerror="this.removeAttribute('src')">
+    <div class="box">${g.items.map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})' data-tip="${esc(`<div class="tt">${esc(x.nombre)}</div>` + tipFila("Gasto", fmtG(x.spend)) + tipFila("ROAS", METRICAS.roas.f(x.roas)) + tipFila("Compras", fmtN(x.purchases, 0)) + tipFila("CPA", fmtM(x.cpa)) + tipFila("Frecuencia", fmtN(x.frecuencia, 2)) + tipFila("CPM", fmtM(x.cpm)) + tipFila("Hook rate", pct(x.hook_rate)) + tipFila("CTR (enlace)", pct(x.ctr_link)))}"><img class="mini" src="${esc(x.mini)}" onerror="this.removeAttribute('src')">
       <div style="flex:1;min-width:0"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${esc(x.nombre)}</div><div style="font-size:12px;color:var(--sub)">${fmtN(x.purchases, 0)} compras · frecuencia ${x.frecuencia == null ? "—" : fmtN(x.frecuencia, 2)}</div></div>
-      <span class="v"><b style="color:var(--txt)">${fmtM(x.spend)}</b><br><span class="${(x.roas || 0) >= (est.conexion?.breakEven || 2) ? "sube" : "cae"}">${METRICAS.roas.f(x.roas)}</span></span></div>`).join("")}</div>`;
+      <span class="v"><b style="color:var(--txt)">${fmtG(x.spend)}</b><br><span class="${(x.roas || 0) >= (est.conexion?.breakEven || 2) ? "sube" : "cae"}">${METRICAS.roas.f(x.roas)}</span></span></div>`).join("")}</div>`;
   $("#panel").classList.add("on");
 }
 
@@ -1131,7 +1137,7 @@ function pantallaTemas() {
   // Matriz tema × tipo de pieza: dónde todavía no probaste
   const temas = grupos.filter(g => g.clave !== "(sin etiqueta)").slice(0, 8).map(g => g.clave);
   const piezas = agruparPor(fs, x => x.tags?.tipo_pieza).filter(g => g.clave !== "(sin etiqueta)").sort((a, b) => b.spend - a.spend).slice(0, 6).map(g => g.clave);
-  const celda = (t, p) => { const l = fs.filter(x => x.tags?.tema_mensaje === t && x.tags?.tipo_pieza === p); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtM(s.spend)}</span></td>`; };
+  const celda = (t, p) => { const l = fs.filter(x => x.tags?.tema_mensaje === t && x.tags?.tipo_pieza === p); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtG(s.spend)}</span></td>`; };
   return `<h1>💬 Temas de mensaje</h1><p class="desc">El problema o la promesa de cada creativo, según la IA. Cuánto gastás en cada tema y cuál vende.</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>${tablaGrupos(grupos, "Tema", ["spend", "roas", "purchases", "cpa", "ctr_link", "hook_rate"], total)}
     ${temas.length && piezas.length ? `<h2>Tema × tipo de pieza</h2><p class="desc">ROAS de cada combinación. Las que dicen "sin probar" son ideas para la próxima tanda.</p>
@@ -1203,7 +1209,7 @@ function pantallaNaming(slot) {
   const otro = slot === "formato" ? "angulo" : "formato";
   const filasM = grupos.filter(g => g.clave !== "(sin dato)").slice(0, 8).map(g => g.clave);
   const cols = agruparPor(fs, x => nmTxt(otro, x.nm?.c?.[otro])).filter(g => g.clave !== "(sin dato)").sort((a, b) => b.spend - a.spend).slice(0, 6).map(g => g.clave);
-  const celda = (a, b) => { const l = fs.filter(x => nmTxt(slot, x.nm?.c?.[slot]) === a && nmTxt(otro, x.nm?.c?.[otro]) === b); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtM(s.spend)}</span></td>`; };
+  const celda = (a, b) => { const l = fs.filter(x => nmTxt(slot, x.nm?.c?.[slot]) === a && nmTxt(otro, x.nm?.c?.[otro]) === b); if (!l.length) return `<td style="color:#a1a1aa">sin probar</td>`; const s = sumar(l); return `<td class="${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}<br><span class="mas">${l.length} · ${fmtG(s.spend)}</span></td>`; };
   return `<h1>${NM_EMOJI[slot] || "🏷️"} ${esc(nmNombre(slot))}</h1>
     <p class="desc">Corte por el naming de ${esc(est.nm.marca)}: ${porNombre} creativos con el nombre bien puesto${ia ? ` y ${porIA} clasificados por la IA con los mismos códigos` : ""}. Hit rate = creativos aceptables o más; winners = WINNER o MEGA.</p>${avisos()}
     <div class="filtros">${chipsFiltro()}${hayFam ? `<span class="chip ${leer("nmfam", {})[slot] ? "filt" : ""}" onclick="togFam('${slot}')">Sumar por familia</span>` : ""}</div>
@@ -1218,7 +1224,7 @@ function pantallaNamingControl(fs) {
   const tot = fs.reduce((s, x) => s + x.spend, 0) || 1, pc = l => fmtN(l.reduce((s, x) => s + x.spend, 0) / tot * 100, 0) + " %";
   const lista = l => `<div class="box">${l.slice(0, 120).map(x => `<div class="fila" onclick='detalleId(${JSON.stringify(x.id)})'><img class="mini" src="${esc(x.mini)}" onerror="this.removeAttribute('src')">
     <div style="flex:1;min-width:0"><div class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${esc(x.nombre)}</div><div style="font-size:12px;color:var(--sub)">${esc((x.nm?.err || []).join(" · ") || "Sin naming: lo clasificó la IA")}</div></div>
-    <span class="v"><b style="color:var(--txt)">${fmtM(x.spend)}</b></span></div>`).join("")}</div>`;
+    <span class="v"><b style="color:var(--txt)">${fmtG(x.spend)}</b></span></div>`).join("")}</div>`;
   return `<h1>✅ Control de naming</h1><p class="desc">Qué parte del gasto tiene el nombre del anuncio bien puesto (MARCA_PRODUCTO_TIPO_BATCH_AWARENESS_PERSONA_ÁNGULO_FORMATO_STRATEGIST_EDITOR_CREADORA_GUION_vN). Lo que no, lo completa la IA, pero creadora, guion y batch solo salen del nombre.</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>
     <div class="kpis"><div class="kpi verde1">Bien nombrados<b>${g.nombre.length}</b><small>${pc(g.nombre)} del gasto</small></div>
@@ -1237,6 +1243,7 @@ function umb() { return Object.assign({}, UMB_DEF, leer("umbral_" + MARCA, {}));
 // ROAS mínimo de cada nivel: si no se escribió uno, sale del break-even (aceptable = BE · winner y mega = BE × 1,2)
 function roasNiv(u) { const be = est.conexion?.breakEven || 2; u = u || umb(); const w = u.rW || be * (u.x || 1.2); return { a: u.rA || be, w, m: u.rM || w }; }
 function nivel(f) {
+  if (EQUIPO()) return f.niv || null;
   const u = umb(), R = roasNiv(u), r = f.roas || 0, s = f.spend || 0;
   if (s >= u.mega && r >= R.m) return "MEGA";
   if (s >= u.win && r >= R.w) return "WINNER";
@@ -1287,7 +1294,7 @@ function pantallaNamingPerf(fs) {
       <polyline fill="none" stroke="#16a34a" stroke-width="2" points="${ks.map((k, i) => x(i) + "," + yH(lz[k].a / lz[k].n)).join(" ")}"/>${ks.map((k, i) => `<circle cx="${x(i)}" cy="${yH(lz[k].a / lz[k].n)}" r="4" fill="#16a34a"/><text x="${x(i)}" y="${yH(lz[k].a / lz[k].n) - 8}" text-anchor="middle" fill="#16a34a" font-weight="600">${fmtN(lz[k].a / lz[k].n * 100, 0)}%</text>`).join("")}</svg></div>` : "";
   const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano"), sS = sin.reduce((s, f) => s + f.spend, 0);
   return `<h1>📊 Performance del naming</h1><p class="desc">Métricas clave, hit rate por mes y qué hacer esta semana, sacado del naming de ${esc(est.nm.marca)}.</p>${avisos()}<div class="filtros">${chipsFiltro()}</div>
-    <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <div class="kpis k4">${[["Gasto", fmtG(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
 <!--C-->
     <h2>Qué hacer esta semana</h2><p class="desc">Sale solo del naming y de los niveles de ganador.</p><div class="caja" style="padding:6px 18px"><ol style="line-height:1.6">${accionesNaming(fs).map(x => `<li style="margin:8px 0">${x}</li>`).join("") || "<li>Sin datos suficientes.</li>"}</ol></div>
     ${sin.length ? `<h2>Sin naming bien puesto</h2><p class="desc">${sin.length} creativos (${fmtN(t.spend ? sS / t.spend * 100 : 0, 0)} % del gasto). Ángulo, persona, formato y awareness los completa la IA; creadora, guion y batch se pierden. Lista completa en <a href="#" onclick="ir('n:control');return false">Control de naming</a>.</p>` : ""}`;
@@ -1303,7 +1310,7 @@ function accionesNaming(fs) {
   for (const a of angs.slice(0, 3)) for (const fm of fmts.slice(0, 4)) if (!prob.has(a.clave + "|" + fm)) h.push(`${a.clave} × ${fm}`);
   if (h.length) out.push(`<b>Llenar huecos:</b> ${esc(h.slice(0, 4).join(" · "))}.<br><span class="mas">Ángulos que ganan en los formatos que mejor ROAS dan en la cuenta, que todavía no se probaron.</span>`);
   const prom = fs.filter(f => nivel(f) === "PROMESA").sort((a, b) => b.roas - a.roas).slice(0, 3);
-  if (prom.length) out.push(`<b>Confirmar promesas:</b> ${prom.map(f => `<a href="#" onclick='detalleId(${JSON.stringify(f.id)});return false'>${esc(f.nombre.slice(0, 50))}</a> (ROAS ${METRICAS.roas.f(f.roas)} con ${fmtM(f.spend)})`).join(", ")}.<br><span class="mas">Buen ROAS con poco gasto: darles presupuesto para ver si escalan.</span>`);
+  if (prom.length) out.push(`<b>Confirmar promesas:</b> ${prom.map(f => `<a href="#" onclick='detalleId(${JSON.stringify(f.id)});return false'>${esc(f.nombre.slice(0, 50))}</a> (ROAS ${METRICAS.roas.f(f.roas)} con ${fmtG(f.spend)})`).join(", ")}.<br><span class="mas">Buen ROAS con poco gasto: darles presupuesto para ver si escalan.</span>`);
   if (est.nm.codigos.awareness) { const aw = g("awareness").sort((a, b) => b.spend - a.spend), S = aw.reduce((s, x) => s + x.spend, 0), vac = Object.keys(est.nm.codigos.awareness).filter(k => !est.nm.codigos.awareness[k].alias_de && !est.nm.codigos.awareness[k].oculto && !aw.some(x => x.clave === k));
     if ((aw[0] && S && aw[0].spend / S > .6) || vac.length) out.push(`<b>Abrir awareness:</b> ${aw[0] && S ? `${fmtN(aw[0].spend / S * 100, 0)} % del gasto le habla a ${esc(nmTxt("awareness", aw[0].clave))}` : ""}${vac.length ? `${aw[0] ? "; " : ""}sin anuncios en ${esc(vac.join(", "))}` : ""}.<br><span class="mas">Las marcas se estancan hablándole siempre al mismo nivel: el próximo batch prueba el que falta.</span>`); }
   const sin = fs.filter(f => f.nm && f.nm.src !== "nombre" && f.nm.src !== "mano");
@@ -1370,7 +1377,7 @@ function tarjetaCorte(fs, slot) {
   return `<div class="caja" style="padding:12px 0 4px"><div style="padding:0 14px 6px;font-weight:600">Por ${esc(nmNombre(slot).toLowerCase())}</div><div class="scroll"><table><thead><tr><th>${esc(nmNombre(slot))}</th><th></th><th class="num">Gasto</th><th class="num">Creat.</th><th class="num">Winners</th><th class="num">Hit rate</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th></tr></thead><tbody>
   ${gs.slice(0, 12).map((g, i) => g.vacia ? `<tr><td><b>${esc(g.clave)}</b> <span class="mas">${esc(est.nm.codigos[slot]?.[g.clave]?.d || "")}</span></td><td></td><td colspan="7" style="color:#a1a1aa">sin anuncios en esta etapa: probarla</td></tr>`
     : `<tr style="cursor:pointer" onclick="verCorte('${slot}',${i})"><td title="${esc(nmTxt(slot, g.clave))}"><b>${esc(g.clave === "NA" ? "(sin dato)" : g.clave)}</b> <span class="mas">${esc((est.nm.codigos[slot]?.[g.clave]?.d || "").slice(0, 38))}</span></td><td><div class="barrita" style="width:70px"><i style="width:${Math.max(3, g.spend / max * 100)}%;background:${g.clave === "NA" ? "#d4d4d8" : col}"></i></div></td>
-      <td class="num">${fmtM(g.spend)}</td><td class="num">${g.n}</td><td class="num">${g.wins || 0}</td><td class="num">${fmtN(g.acierto * 100, 0)} %</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td><td class="num">${fmtN(g.purchases, 0)}</td><td class="num">${fmtM(g.cpa)}</td></tr>`).join("")}</tbody></table></div></div>`;
+      <td class="num">${fmtG(g.spend)}</td><td class="num">${g.n}</td><td class="num">${g.wins || 0}</td><td class="num">${fmtN(g.acierto * 100, 0)} %</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td><td class="num">${fmtN(g.purchases, 0)}</td><td class="num">${fmtM(g.cpa)}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 function verCorte(slot, i) { const g = window._cortes[slot][i]; window._grupos = [Object.assign({}, g, { clave: nmTxt(slot, g.clave) })]; verGrupo(0); }
 function pantallaNamingPrincipal(fs) {
@@ -1378,7 +1385,7 @@ function pantallaNamingPrincipal(fs) {
   const cortes = ["angulo", "formato", "persona", "awareness", "creadora"].filter(k => nmSlots().includes(k));
   return `<h1>🏷️ Naming</h1><p class="desc">El reporte de naming de ${esc(est.nm.marca)} adentro del Radar: ranking, cortes por cada campo del nombre, cruce y qué hacer. ${sin.length ? `${sin.length} de ${fs.length} creativos no tienen el naming puesto: sus campos los completa la IA (<a href="#" onclick="ir('n:control');return false">ver cuáles</a>).` : ""}</p>${avisos()}
     <div class="filtros">${chipsFiltro()}</div>
-    <div class="kpis k4">${[["Gasto", fmtM(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <div class="kpis k4">${[["Gasto", fmtG(t.spend)], ["Facturación", fmtM(t.value)], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)], ["CPA", fmtM(t.cpa)], ["AOV (ticket promedio)", fmtM(t.aov)], ["CTR", pct(t.ctr_link)], ["Clic → compra", pct(t.conv_clic)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     <h2>Ranking de creativos</h2>${despues(pantallaNamingRanking(fs))}
     <h2>Cortes por naming</h2><p class="desc">Gasto, winners y hit rate por cada código. Tocá una fila para ver los creativos. Todos los campos tienen su pantalla en el menú.</p>
     <div class="grid2 g11">${cortes.map(k => tarjetaCorte(fs, k)).join("")}</div>
@@ -1416,7 +1423,7 @@ function pantallaEmbudo() {
     <div class="kpis">${[["Clic → compra", pct(t.conv_clic)], ["Landing → compra", t.lpv ? fmtN(t.purchases / t.lpv * 100, 2) + " %" : "—"], ["Carrito → compra", t.atc ? fmtN(t.purchases / t.atc * 100, 1) + " %" : "—"], ["AOV (ticket promedio)", fmtM(t.aov)], ["ROAS", METRICAS.roas.f(t.roas)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     <h2>Por landing</h2><p class="desc">La misma cuenta, separada por la página a la que manda cada anuncio.</p>
     <div class="caja"><div class="scroll"><table><thead><tr><th>Landing</th><th class="num">Gasto</th><th class="num">Clic → visita</th><th class="num">Visita → carrito</th><th class="num">Visita → compra</th><th class="num">ROAS</th></tr></thead><tbody>
-    ${porLanding.map(g => `<tr><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(g.clave)}">${esc(g.clave.replace(/^https?:\/\/(www\.)?/, ""))}</td><td class="num">${fmtM(g.spend)}</td><td class="num">${g.lpvR == null ? "—" : fmtN(g.lpvR * 100, 0) + " %"}</td><td class="num">${g.atcR == null ? "—" : fmtN(g.atcR * 100, 1) + " %"}</td><td class="num">${g.compR == null ? "—" : fmtN(g.compR * 100, 2) + " %"}</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td></tr>`).join("")}</tbody></table></div></div>
+    ${porLanding.map(g => `<tr><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(g.clave)}">${esc(g.clave.replace(/^https?:\/\/(www\.)?/, ""))}</td><td class="num">${fmtG(g.spend)}</td><td class="num">${g.lpvR == null ? "—" : fmtN(g.lpvR * 100, 0) + " %"}</td><td class="num">${g.atcR == null ? "—" : fmtN(g.atcR * 100, 1) + " %"}</td><td class="num">${g.compR == null ? "—" : fmtN(g.compR * 100, 2) + " %"}</td><td class="num ${(g.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(g.roas)}</td></tr>`).join("")}</tbody></table></div></div>
     <p class="desc" style="margin-top:12px">Para ver lo que el píxel no ve (visitas desde otros lados, clientes nuevos contra recurrentes, abandono real de carrito) hay que conectar la tienda: Shopify o Tiendanube.</p>`;
 }
 
@@ -1433,11 +1440,11 @@ function pantallaNiveles(fs) {
     <div class="filtros">${chipsFiltro()}</div>
 <!--C-->
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${N.map(tab).join("")}</div>
-    <div class="kpis k4">${[["Creativos", fmtN(l.length, 0)], ["Gasto", fmtM(t.spend) + `<small style="display:block;font-size:12px;color:#9a9a9a;font-weight:400">${fmtN(t.spend / tot * 100, 0)} % del total</small>`], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
+    <div class="kpis k4">${[["Creativos", fmtN(l.length, 0)], ["Gasto", fmtG(t.spend) + `<small style="display:block;font-size:12px;color:#9a9a9a;font-weight:400">${fmtN(t.spend / tot * 100, 0)} % del total</small>`], ["ROAS", METRICAS.roas.f(t.roas)], ["Compras", fmtN(t.purchases, 0)]].map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("")}</div>
     ${est.nm && l.length ? `<div class="caja" style="padding:12px 16px;font-size:13px;line-height:1.9;margin-bottom:14px"><b>Qué tienen en común</b><br>Ángulo: ${comun("angulo") || "—"}<br>Formato: ${comun("formato") || "—"}<br>Persona: ${comun("persona") || "—"}${nmSlots().includes("creadora") && comun("creadora") ? `<br>Creadora: ${comun("creadora")}` : ""}</div>` : ""}
     ${l.length ? `<div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>${est.nm ? "Naming" : "Tema"}</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">Frecuencia</th><th class="num">Hook rate</th><th class="num">CTR</th><th>Estado</th></tr></thead><tbody>
     ${l.map((f, i) => `<tr style="cursor:pointer" onclick="detalle(${i})"><td><div class="crea texto" style="max-width:320px"><img class="mini" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span></div></td>
-      <td style="font-size:12px;color:var(--sub);max-width:200px">${esc(nmc(f))}</td><td class="num">${fmtM(f.spend)}</td><td class="num ${(f.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(f.roas)}</td><td class="num">${fmtN(f.purchases, 0)}</td><td class="num">${fmtM(f.cpa)}</td>
+      <td style="font-size:12px;color:var(--sub);max-width:200px">${esc(nmc(f))}</td><td class="num">${fmtG(f.spend)}</td><td class="num ${(f.roas || 0) >= be ? "sube" : "cae"}">${METRICAS.roas.f(f.roas)}</td><td class="num">${fmtN(f.purchases, 0)}</td><td class="num">${fmtM(f.cpa)}</td>
       <td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${pct(f.hook_rate)}</td><td class="num">${pct(f.ctr_link)}</td><td>${f.activos > 0 ? `<span class="chipe">activo</span>` : `<span class="chipe r">pausado</span>`}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="vacio">No hay creativos en este nivel con los filtros y el período elegidos.</div>`}`;
 }
 
@@ -1625,7 +1632,7 @@ function pantallaSalud() {
     ${kpi(hayRt ? "Frecuencia de prospección · 7 días" : "Frecuencia · 7 días", fF7 == null ? "—" : fmtN(fF7, 2), dlt(fF7, fF7a, true), colF(fF7, [2, 2.5, 3]), hayRt ? "Campañas que no son de retargeting (por el nombre), con el alcance deduplicado de Meta." : "Impresiones / personas alcanzadas en 7 días, deduplicado por Meta. La cuenta casi no tiene retargeting: todo es prospección.")}
     ${kpi(hayRt ? "Frecuencia de prospección · 3 días" : "Frecuencia · 3 días", fF3 == null ? "—" : fmtN(fF3, 2), fF3a ? delta(fF3, fF3a, true) + " vs. 3 días anteriores" : "alerta temprana", colF(fF3, [1.6, 2, 2.5]))}
     ${kpi("Alcance nuevo de la semana", incr == null ? "—" : fmtN(incr * 100, 0) + " %", "no los habíamos alcanzado la semana anterior", incr == null ? "gris" : incr >= .5 ? "verde" : incr >= .35 ? "amarillo" : incr >= .2 ? "naranja" : "rojo", "(alcance 14 días − alcance semana anterior) / alcance esta semana. No es «gente que nunca conoció la marca», es gente que no vimos la semana pasada.")}
-    ${segs.length ? kpi("Gasto en público nuevo", fmtN((segs.find(x => x.seg === "prospecting")?.spend || 0) / (segs.reduce((s, y) => s + y.spend, 0) || 1) * 100, 0) + " %", "segmentos de Advantage+", "gris", segs.map(x => (SEG[x.seg] || x.seg) + ": " + fmtM(x.spend) + " · ROAS " + fmtN(x.spend ? x.val / x.spend : 0, 2)).join("<br>"))
+    ${segs.length ? kpi("Gasto en público nuevo", fmtN((segs.find(x => x.seg === "prospecting")?.spend || 0) / (segs.reduce((s, y) => s + y.spend, 0) || 1) * 100, 0) + " %", "segmentos de Advantage+", "gris", segs.map(x => (SEG[x.seg] || x.seg) + ": " + fmtG(x.spend) + " · ROAS " + fmtN(x.spend ? x.val / x.spend : 0, 2)).join("<br>"))
       : hayRt ? kpi("Frecuencia de retargeting · 7 días", fmtN(freqDe(R.d7), 2), `${fmtN(R.d7.spend / (t7.spend || 1) * 100, 0)} % del gasto · tolera más`, "gris")
       : kpi("Personas alcanzadas · 7 días", fmtN(t7.reach, 0), dlt(t7.reach, t7a?.reach), "gris", "Alcance deduplicado de la semana.")}
   </div>
@@ -1649,7 +1656,7 @@ function pantallaSalud() {
 
   ${camps.length ? `<h2>Frecuencia por campaña (30 días)</h2><p class="desc">Dónde se está repitiendo más. Ordenado por gasto.</p>
   <div class="caja"><div class="scroll"><table><thead><tr><th>Campaña</th><th class="num">Gasto</th><th class="num">Personas</th><th class="num">Frecuencia</th><th class="num">ROAS</th><th class="num">CPA</th></tr></thead><tbody>
-  ${camps.map(c => { const fr = c.reach ? c.imp / c.reach : null; return `<tr><td style="max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.n)}">${esc(c.n)}${c.rt ? ` <span class="chipe">retargeting</span>` : ""}</td><td class="num">${fmtM(c.spend)}</td><td class="num">${fmtN(c.reach, 0)}</td><td class="num"><b style="color:${COL[colF(fr, [3, 5, 8])]}">${fr == null ? "—" : fmtN(fr, 1)}</b></td><td class="num ${c.spend && c.val / c.spend >= be ? "sube" : "cae"}">${c.spend ? fmtN(c.val / c.spend, 2) + "×" : "—"}</td><td class="num">${fmtM(c.comp ? c.spend / c.comp : null)}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}
+  ${camps.map(c => { const fr = c.reach ? c.imp / c.reach : null; return `<tr><td style="max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.n)}">${esc(c.n)}${c.rt ? ` <span class="chipe">retargeting</span>` : ""}</td><td class="num">${fmtG(c.spend)}</td><td class="num">${fmtN(c.reach, 0)}</td><td class="num"><b style="color:${COL[colF(fr, [3, 5, 8])]}">${fr == null ? "—" : fmtN(fr, 1)}</b></td><td class="num ${c.spend && c.val / c.spend >= be ? "sube" : "cae"}">${c.spend ? fmtN(c.val / c.spend, 2) + "×" : "—"}</td><td class="num">${fmtM(c.comp ? c.spend / c.comp : null)}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}
 
   <h2>Creativos y gasto por frecuencia (7 días)</h2><p class="desc">Barra gris = % de creativos evaluables · barra negra = % del gasto. Si hay muchos creativos de baja frecuencia pero poca plata, no les falta cantidad: les falta poder ganar presupuesto.</p>
   <div class="caja"><div class="scroll"><table><thead><tr><th>Frecuencia</th><th>Creativos</th><th>Gasto</th><th class="num">Anuncios</th><th class="num">Gasto</th><th class="num">ROAS</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead><tbody>
@@ -1673,7 +1680,7 @@ function pantallaSalud() {
   <h2>Creativo por creativo</h2><p class="desc">Ordenado por gasto (impacto en la plata), no por frecuencia. Tocá uno para abrirlo.</p>
   <div class="caja"><div class="scroll"><table><thead><tr><th>Creativo</th><th>Estado</th><th class="num">Gasto</th><th class="num">Frecuencia</th><th class="num">ROAS</th><th class="num">Δ ROAS</th><th class="num">Δ CPA</th><th class="num">Δ CTR</th><th class="num">Compras</th><th>Qué hacer</th></tr></thead><tbody>
   ${tablaCre.map((f, i) => `<tr style="cursor:pointer" onclick="detalle(${i})"><td><div class="crea texto" style="max-width:300px"><img class="mini" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><span style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</span></div></td>
-    <td><span class="chipe" style="background:${COL[f._e[1]]}1a;color:${COL[f._e[1]]};white-space:nowrap">${esc(f._e[0])}</span></td><td class="num">${fmtM(f.spend)}</td><td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${METRICAS.roas.f(f.roas)}</td>
+    <td><span class="chipe" style="background:${COL[f._e[1]]}1a;color:${COL[f._e[1]]};white-space:nowrap">${esc(f._e[0])}</span></td><td class="num">${fmtG(f.spend)}</td><td class="num">${f.frecuencia == null ? "—" : fmtN(f.frecuencia, 2)}</td><td class="num">${METRICAS.roas.f(f.roas)}</td>
     ${["dRoas", "dCpa", "dCtr"].map(k => { const v = f._d?.[k]; return `<td class="num ${v == null ? "" : (k === "dCpa" ? v < 0 : v > 0) ? "sube" : "cae"}">${v == null ? "—" : (v > 0 ? "+" : "") + fmtN(v * 100, 0) + " %"}</td>`; }).join("")}
     <td class="num">${fmtN(f.purchases, 0)}</td><td style="font-size:12px;min-width:220px">${esc(f._e[2])}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
@@ -1769,7 +1776,7 @@ function semanas() {
     <p class="desc">Escaló = gastó más de ${fmtM(umbral)} (2 % del gasto de 90 días). Ganador = escaló y ROAS ≥ ${fmtN(be, 2)}. Últimas 12 semanas: <b>${tot.gan} ganadores de ${tot.n} lanzados (${fmtN(tot.gan / tot.n * 100, 0)} %)</b>.</p>
     <div class="caja"><div class="scroll"><table><thead><tr><th>Semana</th><th class="num">Lanzados</th><th class="num">Escalaron</th><th class="num">Ganadores</th><th class="num">Acierto</th><th class="num">Gasto</th><th class="num">ROAS</th><th>Mejor ganador</th></tr></thead><tbody>
     ${filas.map(f => `<tr><td>${fechaCorta(new Date(f.w).toISOString())}</td><td class="num">${f.n}</td><td class="num">${f.esc}</td><td class="num">${f.gan}</td>
-      <td class="num ${f.tasa >= .2 ? "verde3" : f.tasa >= .1 ? "verde1" : ""}">${fmtN(f.tasa * 100, 0)} %</td><td class="num">${fmtM(f.spend)}</td><td class="num ${sombra("roas", f.roas, [])}">${METRICAS.roas.f(f.roas)}</td>
+      <td class="num ${f.tasa >= .2 ? "verde3" : f.tasa >= .1 ? "verde1" : ""}">${fmtN(f.tasa * 100, 0)} %</td><td class="num">${fmtG(f.spend)}</td><td class="num ${sombra("roas", f.roas, [])}">${METRICAS.roas.f(f.roas)}</td>
       <td>${f.mejor ? esc(f.mejor.nombre) : "—"}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 function pantallaLanzamientos() {
@@ -1793,7 +1800,7 @@ function pantallaLanzamientos() {
     ${cerr[w] ? "" : l.map(([f, i]) => { const t = f.tags || {}, tp = [t.tipo_pieza, t.tema_mensaje].filter(Boolean), resto = Object.values(t).filter(v => typeof v === "string" && v).length - tp.length;
       return `<div class="lzr" onclick="detalle(${i})"><div class="c"><img loading="lazy" src="${esc(f.mini)}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><b title="${esc(f.nombre)}">${esc(f.nombre)}</b>
       <div class="s"><em><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</em>· Lanzado el ${fechaCorta(f.lanzado.slice(0, 10))}${tp.map(v => `<span class="tp" title="${esc(v)}">${esc(v)}</span>`).join("")}${resto > 0 ? `<span>+${resto}</span>` : ""}</div></div></div>
-      <div class="lg">${f.logros.map(([k, v]) => `<span class="${k}">${v}</span>`).join("")}</div><div class="num">${fmtM(f.spend)}</div><div class="num">${f.roas == null ? "0×" : fmtN(f.roas, 2).replace(/,?0+$/, "") + "×"}</div></div>`; }).join("")}`).join("");
+      <div class="lg">${f.logros.map(([k, v]) => `<span class="${k}">${v}</span>`).join("")}</div><div class="num">${fmtG(f.spend)}</div><div class="num">${f.roas == null ? "0×" : fmtN(f.roas, 2).replace(/,?0+$/, "") + "×"}</div></div>`; }).join("")}`).join("");
   const kt = (k, ic, n, l, sub) => `<button class="${tab === k ? "on" : ""}" onclick="est.lzTab='${k}';dibujar()"><span class="ic">${ic}</span><span><b>${n}</b> <span class="l">${l}</span><small>${sub}</small></span></button>`;
   return cab + `<div class="filtros"><span class="chip filt"><span class="rg">Objetivo</span> <b>ROAS ≥ ${fmtN(be, 2)}×, Gasto ≥ ${fmtM(umbral)}</b></span>${chipsFiltro().replace("📅", "").replace('<span class="chip" onclick="abrir(event,\'mper\')">', '<span class="chip" onclick="abrir(event,\'mper\')"><span class="rg">Lanzados</span>')}</div></div>
     <div class="caja g">
@@ -1818,7 +1825,7 @@ function grafSemanas(sem, be) {
   g += `<line x1="${L}" x2="${W - Rm}" y1="${yR(be)}" y2="${yR(be)}" stroke="#f59e0b" stroke-dasharray="5 4"/><text x="${W - Rm - 4}" y="${yR(be) - 5}" font-size="10.5" fill="#b45309" text-anchor="end">break-even ${fmtN(be, 2)}</text>`;
   const pts = sem.map((s, i) => s.roas == null ? null : [x(i), yR(s.roas), s.roas]).filter(Boolean);
   g += `<polyline points="${pts.map(q => q[0] + "," + q[1]).join(" ")}" fill="none" stroke="#ea580c" stroke-width="2.4"/>` + pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${q[2] >= be ? "#16a34a" : "#dc2626"}" stroke="#fff" stroke-width="1.5"/>`).join("");
-  g += sem.map((s, i) => `<rect class="hz" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" data-tip="${esc(`<div class="tt">Semana del ${fechaCorta(s.w)}${s.dias < 7 ? ` (${s.dias} días)` : ""}</div>` + tipFila("Gasto", fmtM(s.spend)) + tipFila("Facturación", fmtM(s.value)) + tipFila("ROAS", METRICAS.roas.f(s.roas)) + tipFila("Compras", fmtN(s.purchases, 0)) + tipFila("CPA", fmtM(s.cpa)))}"/>`).join("");
+  g += sem.map((s, i) => `<rect class="hz" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" data-tip="${esc(`<div class="tt">Semana del ${fechaCorta(s.w)}${s.dias < 7 ? ` (${s.dias} días)` : ""}</div>` + tipFila("Gasto", fmtG(s.spend)) + tipFila("Facturación", fmtM(s.value)) + tipFila("ROAS", METRICAS.roas.f(s.roas)) + tipFila("Compras", fmtN(s.purchases, 0)) + tipFila("CPA", fmtM(s.cpa)))}"/>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg>
     <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:6px"><span><i style="display:inline-block;width:12px;height:10px;background:#c7d2fe;border-radius:2px;margin-right:6px"></i>Barras: gasto de la semana (eje izquierdo, en pesos)</span><span><i style="display:inline-block;width:14px;height:3px;background:#ea580c;margin-right:6px;vertical-align:middle"></i>Línea: ROAS de la semana (eje derecho); punto verde = arriba del break-even, rojo = abajo</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #f59e0b;margin-right:6px;vertical-align:middle"></i>Break-even</span></div>`;
 }
@@ -1831,7 +1838,7 @@ function pantallaTendencia() {
   return `<h1>📅 Tendencia semanal</h1><p class="desc">Gasto, ROAS y CPA de toda la cuenta, semana a semana (últimos 90 días).</p>${avisos()}
     <div class="box"><h3>Gasto y ROAS por semana</h3><p class="desc" style="margin:-4px 0 8px;font-size:12.5px">Cada columna es una semana (de lunes a domingo). Pasá el mouse por arriba para ver los números.</p>${grafSemanas(sem, est.conexion?.breakEven || 2)}</div>
     <h2>Por semana</h2><div class="caja"><div class="scroll"><table><thead><tr><th>Semana del</th><th class="num">Días</th><th class="num">Gasto</th><th class="num">Facturación</th><th class="num">ROAS</th><th class="num">Compras</th><th class="num">CPA</th><th class="num">CTR</th><th class="num">CPM</th></tr></thead><tbody>
-    ${sem.slice().reverse().map((s, i, arr) => `<tr><td>${fechaCorta(s.w)}</td><td class="num">${s.dias}</td><td class="num">${fmtM(s.spend)} ${arr[i + 1] ? delta(s.spend, arr[i + 1].spend) : ""}</td><td class="num">${fmtM(s.value)}</td>
+    ${sem.slice().reverse().map((s, i, arr) => `<tr><td>${fechaCorta(s.w)}</td><td class="num">${s.dias}</td><td class="num">${fmtG(s.spend)} ${arr[i + 1] ? delta(s.spend, arr[i + 1].spend) : ""}</td><td class="num">${fmtM(s.value)}</td>
       <td class="num ${sombra("roas", s.roas, [])}">${METRICAS.roas.f(s.roas)}</td><td class="num">${fmtN(s.purchases, 0)}</td><td class="num">${fmtM(s.cpa)}</td><td class="num">${pct(s.ctr_link)}</td><td class="num">${fmtM(s.cpm)}</td></tr>`).join("")}
     </tbody></table></div></div>`;
 }
@@ -1877,7 +1884,7 @@ function detalle(i, tab) {
   const fila = (n, v) => `<div class="mfila"><span>${n}</span><b>${v}</b></div>`;
   const ganador = (f.roas || 0) >= be && f.share >= 0.02;
   let panel = "";
-  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtM(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
+  if (on === "res") panel = `<div class="mtar"><div class="pad mgasto">Gasto<b>${fmtG(f.spend)}</b>${f.prev && !parcial() ? delta(f.spend, f.prev.spend) + " " + vsAntes(DIAS[P]) : parcial() ? "en lo que va del día" : ""}
       ${f.estado[0] === "Escalando" ? `<span class="chipe">↗ Escalando</span>` : f.estado[0] === "Bajando" ? `<span class="chipe r">↘ Bajando</span>` : f.estado[0] === "Testing" ? `<span class="chipe">✦ Nuevo</span>` : ""}${chipNivel(f)}</div>
       <div class="mgrid"><div>ROAS<b class="${(f.roas || 0) >= be ? "" : "cae"}">${METRICAS.roas.f(f.roas)} ${pr != null ? delta(f.roas, pr) : ""}</b></div><div>Lanzamiento<b>${haceTxt}</b></div>
       <div>Días al aire<b>${ds ?? "—"}</b></div><div>Estado<b><i class="punto ${f.activos ? "" : "off"}"></i>${f.activos ? "Activo" : "Pausado"}</b></div>
