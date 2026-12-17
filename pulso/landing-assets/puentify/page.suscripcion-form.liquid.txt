@@ -1,0 +1,3 @@
+{% layout 'checkout-suscripcion' %}
+<div data-mp-checkout></div>
+<script src="https://puentify.app/api/public/checkout/page.js" data-shop="{{ shop.permanent_domain }}" defer></script>
