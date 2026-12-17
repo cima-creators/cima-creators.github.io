@@ -1,0 +1,190 @@
+/* Pulso · carrito lateral de la landing, conectado a Shopify (14/12).
+   Lee el pack elegido (.pk.on: data-k/p/was/taza/renov) y el sabor del selector, se pinta igual que el
+   carrito de la maqueta (calco Grüns) y «Pagar seguro» agrega la variante al carrito de Shopify y va al checkout.
+   Reemplaza al carrito viejo de 1-2 cajas: los botones se clonan para soltarle los listeners viejos. */
+(function(){
+  var cr=document.getElementById('carrito'), fondo=document.getElementById('crFondo'); if(!cr||!fondo) return;
+  var $=function(i){return document.getElementById(i);};
+  var CDN='https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-';
+  var V={1:{original:68884389265658,chocolate:68884389298426},
+         2:{original:68884389331194,chocolate:68884389363962,mixto:68884389396730},
+         3:{original:68884389429498,chocolate:68884389462266,mixto:68884389495034},
+         4:{original:68884389527802,chocolate:68884389560570,mixto:68884389593338}};
+  var NOM={1:'Pote chico',2:'Comprá 1, llevás 2',3:'Comprá 2, llevás 4',4:'Comprá 3, llevás 6'}, CORTO={1:'15 tazas',2:'30 tazas',3:'60 tazas',4:'90 tazas'};
+  var TAZAS={1:15,2:30,3:60,4:90};
+  var REG={2:'Taza + caja del Club de regalo',3:'Taza, caja, tote bag y stickers de regalo',4:'2 tazas, caja, tote bag y stickers de regalo'};
+  var REG_PROP={2:'Taza Pulso · Caja del Club',3:'Taza Pulso · Caja del Club · Tote bag · Stickers',4:'2 tazas Pulso · Caja del Club · Tote bag · Stickers'};
+  var SUMA={1:'el doble de tazas por el mismo precio y 3 regalos',2:'la tote bag y los stickers',3:'una 2.ª taza para regalar'};
+  var FOTO={1:CDN+'img-pack-oficial-sel.webp',2:CDN+'img-pack-oficial-sel.webp',3:CDN+'img-pack-oficial-x2.webp',4:CDN+'img-pack-oficial-x3.webp'};
+  var FOTO_SABOR={chocolate:CDN+'img-sabores-frente-chocolate.jpg?width=400',mixto:CDN+'img-sabores-frente-mixto.jpg?width=400'};
+  var LINEA={original:'Sabor Original',chocolate:'Sabor Chocolate',mixto:'Mitad Original, mitad Chocolate'};
+  var plata=function(n){return '$'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
+  var vacio=false, abierto=false, focoPrevio=null, yendo=false;
+
+  // soltar los listeners del carrito viejo
+  ['crMenos','crMas','crUpBtn','crTacho','crEmpezar','crSeguir','crX','crPagar','crClubBtn'].forEach(function(id){
+    var n=$(id); if(n){ var c=n.cloneNode(true); n.parentNode.replaceChild(c,n); }
+  });
+  var fondoN=fondo.cloneNode(true); fondo.parentNode.replaceChild(fondoN,fondo); fondo=fondoN;
+
+  function pack(k){ return document.querySelector('.pk[data-k="'+k+'"]'); }
+  function kActual(){ var c=document.querySelector('.pk.on'); return c?c.dataset.k:'2'; }
+  function saborActual(){ var s='original'; try{ s=sabor; }catch(e){} return s; }
+  function elegirPack(k){ var c=pack(k); if(c&&!c.classList.contains('on')) c.click(); }
+
+
+  // ── barra de subida de pack (calco de la barra «te faltan $X» que mandó Nacho, con nuestros colores) ──
+  var SUBE_TXT={1:'el doble de tazas y 3 regalos',2:'30 tazas más + envío gratis en tu primera caja + la tote bag y los stickers de regalo',3:'30 tazas más + una 2.ª taza de regalo'};
+  var nb=function(s){ return s.replace(/ (\S+)$/,' $1'); };
+  (function(){
+    var st=document.createElement('style');
+    st.textContent=
+      '#carrito .cr-envio.cr-sube{background:#35261B;color:#F8F4EE;border-radius:16px;padding:16px 16px 14px;margin:16px 20px 12px!important;border-top:4px solid #B4633A;text-align:left}'+
+      '.cr-sube-top{display:flex;gap:12px;align-items:flex-start}'+
+      '.cr-sube-ico{flex:0 0 34px;height:34px;border-radius:10px;background:#B4633A;display:flex;align-items:center;justify-content:center}'+
+      '#carrito .cr-sube-tit{font:700 16px/1.3 var(--f-texto,system-ui)!important;margin:0!important;color:#F8F4EE!important;text-transform:none!important;letter-spacing:0!important}'+
+      '#carrito .cr-sube-tit em{font-style:normal;color:#F2B48C}'+
+      '#carrito .cr-sube-env{font-size:13px!important;margin:4px 0 0!important;color:#d9c6b2!important;text-transform:none!important;letter-spacing:0!important}#carrito .cr-sube-env b{color:#F8F4EE;text-transform:none!important;letter-spacing:0!important;font-weight:700}'+
+      '.cr-sube-barra{position:relative;height:8px;border-radius:99px;background:rgba(248,244,238,.18);margin:22px 6px 30px}'+
+      '.cr-sube-barra i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#B4633A;transition:width .6s cubic-bezier(.2,.7,.2,1)}'+
+      '.cr-sube-pt{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#5a4636;border:2px solid #F8F4EE}'+
+      '.cr-sube-pt.ok{background:#B4633A}'+
+      '.cr-sube-pt span{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px var(--f-texto,system-ui);color:#d9c6b2}'+
+      '.cr-sube-pt:last-child span{left:auto;right:-6px;transform:none}'+
+      '#carrito .cr-sube-btn{display:block!important;width:100%!important;border:0!important;border-radius:999px!important;background:#F8F4EE!important;color:#35261B!important;-webkit-text-fill-color:#35261B!important;font:700 15px var(--f-texto,system-ui)!important;letter-spacing:0!important;text-transform:none!important;padding:13px!important;cursor:pointer;opacity:1!important;text-indent:0!important;transition:transform .2s,background .2s}'+
+      '#carrito .cr-sube-btn:hover{background:#fff!important;transform:translateY(-1px)}'+
+      '.cr-sube-btn:active{transform:scale(.98)}';
+    document.head.appendChild(st);
+  })();
+  function sube(k,now){
+    var box=cr.querySelector('.cr-envio'); if(!box) return;
+    box.classList.add('cr-sube');
+    // 16/12 Nacho: va abajo de todo lo que ya se lleva, después de «¿Necesitás factura A?»
+    var fac=$('crCuit'); if(fac&&fac.nextSibling!==box) fac.parentNode.insertBefore(box,fac.nextSibling);
+    if(fac){ fac.hidden=true; fac.style.display='none'; } /* 16/12 Nacho: sin «¿Necesitás factura A?», distrae */
+    var stp=cr.querySelector('.cr-step'); if(stp){ stp.hidden=true; stp.style.display='none'; } /* 16/12 Nacho: sin el − 30 tazas +, queda solo el botón de la barra */
+    var top=+pack('4').dataset.p, p3=+pack('3').dataset.p, sig=pack(String(+k+1));
+    var tit, btn='';
+    if(sig){
+      var d=+sig.dataset.p-now;
+      tit=d>0 ? 'Te faltan <em>'+plata(d)+'</em> y te llevás <em>'+nb(SUBE_TXT[k])+'</em>'
+              : 'Por el mismo precio te llevás <em>'+nb(SUBE_TXT[k])+'</em>';
+      btn='<button type="button" class="cr-sube-btn" id="crSubeBtn">'+(d>0?'Quiero sumar '+(TAZAS[+k+1]-TAZAS[k])+' tazas'+(k==='2'?' y envío gratis':'')+' por '+plata(d):'Pasarme a 30 tazas')+'</button>';
+    } else {
+      tit='Tenés el pack más completo: <em>90 tazas y 7 regalos</em>';
+    }
+    var w=Math.min(100,Math.round(now/top*100)), x3=Math.round(p3/top*100);
+    box.innerHTML=
+      '<div class="cr-sube-top"><span class="cr-sube-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.4-3.3-5.5-4.2-5.5-1.6C6.5 8 9.6 8 12 8zm0 0c1.4-3.3 5.5-4.2 5.5-1.6C17.5 8 14.4 8 12 8z"/></svg></span>'+
+      '<div><p class="cr-sube-tit" id="crEnvioTxt">'+tit+'</p><p class="cr-sube-env">Con 60 o 90 tazas, tu <b>primera caja viaja gratis</b>.</p></div></div>'+
+      '<div class="cr-sube-barra" role="img" aria-label="Pack elegido: '+TAZAS[k]+' tazas"><i style="width:'+w+'%"></i>'+
+      '<span class="cr-sube-pt'+(now>=p3?' ok':'')+'" style="left:'+x3+'%"><span>60 tazas</span></span>'+
+      '<span class="cr-sube-pt'+(now>=top?' ok':'')+'" style="left:100%"><span>90 tazas</span></span></div>'+btn;
+    var b=$('crSubeBtn');
+    if(b) b.addEventListener('click',function(){ elegirPack(String(+kActual()+1)); pintar(); try{ $('crSubNow').focus({preventScroll:true}); }catch(e){} });
+  }
+  function pintar(){
+    var k=kActual(), c=pack(k); if(!c) return;
+    var s=saborActual(); if(k==='1'&&s==='mixto') s='original';
+    var now=+c.dataset.p, was=+c.dataset.was||0, ren=+c.dataset.renov||now, off=was>now?Math.floor((1-now/was)*100+1e-9):0;
+    $('crTitulo').textContent='Tu carrito ('+(vacio?0:1)+')';
+    $('crLleno').hidden=vacio; $('crVacio').hidden=!vacio; $('crPie').hidden=vacio;
+    if(vacio){ $('crEmpezar').textContent='Empezar con 30 tazas — '+plata(+pack('2').dataset.p); return; }
+    $('crDesc').hidden=!off; $('crDesc').textContent='Precio de lanzamiento aplicado';
+    $('crDiv').hidden=true; $('crDiv').style.display='none'; /* 16/12 Nacho: sin «Llega cada 28 días» arriba */
+    $('crDet').textContent=NOM[k]+' · '+TAZAS[k]+' tazas';
+    $('crSabor').textContent=LINEA[s];
+    var f=FOTO_SABOR[s]||FOTO[k]; if($('crFotoImg').getAttribute('src')!==f) $('crFotoImg').src=f;
+    $('crFotoImg').alt='Pulso Café + Adaptógenos · '+NOM[k];
+    $('crNow').textContent=plata(now); $('crWas').textContent=was?plata(was):''; $('crWas').hidden=!was;
+    $('crTaza').textContent='$'+c.dataset.taza+' por taza';
+    $('crAhorro').hidden=!off; $('crAhorroTxt').textContent='Ahorrás '+plata(was-now);
+    var rg=$('crRegalo'); rg.hidden=!REG[k]; if(REG[k]) rg.lastChild.textContent=REG[k];
+    $('crSorpresa').hidden=true;
+    $('crCant').textContent=CORTO[k];
+    $('crMenos').disabled=k==='1'; $('crMas').disabled=k==='4';
+    $('crMenos').setAttribute('aria-label','Pack más chico'); $('crMas').setAttribute('aria-label','Pack más grande');
+    $('crClub').hidden=true;
+    // 16/12 Nacho: barra «te faltan $X y te llevás…» arriba del carrito + botón de un click (reemplaza al bloque crUp)
+    $('crUp').hidden=true;
+    // 17/12 Nacho: un «−» al lado del tacho para volver al pack anterior sin vaciar el carrito
+    var tacho=$('crTacho'), menos=$('crBajaPack');
+    if(tacho&&!menos){ menos=document.createElement('button'); menos.type='button'; menos.id='crBajaPack'; menos.className='cr-baja';
+      menos.innerHTML='<span aria-hidden="true">−</span>'; tacho.parentNode.insertBefore(menos,tacho);
+      menos.addEventListener('click',function(){ var kk=+kActual(); if(kk>1){ elegirPack(String(kk-1)); pintar(); } });
+      var st=document.createElement('style'); st.textContent='#carrito .cr-baja{width:34px;height:34px;border-radius:50%;border:1px solid #e8dbc6;background:#fffdfa;color:#35261B;font:400 22px/1 var(--f-texto,system-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-right:6px}#carrito .cr-baja:hover{background:#f8efe3}#carrito .cr-baja[hidden]{display:none}'; document.head.appendChild(st); }
+    if(menos){ menos.hidden=(k==='1'); menos.setAttribute('aria-label','Volver a '+CORTO[+k-1]); menos.title='Volver a '+CORTO[+k-1]; }
+    sube(k,now);
+    $('crOff').hidden=!off; $('crOff').textContent=off+'% OFF';
+    $('crSubWas').textContent=was?plata(was):''; $('crSubWas').hidden=!was;
+    $('crSubNow').textContent=plata(now);
+    $('crRen').textContent='Hoy pagás '+plata(now)+' + envío según tu zona. Después, '+plata(ren)+' + envío cada 28 días. Cancelás con un clic.';
+    $('crConf3').querySelector('span').textContent='Pausás o cancelás';
+    $('crCupo').hidden=false;
+    $('crPagar').setAttribute('href','/checkout');
+  }
+
+  function focables(){ return [].filter.call(cr.querySelectorAll('button,a[href],summary,input'),function(x){return !x.disabled&&x.offsetParent!==null;}); }
+  function abrir(){
+    vacio=false; pintar();
+    if(abierto) return; abierto=true; focoPrevio=document.activeElement;
+    var barra=window.innerWidth-document.documentElement.clientWidth; if(barra>0) document.body.style.paddingRight=barra+'px';
+    document.documentElement.classList.add('cr-lock');
+    var cu=cr.querySelector('.cr-cuerpo'); if(cu) cu.scrollTop=0;
+    fondo.classList.add('on'); cr.classList.add('on'); cr.setAttribute('aria-hidden','false');
+    requestAnimationFrame(function(){ try{$('crX').focus({preventScroll:true});}catch(e){} });
+  }
+  function cerrar(){
+    if(!abierto) return; abierto=false;
+    fondo.classList.remove('on'); cr.classList.remove('on'); cr.setAttribute('aria-hidden','true');
+    document.documentElement.classList.remove('cr-lock'); document.body.style.paddingRight='';
+    if(focoPrevio&&focoPrevio.focus){ try{focoPrevio.focus({preventScroll:true});}catch(e){} }
+  }
+  function pagar(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
+    if(yendo) return; yendo=true;
+    var k=kActual(), s=saborActual(), g=V[k]||V[2], id=g[s]||g.original;
+    var b=$('crPagar'); b.classList.add('cargando'); b.setAttribute('aria-busy','true');
+    var props={'Landing':window.PULSO_D||'general'}; if(REG_PROP[k]) props['Regalos']=REG_PROP[k];
+    var attrs={'Landing':window.PULSO_D||'general'};
+    var cuit=$('crCuitIn'); if(cuit&&cuit.value&&!$('crCuitMsg').classList.contains('mal')) attrs['CUIT factura A']=cuit.value;
+    var mail=''; try{ mail=localStorage.getItem('pulso_mail')||''; }catch(x){}
+    // 17/12: la suscripción la cobra PUENTIFY (Mercado Pago, renovación cada 28 días): el botón va a su formulario
+    // de la tienda (/pages/suscripcion-form, lo dibuja puentify.app/api/public/checkout/page.js) con la variante elegida.
+    var q='variant_id='+id+'&freq_value=28&freq_type=days&quantity=1'+
+      '&image='+encodeURIComponent((FOTO[k]||'').split('?')[0])+'&title='+encodeURIComponent('Pulso Café + Adaptógenos · '+NOM[k]);
+    try{ if(window.fbq) fbq('track','InitiateCheckout',{content_name:NOM[k],value:+pack(k).dataset.p,currency:'ARS'}); }catch(x){}
+    location.href='/pages/suscripcion-form?'+q;
+    return;
+    var J={'Content-Type':'application/json','Accept':'application/json'};
+    fetch('/cart/clear.js',{method:'POST',headers:J})
+      .then(function(){ return fetch('/cart/add.js',{method:'POST',headers:J,body:JSON.stringify({items:[{id:id,quantity:1,properties:props}]})}); })
+      .then(function(r){ if(!r.ok) throw new Error('add'); return fetch('/cart/update.js',{method:'POST',headers:J,body:JSON.stringify({attributes:attrs})}); })
+      .then(function(){ location.href='/checkout'+(mail?'?checkout[email]='+encodeURIComponent(mail):''); })
+      .catch(function(){ location.href='/cart/'+id+':1'; });
+    setTimeout(function(){ yendo=false; b.classList.remove('cargando'); b.removeAttribute('aria-busy'); },8000);
+  }
+
+  $('crX').addEventListener('click',cerrar);
+  fondo.addEventListener('click',cerrar);
+  document.addEventListener('keydown',function(e){
+    if(!abierto) return;
+    if(e.key==='Escape'){ e.preventDefault(); cerrar(); return; }
+    if(e.key==='Tab'){ var f=focables(); if(!f.length) return; var a=f[0], z=f[f.length-1];
+      if(!cr.contains(document.activeElement)){ e.preventDefault(); a.focus(); }
+      else if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); }
+      else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } }
+  });
+  $('crMenos').addEventListener('click',function(){ elegirPack(String(+kActual()-1)); pintar(); });
+  $('crMas').addEventListener('click',function(){ elegirPack(String(+kActual()+1)); pintar(); });
+  $('crUpBtn').addEventListener('click',function(){ elegirPack(String(+kActual()+1)); pintar(); try{$('crSubNow').focus({preventScroll:true});}catch(e){} });
+  $('crTacho').addEventListener('click',function(){ vacio=true; pintar(); });
+  $('crEmpezar').addEventListener('click',function(){ vacio=false; elegirPack('2'); pintar(); });
+  $('crSeguir').addEventListener('click',cerrar);
+  $('crPagar').addEventListener('click',pagar);
+  // el widget manda: cada cambio de pack o sabor repinta (después del carrito viejo)
+  [].forEach.call(document.querySelectorAll('.pk,.sabor'),function(b){ b.addEventListener('click',function(){ if(abierto) setTimeout(pintar,0); }); });
+  // «Quiero empezar» abre el carrito con el pack y el sabor elegidos
+  var cta=$('ctaPack'); if(cta){ var c2=cta.cloneNode(true); cta.parentNode.replaceChild(c2,cta); c2.addEventListener('click',function(e){ e.preventDefault(); abrir(); }); }
+  window.abrirCarrito=abrir; window.cerrarCarrito=cerrar; window.pagarPulso=pagar;
+})();
