@@ -1,0 +1,42 @@
+{% layout none %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page.title }} · Pulso</title>
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Century Old Style";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Halyard Display";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-weight:300;font-display:swap}
+html,body{margin:0;max-width:100%;overflow-x:hidden;background:#f8f4ee}
+body{color:#35261b;font-family:"Halyard Display",Arial,sans-serif;font-weight:300;font-size:16px;line-height:1.6}
+.top{display:flex;justify-content:center;padding:18px 20px;background:#fffdfa;border-bottom:1px solid #e8dbc6}
+.top img{height:27px;width:auto;display:block}
+main{max-width:720px;margin:0 auto;padding:40px max(20px,env(safe-area-inset-right,0px)) 60px max(20px,env(safe-area-inset-left,0px))}
+.rot{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#b4633a;margin:0 0 8px}
+h1{font-family:"Century Old Style",Georgia,serif;font-weight:400;font-size:clamp(32px,6vw,44px);line-height:1.08;margin:0 0 28px;letter-spacing:-.01em}
+.cuerpo h2{font-family:"Century Old Style",Georgia,serif;font-weight:400;font-size:23px;line-height:1.2;margin:34px 0 10px;padding-top:22px;border-top:1px solid #e8dbc6}
+.cuerpo h2:first-child{border-top:0;padding-top:0;margin-top:0;font-size:26px;color:#b4633a}
+.cuerpo p{margin:0 0 12px}
+.cuerpo ul,.cuerpo ol{margin:0 0 12px;padding-left:22px}
+.cuerpo li{margin:0 0 8px}
+.cuerpo strong{font-weight:600;font-synthesis:weight}
+.cuerpo li::marker{color:#b4633a}
+.volver{display:inline-block;margin-top:34px;padding:14px 26px;border-radius:999px;background:#35261b;color:#f8f4ee;text-decoration:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+footer{text-align:center;padding:28px 20px;color:#795138;font-size:13px;background:#fffdfa;border-top:1px solid #e8dbc6}
+footer a{color:#b4633a}
+</style>
+{{ content_for_header }}
+</head>
+<body>
+<header class="top"><a href="/pages/pulso" aria-label="Pulso"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=300" width="48" height="27" alt="pulso"></a></header>
+<main>
+  <p class="rot">Club Pulso</p>
+  <h1>{{ page.title }}</h1>
+  <div class="cuerpo">{{ page.content }}</div>
+  <a class="volver" href="/pages/pulso">Volver a Pulso</a>
+</main>
+<footer>¿Dudas? Escribinos a <a href="mailto:hola@drinkpulso.com.ar">hola@drinkpulso.com.ar</a> · © 2026 Pulso — hecho en Argentina.</footer>
+</body>
+</html>
