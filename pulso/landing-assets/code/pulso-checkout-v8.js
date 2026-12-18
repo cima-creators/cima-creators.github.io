@@ -68,7 +68,7 @@
     var r=document.querySelector('[data-mp-checkout] .mpc-renewal'); if(!r) return;
     var m=(r.textContent.match(/\$\s?[\d.]+(,\d+)?/)||[])[0];
     var t='Suscripción cada 28 días'+(m?' a '+m.replace(/,\d+$/,'')+' + envío':'')+'. Cancelás cuando quieras.';
-    var sp=r.querySelector('span')||r; if(sp.textContent!==t && !r.dataset.pc){ r.dataset.pc='1'; [].forEach.call(r.childNodes,function(n){ if(n!==sp) n.remove&&n.remove(); }); sp.textContent=t; }
+    var sp=r.querySelector('span')||r; if(r.textContent!==t){ [].forEach.call(r.childNodes,function(n){ if(n!==sp) n.remove&&n.remove(); }); sp.textContent=t; }
   }
   function todo(){ poner(); seguro(); limpiar(); porTaza(); mail(); renov(); }
   todo();
