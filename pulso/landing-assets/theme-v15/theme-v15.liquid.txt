@@ -1,0 +1,162 @@
+{%- liquid
+  assign pl_redir = false
+  if template.name == 'index' or template.name == 'product' or template.name == 'collection' or template.name == 'list-collections' or template.name == 'cart' or template.name == 'search'
+    unless request.design_mode
+      assign pl_redir = true
+    endunless
+  endif
+-%}
+<!doctype html>
+<html
+  {% if request.design_mode %}
+    class="shopify-design-mode"
+  {% endif %}
+  lang="es-AR"
+  dir="{{ request.locale.direction | default: 'ltr' }}"
+>
+  <head>
+    {%- if pl_redir -%}
+      <script>location.replace("/pages/pulso"+location.search+location.hash);</script>
+      <noscript><meta http-equiv="refresh" content="0;url=/pages/pulso"></noscript>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Pulso · Café + adaptógenos</title>
+      <meta name="description" content="Café instantáneo con adaptógenos. Panza más liviana y tardes sin bajón, con una taza por día.">
+      <link rel="canonical" href="{{ shop.url }}/pages/pulso">
+      <style>
+        html,body{margin:0;background:#f8f4ee;color:#35261b}
+        .pl-red{max-width:560px;margin:0 auto;padding:70px 24px 60px;text-align:center;font-family:"Halyard Display",Arial,sans-serif;font-weight:300}
+        .pl-red img{height:30px;width:auto}
+        .pl-red h1{font-family:"Century Old Style",Georgia,serif;font-weight:400;font-size:38px;line-height:1.1;margin:26px 0 12px}
+        .pl-red p{font-size:16px;line-height:1.55;margin:0 0 26px}
+        .pl-red a.cta{display:inline-block;padding:16px 30px;border-radius:999px;background:#b4633a;color:#fff;text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+      </style>
+    {%- else -%}
+      {%- if settings.favicon != blank -%}
+        <link
+          rel="icon"
+          type="image/png"
+          href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
+        >
+      {%- endif -%}
+
+      {%- render 'view-transition-opt-in' -%}
+
+      {%- render 'meta-tags' -%}
+      {%- render 'stylesheets' -%}
+      {%- render 'card-hover-effect-styles' -%}
+      {%- render 'scripts' -%}
+      {%- render 'theme-styles-variables' -%}
+      {%- render 'color-palette' -%}
+
+      {% if request.design_mode %}
+        {%- render 'theme-editor' -%}
+      {% endif %}
+    {%- endif -%}
+
+    {{ content_for_header }}
+  </head>
+
+  {%- if pl_redir -%}
+  <body>
+    <main class="pl-red">
+      <a href="/pages/pulso"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=600" alt="pulso" width="53" height="30"></a>
+      <h1>Café + adaptógenos</h1>
+      <p>Panza más liviana y tardes sin bajón, con una taza por día.</p>
+      <a class="cta" href="/pages/pulso">Conocé Pulso</a>
+    </main>
+    {% render 'pulso-pie-legal' %}
+  </body>
+  {%- else -%}
+  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
+
+    {% render 'chat-drawer' %}
+
+    <div class="page-wrapper">
+      <div id="header-group">
+        {% sections 'header-group' %}
+      </div>
+
+      <script>
+        window.measureHeaderHeights = (function () {
+          let measured = false;
+
+          return function measureHeaderHeights() {
+            if (measured) return;
+
+            const header = document.querySelector('#header-component');
+            const headerGroup = document.querySelector('#header-group');
+
+            if (!header || !headerGroup) return;
+            measured = true;
+
+            const headerHeight = header.offsetHeight;
+
+            let headerGroupHeight = 0;
+            for (const element of headerGroup.children) {
+              if (element instanceof HTMLElement) headerGroupHeight += element.offsetHeight;
+            }
+
+            if (header.hasAttribute('transparent') && header.parentElement?.nextElementSibling) {
+              headerGroupHeight += headerHeight;
+            }
+
+            document.body.style.setProperty('--header-height', `${headerHeight}px`);
+            document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
+          };
+        })();
+
+        if (document.querySelector('#header-component')?.hasAttribute('transparent')) {
+          measureHeaderHeights();
+        }
+
+        (function setTopRowHeight() {
+          const header = document.querySelector('#header-component');
+          const headerTopRow = header?.querySelector('.header__row--top');
+          if (!headerTopRow) return;
+
+          window.requestAnimationFrame(function () {
+            header.style.setProperty('--top-row-height', `${headerTopRow.getBoundingClientRect().height}px`);
+          });
+        })();
+
+        (function updateTransparentHeaderOffset() {
+          const header = document.querySelector('#header-component');
+          const headerSection = document.querySelector('#header-group .header-section');
+          if (!headerSection || !header?.hasAttribute('transparent')) return;
+
+          const hasImmediateSection = headerSection.nextElementSibling?.classList.contains('shopify-section');
+          if (!hasImmediateSection) {
+            document.body.style.setProperty('--transparent-header-offset-boolean', '1');
+          }
+        })();
+      </script>
+
+      <main
+        id="MainContent"
+        class="content-for-layout"
+        role="main"
+        data-page-transition-enabled="{{ settings.page_transition_enabled }}"
+        data-product-transition="{{ settings.transition_to_main_product }}"
+        data-template="{{ template }}"
+      >
+        {{ content_for_layout }}
+      </main>
+
+      <footer>
+        {% render 'pulso-pie-legal' %}
+      </footer>
+    </div>
+
+    {% render 'cart-drawer', render_wrapper: true %}
+    {% render 'theme-drawer' %}
+
+    {% render 'search-modal' %}
+
+    {% if settings.quick_add or settings.mobile_quick_add %}
+      {% render 'quick-add-modal' %}
+    {% endif %}
+  </body>
+  {%- endif -%}
+</html>

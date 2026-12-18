@@ -1,0 +1,35 @@
+{%- comment -%}Pie legal de Pulso para TODAS las plantillas con layout theme (18/12, v15). Mismo contenido que el pie de la landing.{%- endcomment -%}
+<style>
+@font-face{font-family:"Century Old Style";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Halyard Display";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-weight:300;font-display:swap}
+.pl-pie{background:#fffdfa;border-top:1px solid #e8dbc6;color:#795138;text-align:center;padding:34px max(20px,env(safe-area-inset-left,0px)) 40px;font-family:"Halyard Display",Arial,sans-serif;font-weight:300;font-size:12.5px;line-height:1.55}
+.pl-pie img{height:22px;width:auto;display:inline-block;margin-bottom:16px}
+.pl-pie p{max-width:640px;margin:0 auto 9px}
+.pl-pie a{color:#b4633a}
+.pl-bot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 16px}
+.pl-bot button,.pl-bot a{font:600 12.5px/1 "Halyard Display",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:13px 18px;border-radius:999px;border:1.5px solid #35261b;background:#35261b;color:#f8f4ee;cursor:pointer;text-decoration:none}
+.pl-bot a{background:transparent;color:#35261b}
+.pl-dlg{max-width:520px;width:calc(100% - 32px);border:0;border-radius:18px;padding:28px 24px 22px;background:#f8f4ee;color:#35261b;font-family:"Halyard Display",Arial,sans-serif;font-weight:300;font-size:15px;line-height:1.55;text-align:left}
+.pl-dlg::backdrop{background:rgba(53,38,27,.55)}
+.pl-dlg h2{font-family:"Century Old Style",Georgia,serif;font-weight:400;font-size:26px;margin:0 0 12px}
+.pl-dlg form{margin:14px 0 0}
+.pl-dlg form button{width:100%;padding:14px;border-radius:999px;border:0;background:#b4633a;color:#fff;font:600 13px/1 "Halyard Display",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+</style>
+<div class="pl-pie">
+  <a href="/pages/pulso" aria-label="Pulso"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=600" alt="pulso" width="39" height="22"></a>
+  <div class="pl-bot">
+    <button type="button" data-pl="pl-arrep">Botón de arrepentimiento</button>
+    <button type="button" data-pl="pl-baja">Botón de baja de servicios</button>
+    <a href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com">Mis Suscripciones</a>
+  </div>
+  <p>Tenés 10 días corridos desde que recibís tu caja para arrepentirte de la compra.</p>
+  <p>Defensa de las y los consumidores. <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Para reclamos ingrese aquí</a>.</p>
+  <p>¿Dudas con tu pedido o tu suscripción? Escribinos a <a href="mailto:hola@drinkpulso.com.ar">hola@drinkpulso.com.ar</a>.</p>
+  <p><a href="/pages/politica-de-suscripcion">Política de suscripción</a> · cómo funciona el Club, los cobros y cómo darte de baja.</p>
+  <p>Pulso es una marca de Ignacio Soria, CUIT 20-41334879-0 · Italia 1919, piso 10, depto. E, San Miguel (CP 1663), provincia de Buenos Aires.</p>
+  <p>© 2026 Pulso — hecho en Argentina.</p>
+</div>
+<dialog class="pl-dlg" id="pl-arrep" aria-labelledby="pl-arrep-t"><h2 id="pl-arrep-t">Botón de arrepentimiento</h2><p>Tenés <b>10 días corridos</b> desde que recibís tu caja para arrepentirte de la compra, sin dar explicaciones. No hace falta tener cuenta.</p><p>Escribinos a <b>hola@drinkpulso.com.ar</b> con el asunto «Arrepentimiento» y el email o el número de tu pedido. En menos de 24 horas te mandamos el número de trámite y cómo devolverla.</p><p><a href="mailto:hola@drinkpulso.com.ar?subject=Arrepentimiento%20de%20compra" style="display:inline-block;margin:6px 8px 0 0;padding:10px 16px;border-radius:30px;text-decoration:none;font-weight:600;font-size:14px;background:#35261B;color:#fff">Escribir para arrepentirme</a></p><form method="dialog"><button>Entendido</button></form></dialog>
+<dialog class="pl-dlg" id="pl-baja" aria-labelledby="pl-baja-t"><h2 id="pl-baja-t">Botón de baja de servicios</h2><p>Dar de baja tu suscripción no tiene costo, no necesitás contraseña ni dar explicaciones.</p><p><b>1.</b> Entrá a <b>Mis Suscripciones</b> con el email con el que te suscribiste: te llega un código.<br><b>2.</b> Tocá <b>Cancelar suscripción</b>.</p><p>Si preferís, escribinos a <b>hola@drinkpulso.com.ar</b> con el asunto «Baja» y la damos de baja nosotros: en menos de 24 horas te llega el número de trámite.</p><p><a href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com" style="display:inline-block;margin:6px 8px 0 0;padding:10px 16px;border-radius:30px;text-decoration:none;font-weight:600;font-size:14px;background:#35261B;color:#fff">Ir a Mis Suscripciones</a><a href="mailto:hola@drinkpulso.com.ar?subject=Baja%20de%20suscripci%C3%B3n" style="display:inline-block;margin:6px 8px 0 0;padding:10px 16px;border-radius:30px;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #35261B;color:#35261B">Pedir la baja por mail</a></p><form method="dialog"><button>Entendido</button></form></dialog>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-pl]');if(!b)return;var d=document.getElementById(b.getAttribute('data-pl'));if(d&&d.showModal)d.showModal();else if(d)d.setAttribute('open','');});
+document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('pl-dlg'))e.target.close();});</script>
