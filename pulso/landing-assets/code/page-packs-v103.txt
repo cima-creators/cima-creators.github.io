@@ -1,0 +1,873 @@
+{% layout none %}{% raw %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+{% endraw %}<title>{{ page.title }}</title>{% raw %}
+<meta name="description" content="Café instantáneo con melena de león, reishi y shiitake. Foco, energía y equilibrio en tu ritual de todos los días.">
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2" as="font" type="font/woff2" crossorigin>
+
+{% endraw %}<link rel="stylesheet" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-v1.css"><style>html,body{max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-x pan-y}</style><style>/* Mis Suscripciones (lo sumó Puentify en el tema publicado, 17/12) */.hd-mis{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e3cbb0;text-decoration:none;white-space:nowrap}.hd-mis:hover{color:#f8f4ee}.hd-mis svg{width:18px;height:18px;flex:none}.top-nav .nav-mis{display:none}@media(max-width:1180px){.hd-mis span{display:none}}@media(max-width:900px){.hd-mis{display:none}}.site-header.menu-abierto .top-nav .nav-mis{display:block;border-bottom:0}</style><script>["gesturestart","gesturechange"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script><style>.pk-wrap .pk-tit{line-height:1.1;margin-bottom:-6px}.pk-list.v2{padding-top:4px!important}</style><style>.pk-eyebrow,.pk-precio,.pk-fin,.pk-stock,.pk-legal{display:none!important}.pk-envia{text-align:center;margin:14px 0 10px!important}</style><style>.pk-list.v2 .pk-pill{position:relative;top:-3px}.pk-badge:not(.pk-badge--alt):not(.pk-badge--navidad){background:#b3261e}.pk-list.v2 .pk-badge.pk-badge--navidad{background:#2f6b3a;box-shadow:none}</style>{{ content_for_header }}{% raw %}</head>
+<body>
+
+<a class="announce" href="#comprar"><span class="an-largo">★ <b>Precio de lanzamiento + kit de regalo</b> en tu primera caja ★</span><span class="an-corto"><b>Precio de lanzamiento + kit de regalo</b></span><span class="announce-cupo">Quedan <b id="cupoNum">7</b> kits de regalo</span></a>
+
+
+
+<div class="pop-back" id="popBack" role="dialog" aria-modal="true">
+  <div class="pop">
+    <button class="pop-x" id="popX" aria-label="Cerrar">×</button>
+    
+    <div class="pop-foto" aria-hidden="true"><img id="popFoto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gen-jarro-club-chica.jpg?width=1000" alt=""></div>
+    <img class="pop-logo" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-marca-sello-espresso.png?width=1000" alt="pulso coffee club">
+    <h3>Activá tu <span class="off">precio de lanzamiento</span> + kit de regalo</h3>
+    <div class="pop-pasos">
+    <div id="popPaso1">
+      <p class="pop-sub">Para activarlo, contanos qué querés resolver:</p>
+      <div class="pop-opts">
+        <button class="pop-opt" data-d="energia">“Me desplomo a las 3 de la tarde aunque tome café”</button>
+        <button class="pop-opt" data-d="peso">“Hago todo bien y la panza no baja”</button>
+        <button class="pop-opt" data-d="panza">“A la noche parezco embarazada de 5 meses”</button>
+        <button class="pop-opt" data-d="calma">“Tomo café y se me dispara la ansiedad”</button>
+      </div>
+      <button class="pop-skip" id="popSkip">Prefiero mirar primero</button>
+    </div>
+    <div id="popPaso2">
+      <p class="pop-sub">Dejanos tu mail y te guardamos el precio de lanzamiento:</p>
+      <form id="popMailForm" autocomplete="on" onsubmit="event.preventDefault();document.getElementById('popMailOk').click();" style="display:contents">
+      <input type="email" name="email" inputmode="email" id="popMail" placeholder="Tu email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <button type="button" class="pop-cta" id="popMailOk">Continuar</button>
+      </form>
+    </div>
+    <div id="popPaso3">
+      <p class="pop-sub"><b>Último paso:</b> activalo con tu número.</p>
+      <form id="popTelForm" autocomplete="on" onsubmit="event.preventDefault();document.getElementById('popTelOk').click();" style="display:contents">
+      <input type="tel" name="tel" inputmode="tel" id="popTel" placeholder="Tu celular (ej: 11 1234 5678)" autocomplete="tel" enterkeyhint="done">
+      <button type="button" class="pop-cta" id="popTelOk">Activar mi precio</button>
+      </form>
+      <button class="pop-skip" id="popTelSkip">Activar sin número</button>
+    </div>
+    
+    <div id="popPaso4" class="pop-fin">
+      <h3>Listo, tu <span class="tono">precio de lanzamiento</span> quedó activado.</h3>
+      <p class="pop-fin-linea" id="popFinLinea">Energía pareja, todo el día.</p>
+      <p class="pop-sub">Ya está aplicado en esta página y se confirma al pagar. No necesitás código.</p>
+      <p class="pop-fin-regalo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5c0 .6.4 1 1 1h12c.6 0 1-.4 1-1V12M12 8v12.5M12 8c-1.4-3.3-5.5-4.2-5.5-1.6C6.5 8 9.6 8 12 8zm0 0c1.4-3.3 5.5-4.2 5.5-1.6C17.5 8 14.4 8 12 8z"/></svg><span>Tu primera caja llega con la taza Pulso de regalo.</span></p>
+      <button class="pop-cta" id="popFinOk">Elegir mi tamaño</button>
+      <p class="pop-fin-letra" id="popFinLetra">Precio de lanzamiento + kit de regalo · envío a domicilio · cancelás con un clic.</p>
+    </div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <button type="button" class="hd-menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="logo" href="#"><img class="logo-crema" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=1000" alt="pulso" style="height:27px;width:auto;display:block"><img class="logo-esp" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=1000" alt="pulso" style="height:27px;width:auto;display:none"></a>
+  <nav class="top-nav">
+    <a href="#formula">Fórmula</a>
+    <a href="#beneficios">Beneficios</a>
+    <a href="#kit">Regalos</a>
+    <a href="#faq">Preguntas</a>
+    <a class="nav-mis" href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com">Mis Suscripciones</a>
+  </nav>
+  
+  <a class="pill filled small" href="#comprar">Quiero mi kit</a>
+  <a class="hd-mis" href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com" aria-label="Mis Suscripciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>Mis Suscripciones</span></a>
+  <button type="button" class="hd-carro" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H7.8a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></button>
+</header>
+<script>
+/* celu como Glamory (Nacho 13/11): primero el header blanco con el logo al medio, abajo la barra de oferta */
+(function(){
+  const h=document.querySelector('.site-header'), a=document.querySelector('.announce'); if(!h||!a) return;
+  const mq=window.matchMedia('(max-width:900px)');
+  function acomodar(){ if(mq.matches){ if(h.nextElementSibling!==a) h.after(a); } else if(a.nextElementSibling!==h) h.before(a); }
+  acomodar(); (mq.addEventListener?mq.addEventListener('change',acomodar):mq.addListener(acomodar));
+  const bm=h.querySelector('.hd-menu'), nav=h.querySelector('.top-nav');
+  bm.addEventListener('click',()=>{ const ab=h.classList.toggle('menu-abierto'); bm.setAttribute('aria-expanded',ab?'true':'false'); });
+  nav.addEventListener('click',e=>{ if(e.target.closest('a')){ h.classList.remove('menu-abierto'); bm.setAttribute('aria-expanded','false'); } });
+  h.querySelector('.hd-carro').addEventListener('click',()=>{ if(window.abrirCarrito) window.abrirCarrito(); });
+})();
+</script>
+
+
+<div class="product-main">
+  <div class="gallery">
+    <div class="gallery-main"><div class="gal-track" id="galTrack"></div><button class="gal-nav gal-prev" type="button" aria-label="Foto anterior">‹</button><button class="gal-nav gal-next" type="button" aria-label="Foto siguiente">›</button></div>
+    <div class="thumbs">
+      <button class="on" data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-panza-v8.jpg?width=1600"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-oferta-panza-v8.jpg?width=1600" alt=""></button>
+      
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-resena-ba-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-resena-ba-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-objecion-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-objecion-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-que-esperar-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-que-esperar-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-evidencia-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-evidencia-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-garantia-30-v2.jpg?width=1400"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-garantia-30-v2.jpg?width=1400" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-kit-regalos.jpg?v=2&width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-kit-regalos.jpg?v=2&width=1000" alt=""></button>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="hero-stars"><span class="stars">★★★★★</span><span><b>4,9</b> · <b id="resenasNum">1.265</b> reseñas</span></div>
+    <h1 class="titulo"><span class="titulo-aura">Panza más liviana y tardes sin bajón en 4 semanas,</span> con café + adaptógenos.</h1>
+    <p class="hero-sub">La cabeza sin niebla y tu café sin ansiedad ni corazón a mil.</p>
+    <ul class="hero-checks">
+      <li><b>Lo notás o te devolvemos la plata</b>: 30 días de garantía</li>
+      <li><b>Reemplaza tu primer café</b>: una sola taza por día</li>
+      <li><b>Bajás un cambio</b>: energía pareja, sin picos</li>
+      <li><b>Sabe a café de verdad</b>, no a tierra</li>
+    </ul>
+    <p class="condicion">☕ Todos los días, en lugar de tu primer café de la mañana.</p>
+
+
+    <div class="buy-widget" id="comprar" style="margin:26px 0 8px;scroll-margin-top:120px">
+      
+      <div class="pk-wrap">
+      <p class="buy-label pk-tit" id="saborLbl" style="margin-top:6px">Elegí tu sabor</p>
+      <div class="sabores" role="group" aria-labelledby="saborLbl">
+        <button type="button" class="sabor on" data-sabor="original" aria-pressed="true"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-sabores-chip-original.jpg?width=1000" alt="" width="46" height="46"><span class="sb-txt"><span class="sb-nom">Original</span><span class="sb-sub">El clásico</span></span></button>
+        <button type="button" class="sabor" data-sabor="chocolate" aria-pressed="false"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-sabores-chip-chocolate.jpg?width=1000" alt="" width="46" height="46"><span class="sb-txt"><span class="sb-nom">Chocolate</span><span class="sb-sub">Con cacao</span></span><span class="sb-nuevo">Nuevo</span></button>
+        <button type="button" class="sabor sb-mixto" data-sabor="mixto" aria-pressed="false"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-sabores-chip-mixto.jpg?width=1000" alt="" width="46" height="46"><span class="sb-txt"><span class="sb-nom">Probá los dos</span><span class="sb-sub" id="sbMitad">Uno de cada uno</span><span class="sb-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Desde 60 tazas</span></span></button>
+      </div>
+        <p class="buy-label pk-tit">Tamaño</p>
+        <div class="pk-list v2" role="radiogroup" aria-label="Elegí el tamaño">
+          <div tabindex="0" class="pk" role="radio" aria-checked="false" data-q="1" data-k="1" data-p="56900" data-was="0" data-taza="3.793" data-renov="56900"><span class="pk-top"><span class="pk-radio" aria-hidden="true"></span><span class="pk-info"><span class="pk-l1"><span class="pk-nom">Pote chico</span><span class="pk-pill">15 tazas</span></span><span class="pk-s2">SOLO EL CAFÉ</span></span><span class="pk-pc"><b>$56.900</b></span></span></div>
+          <div tabindex="0" class="pk on" role="radio" aria-checked="true" data-q="1" data-k="2" data-p="56900" data-was="103900" data-taza="1.897" data-renov="56900"><span class="pk-badge">Solo por hoy</span><span class="pk-top"><span class="pk-radio" aria-hidden="true"></span><span class="pk-info"><span class="pk-l1"><span class="pk-nom">Comprá 15 tazas, llevate 30</span><span class="pk-pill">15 tazas de regalo</span></span><span class="pk-s2">1&nbsp;pote · elegís el sabor · <b style="color:var(--cobre);font-weight:700">$1.897 por taza</b> + 3&nbsp;regalos </span></span><span class="pk-pc"><b>$56.900</b><s>$103.900</s></span></span><span class="pk-band"><span class="pk-band-t">Taza + caja del Club <em>GRATIS</em></span><span class="pk-band-img"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-caja-club.webp?v=2" alt="" loading="lazy" style="padding:6%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-pulso.webp" alt="" loading="lazy" style="padding:8%"></span></span></div>
+          <div tabindex="0" class="pk" role="radio" aria-checked="false" data-q="2" data-k="3" data-p="84900" data-was="139900" data-taza="1.415" data-renov="84900"><span class="pk-badge pk-badge--alt">Mejor opción</span><span class="pk-top"><span class="pk-radio" aria-hidden="true"></span><span class="pk-info"><span class="pk-l1"><span class="pk-nom">Comprá 30 tazas, llevate 60</span><span class="pk-pill">30 tazas de regalo</span></span><span class="pk-s2">2&nbsp;potes · los 2&nbsp;sabores · <b style="color:var(--cobre);font-weight:700">$1.415 por taza</b> + 6&nbsp;regalos </span></span><span class="pk-pc"><b>$84.900</b><s>$139.900</s></span></span><span class="pk-band"><span class="pk-band-t">Tote bag + stickers <em>GRATIS</em></span><span class="pk-band-img"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-pulso.webp" alt="" loading="lazy" style="padding:8%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-tote.webp?v=2" alt="" loading="lazy" style="padding:8%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-stickers.webp" alt="" loading="lazy" style="padding:10%"></span></span></div>
+          <div tabindex="0" class="pk" role="radio" aria-checked="false" data-q="3" data-k="4" data-p="109000" data-was="167900" data-taza="1.211" data-renov="109000"><span class="pk-badge pk-badge--navidad">Promo Navidad</span><span class="pk-top"><span class="pk-radio" aria-hidden="true"></span><span class="pk-info"><span class="pk-l1"><span class="pk-nom">Comprá 45 tazas, llevate 90</span><span class="pk-pill">45 tazas de regalo</span></span><span class="pk-s2">3&nbsp;potes · combinás · <b style="color:var(--cobre);font-weight:700">$1.211 por taza</b> + 7&nbsp;regalos </span></span><span class="pk-pc"><b>$109.000</b><s>$167.900</s></span></span><span class="pk-band"><span class="pk-band-t">2 tazas + tote bag <em>GRATIS</em></span><span class="pk-band-img"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-x2.webp" alt="" loading="lazy" style="padding:4%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-caja-club.webp?v=2" alt="" loading="lazy" style="padding:6%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-tote.webp?v=2" alt="" loading="lazy" style="padding:8%"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-stickers.webp" alt="" loading="lazy" style="padding:10%"></span></span></div>
+        </div>
+        <div class="pk-kit" id="pkKit">
+          <span class="pk-inc"><span class="pk-kit-tit" id="pkKitTit">Tu suscripción incluye:</span><span class="pk-chip" id="pkChip">3 regalos gratis · $17.800</span></span><span class="pk-bar"><i id="pkBar" style="width:100%"></i></span><span class="pk-porque" id="pkPorque">Todo para que tu ritual arranque bien y se quede: la taza, el batidor para que quede cremoso y la tote bag para llevarlo.</span>
+          <span class="pk-regalos"><span class="pk-rg pk-rg--pote" data-en="1234"><img id="pkPoteImg" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-pack-oficial-sel.webp" alt="" loading="lazy" style="padding:6%"><span id="pkPoteN">1 pote</span><b class="pk-rg-p"><em id="pkPoteT">30 tazas</em></b></span><span class="pk-rg pk-rg--envio" role="button" tabindex="0" data-en="34"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-envio.webp" alt="" loading="lazy"><span>Envío</span><b class="pk-rg-p"><s>$10.000</s> <em>Gratis</em></b></span><span class="pk-rg" role="button" tabindex="0" data-en="234"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-pulso.webp" alt="" loading="lazy" style="padding:8%"><span>Taza</span><b class="pk-rg-p"><s>$9.900</s> <em>Gratis</em></b></span><span class="pk-rg" role="button" tabindex="0" data-en="234"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-caja-club.webp?v=2" alt="" loading="lazy" style="padding:6%"><span>Caja del Club</span><b class="pk-rg-p"><s>$7.900</s> <em>Gratis</em></b></span><span class="pk-rg" role="button" tabindex="0" data-en="34"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-tote.webp?v=2" alt="" loading="lazy" style="padding:7%"><span>Tote bag</span><b class="pk-rg-p"><s>$14.900</s> <em>Gratis</em></b></span><span class="pk-rg" role="button" tabindex="0" data-en="4"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-pulso.webp" alt="" loading="lazy" style="padding:8%"><span>2ª taza</span><b class="pk-rg-p"><s>$9.900</s> <em>Gratis</em></b></span><span class="pk-rg" role="button" tabindex="0" data-en="34"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-stickers.webp" alt="" loading="lazy" style="padding:7%"><span>Stickers</span><b class="pk-rg-p"><s>$3.900</s> <em>Gratis</em></b></span></span></span>
+        <span class="pk-prox-tit" id="pkProxTit">Y después, un regalo en cada caja</span>
+          <span class="pk-regalos pk-prox" id="pkProx"></span>
+          <span class="pk-kit-ver">Tocá un regalo para verlo de cerca</span>
+        </div>
+        <p class="pk-eyebrow">Precio de lanzamiento · <span id="pkAhorro">Ahorrás $47.000</span></p>
+        <div class="pk-precio"><b id="pkNow">$56.900</b><s id="pkWas">$103.900</s><span class="pk-xtaza" id="pkTaza">$1.897 / taza</span></div>
+        <p class="pk-envia" id="pkEnvia">30 tazas · <b><svg class="pk-ren-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>te llega cada 28 días</b></p>
+        <p class="pk-fin"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg><span>Tu precio de lanzamiento queda reservado por <b id="pkFin">--:--:--</b></span></p>
+        <p class="pk-stock"><i aria-hidden="true"></i>Quedan <b>7</b> kits de lanzamiento</p>
+        <button class="pk-cta" id="ctaPack" type="button">Quiero empezar <span aria-hidden="true">→</span></button>
+        <p class="pk-garan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" fill="currentColor"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Te encanta o te devolvemos la plata</p>
+        <ul class="pk-icos">
+          <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Aviso antes de cada envío</span></li>
+          <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg><span>Cancelás cuando quieras</span></li>
+          <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><span id="pkRenov">Se renueva a $56.900 + envío<br>cada 28 días</span></li>
+        </ul>
+        <p class="pk-legal" id="pkLegal">Al suscribirte, aceptás recibir Pulso cada 28 días y que se cobre $56.900 más el envío a domicilio hasta que canceles (en los packs de 60 y 90 tazas, la primera caja viaja gratis). Te avisamos antes de cada cobro.</p>
+        
+      </div>
+      <div hidden aria-hidden="true">
+      <div class="qty-head">
+        <p class="buy-label">¿Cuántas unidades?</p>
+        <span class="qty-tag">La 2da, 66% más barata</span>
+      </div>
+      <div class="qty-seg">
+        <button type="button" class="qty on" data-q="1"><span class="qty-n">1</span><span class="qty-off" hidden></span></button>
+        <button type="button" class="qty" data-q="2"><span class="qty-n">2</span><span class="qty-off" hidden></span></button>
+      </div>
+      <p class="buy-label">Recibilo cada 28 días y ahorrá:</p>
+      <div class="opt sel" data-cta="Quiero empezar — $56.900">
+        <span class="opt-off" data-rol="sub-off"></span>
+        <div class="opt-banner" data-rol="sub-banner">Más elegida · 31% OFF</div>
+        <div class="opt-body">
+          <div class="opt-head">
+            <div class="radio"></div>
+            <div style="flex:1;min-width:0"><div class="opt-name">Suscribite y Ahorrá</div><div class="opt-sub" data-rol="sub-desc">30 tazas · llega <b class="acc">cada 28 días</b></div>
+          <ul class="perks">
+            <li><b>Envío gratis</b></li>
+            <li><b>Batidor</b> de regalo</li>
+            <li><b>Taza Pulso</b> de regalo</li>
+            <li>Garantía de 30 días</li>
+            <li>Pausás o cancelás cuando quieras</li>
+          </ul></div>
+            <div class="opt-price"><span class="now" data-rol="sub-now">$56.900</span><span class="was" data-rol="sub-was">$103.900</span><div class="dia" data-rol="sub-dia">$1.897 por taza</div></div>
+          </div>
+        
+        <button type="button" class="kit-tira" id="kitTira" aria-label="Ver qué trae tu kit de bienvenida">
+          <span class="kt-fotos">
+            <span class="kt-item"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-kit-mini-vaso.jpg?width=1000" alt="Taza Pulso" width="64" height="64" loading="lazy"><s>$19.900</s></span>
+            <span class="kt-item"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-kit-mini-batidor.jpg?width=1000" alt="Batidor" width="64" height="64" loading="lazy"><s>$14.900</s></span>
+            <span class="kt-item"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-kit-mini-regalo.jpg?width=1000" alt="Regalo sorpresa" width="64" height="64" loading="lazy"><em>sorpresa</em></span>
+          </span>
+          <span class="kt-txt"><span class="kt-tit">Kit de bienvenida</span><span class="kt-sub"><span style="white-space:nowrap">$39.700 de valor</span><br><b class="kt-reg">de regalo</b></span></span>
+          <svg class="kt-flecha" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        </div>
+      </div>
+      <div class="opt" data-cta="Quiero empezar — $79.900">
+        <div class="opt-body">
+          <div class="opt-head">
+            <div class="radio"></div>
+            <div><div class="opt-name">Compra única</div><div class="opt-sub" data-rol="once-desc">30 tazas · <b class="acc">entrega única</b></div>
+          <ul class="perks contras" data-rol="once-perks">
+            <li class="no">Sin envío gratis <span class="perk-nota">(con 2, sí)</span></li>
+            <li class="no">Sin batidor de regalo</li>
+            <li class="no">Sin taza Pulso de regalo</li>
+          </ul></div>
+            <div class="opt-price"><span class="now" data-rol="once-now">$79.900</span><span class="was" data-rol="once-was"></span><div class="dia" data-rol="once-dia">$2.663 por taza</div></div>
+          </div>
+        </div>
+      </div>
+      
+      <p class="stock-aviso"><span class="stock-dot"></span><span style="white-space:nowrap"><b>Club de fundadores</b> — quedan <b id="stockNum">24</b> lugares de 500</span></p>
+      <button class="cta-big" id="ctaBig">Quiero empezar — $56.900</button>
+      <p class="renews" data-rol="renews">Se renueva a $56.900 + envío cada 28 días · cancelás cuando quieras.</p>
+      <p class="auto-desc">Descuento de lanzamiento aplicado automáticamente</p>
+      </div>
+
+      
+      <div class="garantia-sello30">
+        <svg viewBox="0 0 64 64" aria-hidden="true" style="color:#5a3f12"><defs><linearGradient id="gsOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc93"/><stop offset=".45" stop-color="#d4a94a"/><stop offset=".7" stop-color="#f0d27e"/><stop offset="1" stop-color="#b8862c"/></linearGradient><path id="gsArco" d="M32,32 m-23.5,0 a23.5,23.5 0 1,1 47,0 a23.5,23.5 0 1,1 -47,0"/></defs><circle cx="32" cy="32" r="31" fill="url(#gsOro)"/><circle cx="32" cy="32" r="28.6" fill="none" stroke="#fff6d8" stroke-opacity=".7" stroke-width=".8"/><circle cx="32" cy="32" r="18" fill="none" stroke="currentColor" stroke-width="1"/><text font-family="Avenir Next,Arial,sans-serif" font-size="5.1" font-weight="700" letter-spacing=".55" fill="currentColor"><textPath href="#gsArco" startOffset="0">GARANTÍA DE DEVOLUCIÓN · 100% SIN RIESGO ·</textPath></text><text x="32" y="35" text-anchor="middle" font-family="Avenir Next,Arial,sans-serif" font-size="15" font-weight="800" fill="currentColor">30</text><text x="32" y="42.5" text-anchor="middle" font-family="Avenir Next,Arial,sans-serif" font-size="5.6" font-weight="700" letter-spacing=".4" fill="currentColor">DÍAS</text></svg>
+        <p><b>Probalo 30 días sin riesgo.</b> ¿No te convenció?<br><span style="white-space:nowrap">Te devolvemos toda la plata, sin preguntas.</span></p>
+      </div>
+      <div class="garantia-mini" style="margin-top:7px">
+        <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-mp-logo-v2.png?width=1000" alt="Mercado Pago" class="mp-logo">
+        <p><b>Pago seguro.</b> Tarjetas y dinero en cuenta.<span class="mp-logos" style="display:flex;gap:5px;margin-top:6px"></span></p>
+      </div>
+
+      <div style="margin:14px 0 4px">
+    <div class="spec-marquee" aria-label="30 tazas por pote, 800 mg melena de león, 300 mg reishi, 100 mg shiitake, inulina prebiótica">
+      <div class="spec-row"><div class="spec-track"><span><b>30 tazas</b> por pote</span><span>·</span><span><b>800 mg</b> melena de león</span><span>·</span><span><b>1 taza</b> por día</span><span>·</span><span><b>Café instantáneo</b> de verdad</span><span>·</span><span><b>30 tazas</b> por pote</span><span>·</span><span><b>800 mg</b> melena de león</span><span>·</span><span><b>1 taza</b> por día</span><span>·</span><span><b>Café instantáneo</b> de verdad</span><span>·</span></div></div>
+      <div class="spec-row"><div class="spec-track rev"><span><b>300 mg</b> reishi</span><span>·</span><span><b>100 mg</b> shiitake</span><span>·</span><span><b>Inulina</b> prebiótica</span><span>·</span><span><b>Sin azúcar</b> agregada</span><span>·</span><span><b>300 mg</b> reishi</span><span>·</span><span><b>100 mg</b> shiitake</span><span>·</span><span><b>Inulina</b> prebiótica</span><span>·</span><span><b>Sin azúcar</b> agregada</span><span>·</span></div></div>
+    </div>
+      </div>
+
+      <div class="porque"><p class="porque-tit">¿Por qué Pulso?</p><p class="porque-txt" id="porqueTxt" data-base="El café de siempre te da un pico y después llega el bajón de las 3, la acidez y la panza inflada. Pulso mantiene lo que amás del café, el sabor y el ritual, y le saca lo que te cae mal.">El café de siempre te da un pico y después llega el bajón de las 3, la acidez y la panza inflada. Pulso mantiene lo que amás del café, el sabor y el ritual, y le saca lo que te cae mal.</p></div>
+
+      <div class="hero-reviews">
+        <div class="rev-head"><span>Nuestros clientes</span><span class="rev-nav"><button type="button" id="revPrev" aria-label="Reseña anterior">‹</button><button type="button" id="revNext" aria-label="Reseña siguiente">›</button></span></div>
+        <div class="rev-slider" id="revSlider">
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Martina G.</b></div><p>"No volví al café de siempre. El bajón de las 11 dejó de existir."</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s1.jpg?width=1000" alt=""></div></div>
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Juan P.</b></div><p>"El café común me aceleraba el corazón. Con este estoy despierto todo el día, sin nervios."</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s2.jpg?width=1000" alt=""></div></div>
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Fede R.</b></div><p>"Rico de verdad, cero gusto a hongo. Con el batidor queda como de cafetería."</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s3.jpg?width=1000" alt=""></div></div>
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Lucía S.</b></div><p>El café solo me caía pesado. Este no me da acidez — y la panza está visiblemente menos hinchada.</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s4.jpg?width=1000" alt=""></div></div>
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Nico D.</b></div><p>"Lo tomo antes de sentarme a trabajar y la mañana rinde el doble. El foco es real."</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s5.jpg?width=1000" alt=""></div></div>
+        <div class="rev-item"><div class="rev-flex"><div style="flex:1;min-width:0"><div class="rev-top"><span class="stars">★★★★★</span><b class="rev-nombre">Caro M.</b></div><p>"Era de tres cafés por día. Ahora una taza a la mañana y listo — me sale menos que la cafetería."</p><span class="compra-verif">Compra verificada</span></div><img class="rev-foto" loading="lazy" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-s6.jpg?width=1000" alt=""></div></div>
+        </div>
+      </div>
+      <script>
+      window.initRevSlider=(function(){
+        let i=0;
+        function items(){return [...document.querySelectorAll('#revSlider .rev-item')];}
+        function ver(){const it=items(); it.forEach((el,j)=>el.classList.toggle('on',j===i));}
+        document.getElementById('revPrev').addEventListener('click',()=>{const n=items().length;i=(i-1+n)%n;ver();});
+        document.getElementById('revNext').addEventListener('click',()=>{const n=items().length;i=(i+1)%n;ver();});
+        return function(){i=0;ver();};
+      })();
+      window.initRevSlider();
+      </script>
+    </div>
+
+    <div class="mini-faq">
+      <details>
+        <summary>¿Cómo se prepara?</summary>
+        <div class="answer">Igual que un instantáneo: una taza (5 g), agua caliente (o fría con hielo), y listo. Con un espumador queda cremoso en 10 segundos.</div>
+      </details>
+      <details>
+        <summary>Garantía de 30 días</summary>
+        <div class="answer">Si en 30 días no sentís la diferencia, te devolvemos toda la plata. Sin preguntas: nos escribís y listo.</div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<nav class="story-nav">
+  <a href="#resenas">Reseñas</a>
+  <a href="#beneficios">Beneficios</a>
+  <a href="#formula">La fórmula</a>
+  <a href="#preparar">Preparación</a>
+  <a href="#comparar">Comparar</a>
+  <a href="#kit">Regalos</a>
+  <a href="#faq">Preguntas</a>
+</nav>
+
+
+<section class="section" id="resenas">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">Reseñas</p>
+      <h2 class="heading" style="margin-inline:auto">Tu tema con el café, <span class="tono">resuelto.</span></h2>
+      <p class="copy" style="margin:14px auto 0">Filtrá por problema:</p>
+    </div>
+    <div class="rf-chips reveal">
+      <button class="rf-chip on" data-dolor="energia">⚡ Energía / bajón</button>
+      <button class="rf-chip" data-dolor="foco">🎯 Foco</button>
+      <button class="rf-chip" data-dolor="digestion">🌿 Panza / hinchazón</button>
+      <button class="rf-chip" data-dolor="calma">😌 Nervios / calma</button>
+      <button class="rf-chip" data-dolor="sabor">☕ Sabor</button>
+    </div>
+    <div class="rf-grid reveal">
+      <div class="rf-card" data-dolor="energia"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-energia1.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Energía / bajón</span><p>"El bajón de las 11 dejó de existir. Energía pareja hasta la tarde."</p><div class="who"><b>Martina G.</b> · Buenos Aires</div></div>
+      <div class="rf-card" data-dolor="energia"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-energia2.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Energía / bajón</span><p>"Era de tres cafés por día. Ahora una taza a la mañana y llego con pilas a la noche."</p><div class="who"><b>Caro M.</b> · Rosario</div></div>
+      <div class="rf-card" data-dolor="energia"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-energia3.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★☆</span><span class="rf-tag">Energía / bajón</span><p>"El primer día no sentí mucho, al tercero sí: despierto todo el día sin el pico del café común. Le doy 4 porque el envío tardó un día más."</p><div class="who"><b>Diego T.</b> · Neuquén</div></div>
+      <div class="rf-card" data-dolor="energia"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-energia4.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Energía / bajón</span><p>"A las 15 antes me moría de sueño. Hace dos semanas que esa siesta obligada no aparece."</p><div class="who"><b>Sol A.</b> · Córdoba</div></div>
+      <div class="rf-card" data-dolor="foco"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-foco1.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Foco</span><p>"Lo tomo antes de sentarme a trabajar y la mañana rinde el doble. El foco es real."</p><div class="who"><b>Nati D.</b> · CABA</div></div>
+      <div class="rf-card" data-dolor="foco"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-foco2.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Foco</span><p>"Estudio de noche y me ayuda a mantener la cabeza clara sin estar acelerada."</p><div class="who"><b>Agus F.</b> · La Plata</div></div>
+      <div class="rf-card" data-dolor="foco"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-foco3.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Foco</span><p>"Programo ocho horas por día: con Pulso las primeras cuatro son otra cosa."</p><div class="who"><b>Trini B.</b> · CABA</div></div>
+      <div class="rf-card" data-dolor="foco"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-foco4.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Foco</span><p>"No sé si es la melena de león o qué, pero termino las cosas que empiezo."</p><div class="who"><b>Vicky L.</b> · Mendoza</div></div>
+      <div class="rf-card" data-dolor="digestion"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-digestion1.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Digestión</span><p>"El café solo me caía pesado. Este no me da acidez — y a la panza se le nota."</p><div class="who"><b>Lucía S.</b> · Mendoza</div></div>
+      <div class="rf-card" data-dolor="digestion"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-digestion2.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Digestión</span><p>"Soy de estómago sensible y lo tomo hasta en ayunas. Cero problema."</p><div class="who"><b>Mica R.</b> · Salta</div></div>
+      <div class="rf-card" data-dolor="digestion"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-digestion3.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Digestión</span><p>"Al mes ya me sentía deshinchada. Cierro el jean sin pelearme con el botón."</p><div class="who"><b>Flor Q.</b> · Rosario</div></div>
+      <div class="rf-card" data-dolor="digestion"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-digestion4.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Digestión</span><p>"Dejé el café de máquina porque me inflaba como globo. Este me cae liviano siempre."</p><div class="who"><b>Euge P.</b> · CABA</div></div>
+      <div class="rf-card" data-dolor="calma"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-calma1.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Nervios / calma</span><p>"El café común me aceleraba el corazón. Con este estoy despierta, sin nervios."</p><div class="who"><b>Juli P.</b> · La Plata</div></div>
+      <div class="rf-card" data-dolor="calma"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-calma2.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Nervios / calma</span><p>"Cero taquicardia, cero ansiedad. Despierta sin acelerar — no sé explicarlo mejor."</p><div class="who"><b>Belu C.</b> · Córdoba</div></div>
+      <div class="rf-card" data-dolor="calma"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-calma3.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Nervios / calma</span><p>"Soy ansiosa y el café me lo potenciaba. Pulso me despierta sin ese ruido de fondo."</p><div class="who"><b>Sofi M.</b> · Bariloche</div></div>
+      <div class="rf-card" data-dolor="calma"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-calma4.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Nervios / calma</span><p>"Vivía estresada y picoteando por ansiedad. Ahora llevo las semanas de laburo más tranquila — y sin atracones."</p><div class="who"><b>Cami V.</b> · CABA</div></div>
+      <div class="rf-card" data-dolor="sabor"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-sabor1.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Sabor</span><p>"Rico de verdad, cero gusto a hongo. Con el batidor queda como de cafetería."</p><div class="who"><b>Fede R.</b> · Córdoba</div></div>
+      <div class="rf-card" data-dolor="sabor"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-sabor2.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Sabor</span><p>"Con leche y el batidor queda cremoso tipo latte. Me lo roban todas las mañanas."</p><div class="who"><b>Lauti G.</b> · Tigre</div></div>
+      <div class="rf-card" data-dolor="sabor"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-sabor3.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★☆</span><span class="rf-tag">Sabor</span><p>"pensé que iba a tener gusto raro por los hongos y nada que ver, es café rico. yo igual le sumo canela jaja"</p><div class="who"><b>Meli D.</b> · San Isidro</div></div>
+      <div class="rf-card" data-dolor="sabor"><img class="rf-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-f-sabor4.jpg?width=1000" alt="" loading="lazy"><span class="stars">★★★★★</span><span class="rf-tag">Sabor</span><p>"Frío con hielo a la tarde es mi vicio nuevo. Mejor que el de la esquina y sale la mitad."</p><div class="who"><b>Pablo N.</b> · Rosario</div></div>
+    </div>
+    <div class="reveal" style="text-align:center;margin-top:22px"><a class="pill filled" href="#comprar" style="padding:14px 32px">Quiero probarlo — $56.900</a></div>
+  </div>
+</section>
+<script>
+(function(){
+  const chips=document.querySelectorAll('.rf-chip'), cards=document.querySelectorAll('.rf-card');
+  chips.forEach(ch=>ch.addEventListener('click',()=>{
+    chips.forEach(c=>c.classList.remove('on')); ch.classList.add('on');
+    cards.forEach(c=>{c.style.display = c.dataset.dolor===ch.dataset.dolor ? '' : 'none';});
+  }));
+  cards.forEach(c=>{if(c.dataset.dolor!=='energia')c.style.display='none';});
+})();
+</script>
+
+
+<section class="section" id="testimonios">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">Testimonios</p>
+      <h2 class="heading" style="margin-inline:auto">Personas que ya <span class="tono">probaron Pulso.</span></h2>
+      <p class="copy" style="margin:14px auto 0">Mirá cómo les cambió la energía, la panza y las mañanas.</p>
+    </div>
+    <div class="vt-scroll reveal">
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t1-morocha.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Estaba hinchada todo el día. La panza se deshinchó y no volví al café de antes."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Agus M.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t2-rubia.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Lo pedí por el descuento y me quedé por el sabor. Energía pareja toda la mañana."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Vicky L.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t3-unboxing.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Llegó en 3 días. El foco que tengo ahora no lo tenía ni con 3 cafés."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Santi G.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t4-canoso.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"A mis 52 el café me aceleraba. Este no: despierto y tranquilo."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Rubén D.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t1-morocha.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Estaba hinchada todo el día. La panza se deshinchó y no volví al café de antes."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Agus M.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t2-rubia.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Lo pedí por el descuento y me quedé por el sabor. Energía pareja toda la mañana."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Vicky L.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t3-unboxing.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Llegó en 3 días. El foco que tengo ahora no lo tenía ni con 3 cafés."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Santi G.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t4-canoso.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"A mis 52 el café me aceleraba. Este no: despierto y tranquilo."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Rubén D.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t1-morocha.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Estaba hinchada todo el día. La panza se deshinchó y no volví al café de antes."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Agus M.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t2-rubia.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Lo pedí por el descuento y me quedé por el sabor. Energía pareja toda la mañana."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Vicky L.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t3-unboxing.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"Llegó en 3 días. El foco que tengo ahora no lo tenía ni con 3 cafés."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Santi G.</b></div></div>
+      <div class="vt-card"><div class="vt-media"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-testimonios-t4-canoso.webp" alt=""><span class="vt-verif">✓ VERIFICADO</span></div><p class="vt-quote">"A mis 52 el café me aceleraba. Este no: despierto y tranquilo."</p><div class="vt-who"><span class="stars">★★★★★</span><b>Rubén D.</b></div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="beneficios">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Por qué Pulso</p>
+      <h2 class="heading">Panza liviana, cabeza clara, <span class="tono">energía pareja.</span></h2>
+    </div>
+    <div class="pair">
+      
+      <div class="bene-grid" style="grid-template-columns:1fr 1fr">
+        <div class="b-card reveal"><div class="n">01</div><h3>Menos hinchazón</h3><p>Inulina prebiótica en cada taza: digestión más liviana y menos hinchazón con el uso diario — el café solo hace lo contrario.</p></div>
+        <div class="b-card reveal"><div class="n">02</div><h3>Menos antojos</h3><p>Energía estable y sin azúcar agregada: el picoteo de las 3 de la tarde deja de mandar.</p></div>
+        <div class="b-card reveal"><div class="n">03</div><h3>Menos estrés</h3><p>Reishi, el adaptógeno estudiado por su rol en la respuesta al estrés y el cortisol. Calma, sin apagarte.</p></div>
+        <div class="b-card reveal"><div class="n">04</div><h3>Energía sin bajón</h3><p>Pareja toda la mañana: sin taquicardia, sin nervios y sin la siesta obligada de las 3.</p></div>
+        <div class="b-card reveal"><div class="n">05</div><h3>Foco y claridad</h3><p>Melena de león 800 mg: concentración y memoria, sin el pico y el bajón del café solo.</p></div>
+        <div class="b-card reveal"><div class="n">06</div><h3>Apoyo inmune</h3><p>Reishi y shiitake, los hongos funcionales más estudiados, en tu rutina de todos los días.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="diferencia">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">La transformación</p>
+      <h2 class="heading" style="margin-inline:auto">Qué esperar <span class="tono">en 90 días.</span></h2>
+      <p class="copy" style="margin:14px auto 0">Una taza <b>todos los días, en lugar de tu primer café de la mañana</b>. Esto es lo que vas a ir notando:</p>
+    </div>
+    <div class="pair" style="align-items:start">
+      <div>
+        <div class="steps" style="margin-top:0;grid-template-columns:1fr;gap:22px">
+          <div class="step reveal"><img class="hito-img" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-hito-dia1.jpg?width=1000" alt="Energía pareja desde el día 1"><div><div class="n2">DÍA 1</div><h3>Energía pareja</h3><p>Sin el pico ni el temblor del café: despierto y tranquilo desde la primera taza.</p><p class="punch">Más claridad. Menos nervios.</p></div></div>
+          <div class="step reveal"><img class="hito-img" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-hito-energia2.jpg?width=1000" alt="Chau bajón de las 3"><div><div class="n2">SEMANA 1-2</div><h3>Chau bajón de las 3</h3><p>La energía ya no se cae a media tarde: llegás con pilas sin el segundo café.</p><p class="punch">Rendís de corrido.</p></div></div>
+          <div class="step reveal"><img class="hito-img" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-hito-general2.jpg?width=1000" alt="Panza más liviana"><div><div class="n2">SEMANA 4</div><h3>Panza más liviana, foco más largo</h3><p>Con la constancia, la panza se siente menos hinchada y la concentración te dura más.</p><p class="punch">Se nota en el jean y en el día.</p></div></div>
+          <div class="step reveal"><img class="hito-img" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-hito-general4.jpg?width=1000" alt="Tu nueva base"><div><div class="n2">DÍA 90</div><h3>Tu nueva base</h3><p>Lo de fondo se construye con la constancia: una taza todos los días, en lugar de tu primer café.</p><p class="punch">Una taza. Un día entero.</p></div></div>
+        </div>
+        <div class="reveal" style="margin-top:26px;text-align:center"><a class="pill filled" href="#comprar" style="background:var(--cobre);border-color:var(--cobre);padding:14px 32px">Empezá tu transformación — $56.900</a></div>
+      </div>
+      <div class="reveal">
+        <div style="background:#241a12;border:1px solid #4a382a;border-radius:18px;padding:24px">
+          <div style="font-size:13px;font-weight:700;color:#f8f4ee;margin-bottom:4px">Tu energía durante el día</div>
+          <div style="display:flex;gap:16px;font-size:11px;color:#c2b4a6;margin-bottom:14px">
+            <span><span style="display:inline-block;width:16px;height:3px;background:#c9773f;border-radius:2px;vertical-align:middle;margin-right:6px"></span>Con Pulso</span>
+            <span><span style="display:inline-block;width:16px;height:3px;background:#7a6b5d;border-radius:2px;vertical-align:middle;margin-right:6px"></span>Café común</span>
+          </div>
+          <svg viewBox="0 0 560 340" style="width:100%;height:auto;display:block" role="img" aria-label="Curva ilustrativa de energía">
+            <line x1="40" y1="300" x2="530" y2="300" stroke="#4a382a" stroke-width="1.5"/>
+            <line x1="40" y1="300" x2="40" y2="30" stroke="#4a382a" stroke-width="1.5"/>
+            <path class="curva-celu" d="M40,290 C80,130 110,95 135,120 C160,150 185,290 225,300 C260,180 285,165 310,205 C340,255 400,320 530,322" fill="none" stroke="#7a6b5d" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+            <path class="curva-pc" d="M40,290 C80,130 110,95 135,120 C160,150 185,290 225,300 C260,180 285,165 310,205 C340,255 420,292 530,294" fill="none" stroke="#7a6b5d" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+            <path d="M40,275 C110,160 190,125 290,122 C390,122 470,145 530,168" fill="none" stroke="#c9773f" stroke-width="4" stroke-linecap="round"/>
+            <text x="40" y="326" font-size="15" fill="#a3958a">7h</text>
+            <text x="200" y="326" font-size="15" fill="#a3958a">11h</text>
+            <text x="360" y="326" font-size="15" fill="#a3958a">15h</text>
+            <text x="505" y="326" font-size="15" fill="#a3958a">19h</text>
+            <text class="curva-celu" x="212" y="290" font-size="13" fill="#8a7a6b">el bajón</text>
+            <text class="curva-pc" x="225" y="288" font-size="13" fill="#a3958a" text-anchor="middle" stroke="#241a12" stroke-width="6" stroke-linejoin="round" paint-order="stroke">el bajón</text>
+          </svg>
+          <div style="font-size:11px;color:#a3958a;margin-top:12px;line-height:1.6">Curva ilustrativa: energía percibida con una taza a la mañana. El café solo pica y se cae; la cafeína acompañada de adaptógenos busca una curva estable.</div>
+        </div>
+      </div>
+    </div>
+    <p class="fine reveal" style="text-align:center;margin-top:26px">Basado en evidencia publicada sobre melena de león, reishi e inulina con uso sostenido. Resultados individuales pueden variar.</p>
+  </div>
+</section>
+
+
+<section class="section contorno" id="formula">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">La fórmula</p>
+      <h2 class="heading" style="margin-inline:auto">Café de verdad. <span class="tono">Dosis de verdad.</span></h2>
+      <p class="copy" style="margin:14px auto 0">Mientras otros esconden cuánto hongo tiene su mezcla, nosotros lo imprimimos en la etiqueta. Cada taza de Pulso lleva extractos concentrados — no polvo de relleno — en dosis que se declaran, taza por taza.</p>
+    </div>
+    <div class="ing-grid">
+      <div class="ing reveal"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-ing-cafe.png?width=600" alt="Café arábica"><h3>Café arábica</h3><div class="dosis2">1.700 MG</div><p>Café instantáneo de verdad: sabor y energía natural.</p></div>
+      <div class="ing reveal"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-ing-melena.png?width=600" alt="Melena de león"><h3>Melena de león</h3><div class="dosis2">800 MG · EXTRACTO</div><p>El adaptógeno del foco y la claridad mental.</p></div>
+      <div class="ing reveal"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-ing-inulina.png?width=600" alt="Inulina"><h3>Inulina</h3><div class="dosis2">1.200 MG</div><p>Fibra prebiótica: bienestar digestivo diario.</p></div>
+      <div class="ing reveal"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-ing-reishi.png?width=600" alt="Reishi"><h3>Reishi</h3><div class="dosis2">300 MG · EXTRACTO</div><p>El hongo del equilibrio frente al estrés del día.</p></div>
+      <div class="ing reveal"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-ing-shiitake.png?width=600" alt="Shiitake"><h3>Shiitake</h3><div class="dosis2">100 MG · EXTRACTO</div><p>Apoyo inmune, todos los días.</p></div>
+    </div>
+    
+    <p class="fine reveal" style="text-align:center;margin:18px auto 0;max-width:60ch">Dosis por taza del Original. El Chocolate trae la misma melena de león, reishi y shiitake, con 1.500 mg de café, 1.055 mg de inulina y 500 mg de cacao.</p>
+  </div>
+</section>
+
+
+<section class="section" id="preparar">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Cómo se prepara</p>
+      <h2 class="heading">Listo en <span class="tono">10 segundos.</span></h2>
+    </div>
+    <div class="reveal" style="max-width:640px;margin:0 auto">
+      <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gen-preparacion-3pasos.png?width=1000" alt="Serví, batí, listo" style="width:100%;display:block;border-radius:18px">
+      <p class="copy" style="margin:14px auto 0;font-size:13.5px;text-align:center">Agua o leche, frío o caliente. Sin filtros, sin cafetera: tu mejor taza en 10 segundos, en cualquier lado.</p>
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="section" id="experta">
+  <div class="wrap" style="max-width:680px">
+    <div class="reveal" style="text-align:center">
+      <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-res-nutricionista-v2.jpg?width=1200" alt="Nutricionista con Pulso" style="width:min(430px,88vw);border-radius:22px;box-shadow:0 16px 38px rgba(44,31,22,.14)">
+      <h2 class="heading" style="margin:26px auto 0;text-shadow:none">¿Qué pasa cuando tomás café <span class="tono">con el estómago vacío?</span></h2>
+      <p class="copy" style="margin:16px auto 0;text-align:left"><b>La acidez y la hinchazón de la mañana suelen empezar ahí.</b> El café solo, en ayunas, dispara la acidez y mete un pico de cafeína: energía que sube de golpe y se cae a las tres horas.</p>
+      <p class="copy" style="margin:12px auto 0;text-align:left">Pulso suma <b>inulina prebiótica</b> —que alimenta las bacterias buenas de tu intestino— y <b>adaptógenos</b> que suavizan la curva de la cafeína. Mismo ritual de siempre, otra mañana.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="comparar">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">La comparación</p>
+      <h2 class="heading" style="margin-inline:auto">No todo el café es igual. <span style="color:var(--cobre)">Ni parecido.</span></h2>
+    </div>
+    <div class="comp reveal">
+      <table>
+        <colgroup><col class="c-lab"><col class="c-val"><col class="c-val"><col class="c-val"></colgroup>
+        <thead>
+          <tr><th></th><th class="col-pulso ic"><span class="marca-chip">pulso<span>+</span></span></th><th class="ic">Café común</th><th class="ic">Energizantes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Energía pareja todo el día</td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-med">—</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Foco real<small>melena de león 800 mg</small></td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-no">✗</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Panza liviana, sin hinchazón<small>inulina prebiótica</small></td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-no">✗</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Menos picoteo de la tarde<small>energía estable, sin azúcar</small></td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-no">✗</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Sin nervios ni taquicardia<small>reishi 300 mg</small></td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-med">—</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Sin azúcar</td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-si">✓</td><td class="ic ic-no">✗</td></tr>
+          <tr><td>Hongos funcionales<small>1.200 mg de extractos</small></td><td class="col-pulso ic ic-si">✓</td><td class="ic ic-no">✗</td><td class="ic ic-no">✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine comp-nota reveal">El energizante tapa el cansancio un rato. Pulso acompaña tu energía todos los días.</p>
+    <div class="reveal" style="text-align:center;margin-top:24px"><a class="pill filled" href="#comprar" style="padding:14px 32px">Cambiate a Pulso — $56.900</a></div>
+  </div>
+</section>
+
+
+<section class="banda-cafe" id="portaza">
+  <img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-cine-cafe2.webp" alt="" class="banda-bg" aria-hidden="true">
+  <div class="banda-velo"></div>
+  <div class="wrap banda-contenido">
+    <p class="eyebrow" style="color:#e3cbb0">El ritual</p>
+    <h2><span style="white-space:nowrap">Menos que un café de cafetería.</span><br><span class="tono" style="white-space:nowrap">Mejor que cualquiera.</span></h2>
+    <div class="banda-nums">
+      <div><div class="valor">$1.415</div><p>por taza, con 60 tazas</p></div>
+      <div><div class="valor">$4.000+</div><p>una taza en cafetería</p></div>
+      <div><div class="valor">10 seg</div><p>de preparación, frío o caliente</p></div>
+    </div>
+  </div>
+</section>
+
+
+<div class="ribbon" aria-hidden="true">
+  <div class="track">
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+    <span>Foco</span><span>·</span><span>Energía</span><span>·</span><span>Equilibrio</span><span>·</span>
+  </div>
+</div>
+
+
+<section class="section" id="kit">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center">
+      <p class="eyebrow">Los regalos</p>
+      <h2 class="heading" style="margin-inline:auto">Tu kit de bienvenida, <span class="tono">de regalo.</span></h2>
+      <p class="copy" style="margin:14px auto 0">Todo para que tu ritual arranque bien y se quede. Con 30 tazas llegan la taza y la caja del Club; con 60 se suman la tote bag y los stickers; con 90, una segunda taza para regalar. Quedan pocos kits de lanzamiento.</p>
+    </div>
+    <div class="kit-carril reveal">
+      <ul class="kit-grid" id="kitGrid" aria-label="Lo que trae el kit de bienvenida">
+        <li class="kit-card">
+          <div class="kc-top"><h3 class="kc-nom">Taza Pulso</h3><p class="kc-val"><span class="kc-reg">Gratis</span><s>$9.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-taza-pulso.webp" width="560" height="560" loading="lazy" alt="Taza de vidrio Pulso">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><h3 class="kc-nom">Caja del Club</h3><p class="kc-val"><span class="kc-reg">Gratis</span><s>$7.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-caja-club.webp?v=2" width="560" height="560" loading="lazy" alt="Caja del Pulso Coffee Club">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><h3 class="kc-nom">Tote bag</h3><p class="kc-val"><span class="kc-reg">Gratis</span><s>$14.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-tote.webp?v=2" width="560" height="560" loading="lazy" alt="Tote bag Pulso">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><h3 class="kc-nom">Stickers del Club</h3><p class="kc-val"><span class="kc-reg">Gratis</span><s>$3.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-stickers.webp" width="560" height="560" loading="lazy" alt="Stickers del Club">
+        </li>
+      </ul>
+    </div>
+    <p class="kit-ref reveal">Valores de referencia de productos equivalentes, nov. 2026.</p>
+    <p class="kit-mas reveal"><button type="button" class="kit-link" id="kitVerAno" aria-haspopup="dialog" aria-controls="rgFondo">Ver los regalos de todo el año<span aria-hidden="true">→</span></button></p>
+  </div>
+</section>
+
+
+
+
+<div class="guarantee reveal">
+  <p class="eyebrow" style="font-size:13px;letter-spacing:.14em;margin:0 0 10px">Probalo 30 días.</p>
+  <h2 style="margin:0;font-size:clamp(30px,4.6vw,46px);letter-spacing:-.03em;font-weight:800;line-height:1.14;text-shadow:none;color:var(--tinta)">Te va a encantar.<br><span style="color:var(--cobre)">Garantizado.</span></h2>
+  <p style="margin:16px auto 0;max-width:46ch;font-size:16.5px;line-height:1.7;color:var(--tinta)">Si en 30 días no te gusta, te devolvemos la plata.<br>Sin preguntas.</p>
+  <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-garantia-sello-v2.jpg?width=1400" alt="Garantía 30 días" style="display:block;width:min(440px,88vw);border-radius:22px;margin:26px auto 10px;box-shadow:0 16px 38px rgba(44,31,22,.14)">
+  <a href="#comprar" style="display:block;max-width:560px;margin:18px auto 0;background:var(--cobre);color:#fffdfa;font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:15px;padding:17px 20px;border-radius:14px;text-decoration:none;box-shadow:0 10px 26px rgba(143,76,42,.28)">Probá Pulso hoy &nbsp;→</a>
+  <p style="margin:14px 0 0;font-size:13.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--cobre)"><path d="M12 1l2.4 2.1 3.1-.6 1.1 3 3 1.1-.6 3.1L23 12l-2 2.3.6 3.1-3 1.1-1.1 3-3.1-.6L12 23l-2.4-2.1-3.1.6-1.1-3-3-1.1.6-3.1L1 12l2-2.3-.6-3.1 3-1.1 1.1-3 3.1.6z"/><path d="M10.6 15.4l-2.8-2.8 1.2-1.2 1.6 1.6 4.4-4.4 1.2 1.2z" fill="#fffdfa"/></svg><span>Garantía de 30 días: te devolvemos la plata</span></p>
+</div>
+
+
+<section class="section" id="faq">
+  <div class="wrap faq-layout">
+    <div class="reveal">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2 class="heading">Lo que nos preguntan <span class="tono">antes de probarlo.</span></h2>
+      <p class="copy" style="margin-top:16px">¿Otra duda? Escribinos a <a href="mailto:hola@drinkpulso.com.ar" style="color:inherit;font-weight:700">hola@drinkpulso.com.ar</a> y te respondemos en el día.</p>
+    </div>
+    <div class="reveal">
+      <details>
+        <summary>¿A qué sabe? ¿Se siente el hongo?</summary>
+        <div class="answer">Sabe a café. Los extractos son concentrados y sin sabor dominante: si no te dijéramos que tiene hongos funcionales, no te darías cuenta. Y si no coincidís, la garantía de 30 días te devuelve la plata.</div>
+      </details>
+      <details>
+        <summary>¿Qué cambia entre Original y Chocolate?</summary>
+        <div class="answer">Mismo precio y las mismas dosis de melena de león, reishi y shiitake. El Chocolate suma cacao y lleva un poco menos de café. En cada pote va un solo sabor. ¿No te decidís? Con 60 tazas elegí «Probá los dos»: te llega un pote de cada sabor. Con 90 tazas podés combinar los sabores.</div>
+      </details>
+      <details>
+        <summary>¿La suscripción me ata a algo?</summary>
+        <div class="answer">A nada. Te avisamos antes de cada cobro, y pausás o cancelás desde un link en un minuto. Sin llamados, sin "retención", sin letra chica. Queremos que te quedes por el café, no por el contrato.</div>
+      </details>
+      <details>
+        <summary>¿Ayuda a bajar de peso?</summary>
+        <div class="answer">Pulso no es un quemador de grasa y no promete kilos. Lo que sí hace: cero azúcar agregada, fibra prebiótica, energía estable que ayuda a frenar el picoteo de la tarde y reishi para el estrés — el combo que acompaña a que comas mejor sin darte cuenta. El resultado lo construís vos.</div>
+      </details>
+      <details>
+        <summary>¿Qué es un adaptógeno?</summary>
+        <div class="answer">Ingredientes naturales — como la melena de león o el reishi — que se usan hace siglos y hoy se estudian por su capacidad de acompañar al cuerpo en el manejo del estrés físico y mental. Pulso los suma a tu taza de todos los días, en dosis declaradas.</div>
+      </details>
+      <details>
+        <summary>¿Reemplaza a mi café?</summary>
+        <div class="answer">Sí — es café instantáneo de verdad, con cafeína natural. La diferencia es lo que trae además: melena de león, reishi, shiitake e inulina. Mismo ritual, mejor taza.</div>
+      </details>
+      <details>
+        <summary>¿Cuánto rinde una caja?</summary>
+        <div class="answer">30 tazas: una por día. La suscripción te llega cada 28 días, así la caja nueva llega antes de que se termine la anterior.</div>
+      </details>
+      <details>
+        <summary>¿Hacen envíos a todo el país?</summary>
+        <div class="answer">Sí, a toda la Argentina. Sí, a toda la Argentina, a domicilio por Andreani. El envío se suma y lo ves antes de pagar. En los packs de 60 y 90 tazas, la primera caja viaja gratis.</div>
+      </details>
+      <details>
+        <summary>¿Qué regalos trae la primera compra?</summary>
+        <div class="answer">Depende del tamaño. Con 30 tazas llegan la taza y la caja del Club. Con 60 se suman la tote bag y los stickers. Con 90, además, una segunda taza para regalar. Con 15 tazas, solo el café. Quedan pocos kits de lanzamiento: cuando se terminan, se terminan.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+
+<div class="end contorno"><img loading="lazy" decoding="async" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-video-cine-fondo.webp" alt="" class="end-bg" aria-hidden="true">
+  <p class="eyebrow">Pulso · Café con adaptógenos</p>
+  <h2 class="heading" style="max-width:16ch">Activá tu <span class="titulo-aura">ritual.</span></h2>
+  
+  <a class="pill filled" href="#comprar" style="padding:15px 34px">Quiero mi kit</a>
+  <p class="fine" style="margin-top:16px">Probá Pulso 30 días sin riesgo: si no lo sentís, te devolvemos cada peso. Sin preguntas.</p>
+  <p class="fine" style="margin-top:4px">Envío a domicilio por Andreani a todo el país · primera caja gratis en los packs de 60 y 90 tazas</p>
+</div>
+
+<footer class="footer">
+  <div class="logo"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=1000" alt="pulso" style="height:22px;width:auto;display:inline-block"></div>
+  
+  <div class="lg-botones">
+    <button type="button" class="lg-btn" data-legal="arrepentimiento">Botón de arrepentimiento</button>
+    <button type="button" class="lg-btn" data-legal="baja">Botón de baja de servicios</button>
+    <a class="lg-btn" href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com" style="text-decoration:none">Mis Suscripciones</a>
+  </div>
+  <p class="fine">Tenés 10 días corridos desde que recibís tu caja para arrepentirte de la compra.</p>
+  <p class="fine">Defensa de las y los consumidores. <a class="lg-link" href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Para reclamos ingrese aquí</a>.</p>
+  <div class="lg-fiscal">
+    <div class="lg-qr" aria-label="Data Fiscal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>Data<br>fiscal</div>
+    
+  </div>
+  <p class="fine">Precio de lanzamiento. La fecha de entrega de tu pedido se muestra antes de pagar y te llega en el mail de confirmación.</p>
+  <p class="fine">Suplemento dietario. No es un medicamento y no reemplaza una alimentación variada ni un estilo de vida saludable. Consultá a tu médico antes de consumir si estás embarazada, en período de lactancia o bajo tratamiento. Mantener fuera del alcance de los niños. No supera la dosis diaria recomendada.</p>
+  <p class="fine">¿Dudas con tu pedido o tu suscripción? Escribinos a <a class="lg-link" href="mailto:hola@drinkpulso.com.ar">hola@drinkpulso.com.ar</a>.</p>
+  <p class="fine"><a class="lg-link" href="/pages/politica-de-suscripcion">Política de suscripción</a> · cómo funciona el Club, los cobros y cómo darte de baja.</p>
+  <p class="fine">Pulso es una marca de Ignacio Soria, CUIT 20-41334879-0 · Italia 1919, piso 10, depto. E, San Miguel (CP 1663), provincia de Buenos Aires.</p>
+  <p class="fine">© 2026 Pulso — hecho en Argentina.</p>
+</footer>
+
+
+<div class="lg-fondo" id="lgFondo" hidden>
+  <div class="lg-hoja" role="dialog" aria-modal="true" aria-labelledby="lgTit">
+    <button type="button" class="lg-x" id="lgX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+    <h2 id="lgTit">Botón de arrepentimiento</h2>
+    <div id="lgCuerpo"></div>
+    <button type="button" class="cta-big" id="lgOk">Entendido</button>
+  </div>
+</div>
+
+
+<div class="rg-fondo" id="rgFondo" hidden aria-hidden="true">
+  <div class="rg" role="dialog" aria-modal="true" aria-labelledby="rgTitKit">
+    <button type="button" class="rg-x" id="rgX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+    <div class="rg-cuerpo" id="rgCuerpo">
+      
+      <div class="rg-bloque" id="rgKit">
+        <div class="rg-cab"><h2 id="rgTitKit">Tu kit de bienvenida, <span class="tono">de regalo.</span></h2><p>Llega con tu primera caja del Club.</p></div>
+        <ul class="rg-grid rg-grid-kit" id="rgKitGrid" aria-label="Lo que trae el kit de bienvenida"></ul>
+      </div>
+      <div class="rg-bloque" id="rgAnio">
+      <div class="rg-cab"> <h2 id="rgTit">Regalos durante <span class="tono">todo el año.</span></h2>
+        <p>Con 30, 60 o 90 tazas llega un regalo en cada caja. Con 60 o 90 la tote bag ya viene en la primera, así que el batidor llega en la caja 2 y el vaso térmico en la 4. Saltar o pausar una caja no te hace perder el lugar.</p>
+      </div>
+      <ul class="rg-grid" aria-label="Regalos de la escalera del Club">
+        <li class="kit-card">
+          <div class="kc-top"><div class="kc-izq"><p class="kc-caja">Caja 2</p><h3 class="kc-nom">Tote bag</h3></div><p class="kc-val"><span class="kc-reg">Gratis</span><s>$14.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-tote.webp?v=2" width="560" height="560" loading="lazy" alt="Tote bag Pulso">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><div class="kc-izq"><p class="kc-caja">Caja 3</p><h3 class="kc-nom">Batidor</h3></div><p class="kc-val"><span class="kc-reg">Gratis</span><s>$14.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-batidor.webp" width="560" height="560" loading="lazy" alt="Batidor Pulso">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><div class="kc-izq"><p class="kc-caja">Caja 4</p><h3 class="kc-nom">Cuaderno</h3></div><p class="kc-val"><span class="kc-reg">Gratis</span><s>$9.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-cuaderno.webp" width="560" height="560" loading="lazy" alt="Cuaderno Pulso">
+        </li>
+        <li class="kit-card">
+          <div class="kc-top"><div class="kc-izq"><p class="kc-caja">Caja 5</p><h3 class="kc-nom">Vaso térmico</h3></div><p class="kc-val"><span class="kc-reg">Gratis</span><s>$19.900</s></p></div>
+          <img class="kc-foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-regalos-web-vaso-termico.webp" width="560" height="560" loading="lazy" alt="Vaso térmico Pulso">
+        </li>
+        <li class="rg-mas"><span><b>+</b> Más regalos durante el año</span></li>
+      </ul>
+      <p class="kit-ref">Valores de referencia de productos equivalentes, nov. 2026.</p>
+      </div>
+    </div>
+    <div class="rg-pie">
+      <button type="button" class="cta-big" id="rgOk">Quiero 30 tazas — $56.900</button>
+      <p id="rgLetra">Cada 28 días a $56.900, con un regalo en cada caja · cancelás con un clic.</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="cr-fondo" id="crFondo" aria-hidden="true"></div>
+<aside class="cr" id="carrito" role="dialog" aria-modal="true" aria-labelledby="crTitulo" aria-hidden="true">
+  <div class="cr-head">
+    <h2 id="crTitulo">Tu carrito (1)</h2>
+    <button type="button" class="cr-x" id="crX" aria-label="Cerrar carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+  </div>
+  <div class="cr-cuerpo">
+    <div id="crLleno">
+      <div class="cr-envio"><p id="crEnvioTxt">Envío a domicilio por Andreani · primera caja gratis desde 60 tazas</p><div class="cr-barra" id="crBarraBox"><i id="crBarra"></i></div></div>
+      <div class="cr-desc" id="crDesc">Descuento de lanzamiento aplicado</div>
+      <div class="cr-div" id="crDiv">Llega cada 28 días</div>
+      <div class="cr-item">
+        <div class="cr-foto"><img id="crFotoImg" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-emails-assets-p16-0.jpg?v=2&width=1000" alt="Pulso Café + Adaptógenos" loading="lazy"></div>
+        <div class="cr-info">
+          <p class="cr-nombre">Pulso</p>
+          <p class="cr-acento">Café + Adaptógenos</p>
+          <p class="cr-det" id="crDet">Comprá 15 tazas, llevate 30 · 1 pote</p>
+          <p class="cr-det" id="crSabor">Sabor Original</p>
+          <p class="cr-precio"><span id="crNow">$56.900</span><s id="crWas">$103.900</s></p>
+          <div class="cr-fila-taza">
+            <span class="cr-taza" id="crTaza">$1.897 por taza</span>
+            <span class="cr-tag" id="crAhorro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4.6C3 3.7 3.7 3 4.6 3h7.6c.4 0 .8.2 1.1.5l7.4 7.4c.6.6.6 1.6 0 2.3l-7.6 7.6c-.6.6-1.6.6-2.3 0l-7.3-7.3c-.3-.3-.5-.7-.5-1.1z" fill="currentColor"/><circle cx="7.7" cy="7.7" r="1.7" fill="#fffdfa"/></svg><span id="crAhorroTxt">Ahorrás $25.000</span></span>
+          </div>
+          
+          <span class="cr-tag" id="crRegalo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5c0 .6.4 1 1 1h12c.6 0 1-.4 1-1V12M12 8v12.5M12 8c-1.4-3.3-5.5-4.2-5.5-1.6C6.5 8 9.6 8 12 8zm0 0c1.4-3.3 5.5-4.2 5.5-1.6C17.5 8 14.4 8 12 8z"/></svg>Batidor + taza de regalo</span>
+          <div class="cr-fila">
+            <div class="cr-step" role="group" aria-label="Cantidad de tazas">
+              <button type="button" id="crMenos" aria-label="Una caja menos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+              <span id="crCant" aria-live="polite">1</span>
+              <button type="button" id="crMas" aria-label="Una caja más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <span class="cr-tag" id="crSorpresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5c0 .6.4 1 1 1h12c.6 0 1-.4 1-1V12M12 8v12.5M12 8c-1.4-3.3-5.5-4.2-5.5-1.6C6.5 8 9.6 8 12 8zm0 0c1.4-3.3 5.5-4.2 5.5-1.6C17.5 8 14.4 8 12 8z"/></svg>Regalo sorpresa</span>
+          </div>
+        </div>
+        <button type="button" class="cr-tacho" id="crTacho" aria-label="Sacar del carrito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V7M6.5 7l.8 12.2c.1.9.8 1.6 1.7 1.6h6c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6"/></svg></button>
+        
+        <div class="cr-club" id="crClub" hidden><p id="crClubTxt">Pagás <b>$56.900</b> en vez de $103.900 y te llevás la taza y la caja de regalo.</p><button type="button" class="cr-link" id="crClubBtn" data-cr-plan="sub">Pasarme al Club</button></div>
+      </div>
+      <div class="cr-up" id="crUp">
+        <h3 id="crUpTit">Sumá el Chocolate</h3>
+        <p>Con 60 tazas probás los dos sabores.</p>
+        <div class="cr-up-card">
+          <div class="cr-up-foto" aria-hidden="true"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-emails-assets-p16-0.jpg?v=2&width=1000" alt="" loading="lazy"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-emails-assets-p16-0.jpg?v=2&width=1000" alt="" loading="lazy"></div>
+          <div>
+            <p class="cr-up-nom">2 cajas · 60 tazas</p>
+            <p class="cr-up-det" id="crUpDet">$1.365 por taza<br>Sumás 30 tazas por $27.000</p>
+            <button type="button" class="cr-up-btn" id="crUpBtn">Agregar</button>
+          </div>
+        </div>
+      </div>
+      
+      <details class="cr-cuit" id="crCuit">
+        <summary>¿Necesitás factura A?</summary>
+        <label for="crCuitIn">Poné tu CUIT (11 números) y la factura sale a tu nombre.</label>
+        <input id="crCuitIn" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="XX-XXXXXXXX-X">
+        <p class="cr-cuit-msg" id="crCuitMsg" role="status" hidden></p>
+      </details>
+    </div>
+    <div class="cr-vacio" id="crVacio" hidden>
+      <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-marca-sello-espresso.png?width=1000" alt="pulso coffee club">
+      <p class="cr-vacio-t">Tu carrito está vacío.</p>
+      <p class="cr-vacio-s">Tu ritual de todos los días te espera.</p>
+      <button type="button" class="cta-big" id="crEmpezar">Empezar con 30 tazas — $56.900</button>
+      <button type="button" class="cr-link" id="crSeguir">Seguir mirando</button>
+    </div>
+  </div>
+  <div class="cr-pie" id="crPie">
+    <div class="cr-sub"><span class="cr-sub-lbl">Subtotal</span><span class="cr-badge" id="crOff" hidden>15 tazas de regalo</span><s id="crSubWas">$103.900</s><span class="cr-sub-tot" id="crSubNow" tabindex="-1">$56.900</span></div>
+    <p class="cr-ren" id="crRen">Se renueva cada 28 días a $56.900 + envío. Cancelás con un clic.</p>
+    <a class="cta-big cr-pagar" id="crPagar" href="checkout.html#q=1&amp;plan=sub">Pagar seguro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></a>
+    
+    <div class="cr-confianza" style="display:flex!important;justify-content:center!important;grid-template-columns:none!important">
+      
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg><span>Pago seguro · Garantía de 30 días</span></div>
+      
+    </div>
+    <p class="cr-cupo" id="crCupo"><i aria-hidden="true"></i><span>Quedan <span id="crCupoNum">7</span> kits de lanzamiento</span></p>
+  </div>
+</aside>
+
+{% endraw %}<script>window.PULSO_D={% case page.handle %}{% when "energia","panza","calma","peso" %}{{ page.handle | json }}{% when "cansancio" %}"energia"{% when "estres" %}"calma"{% else %}null{% endcase %};</script>{% raw %}<script>window.PULSO_KLAVIYO={company:"SdHvUF",list:"SbPfKC"};</script>
+{% endraw %}<div id="pagoLogos" hidden>{%- assign tipos = "visa,master,american_express,maestro" | split: "," -%}{%- for t in tipos -%}{{ t | payment_type_svg_tag: class: "pago-ico" }}{%- endfor -%}</div>{% raw %}
+<style>
+.pk-urg{text-align:center;font:700 15.5px/1.35 var(--f-texto,system-ui);color:#1c130c;-webkit-text-stroke:.45px #1c130c;margin:12px 0 0}
+#ctaPack{margin-top:16px}
+.pk-frw{margin:14px 0 4px;padding-top:12px;border-top:1px solid rgba(53,38,27,.15)}
+.pk-fr2{display:flex;justify-content:center;gap:28px}
+.pk-fr2 button{white-space:nowrap;background:none;border:0;padding:4px 0;font:500 12px var(--f-texto,system-ui);color:#35261b;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pk-fr2 button u{text-underline-offset:2px}
+.pk-fr2 button[aria-expanded=true] u{color:#b4633a}
+.pk-list.v2 .pk-og img,.pk-rg img{border:1.5px solid #cdb193!important;box-sizing:border-box}.pk-list.v2 .pk-band-img img{border:1.5px solid #cdb193!important}
+.garantia-sello30,.garantia-mini{display:grid!important;grid-template-columns:86px 1fr;gap:0!important;align-items:center;padding:11px 14px!important}.garantia-sello30 svg{justify-self:center}.garantia-mini img.mp-logo{justify-self:center;margin:0!important}.garantia-sello30 p,.garantia-mini p{border-left:1px solid #d9c6b2;padding:2px 0 2px 14px;margin-left:12px!important}
+.pk-fr-txt{margin:8px 0 0;padding:10px 12px;background:#f3ebe1;border-radius:10px;font:400 13px/1.45 var(--f-texto,system-ui);color:#35261b}
+.pk-urg b{color:inherit;font-weight:800}
+.mp-logos .pago-ico{width:32px;height:21px}
+.pk-fr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 2px 0;padding-top:10px;border-top:1px solid rgba(53,38,27,.18);font:500 12.5px var(--f-texto,system-ui);color:#35261b}
+.pk-fr span{display:inline-flex;align-items:center;gap:5px}
+.pk-fr u{text-underline-offset:2px}
+.pk-ren{text-align:center;font:italic 400 12.5px/1.35 var(--f-texto,system-ui);color:#7a6656;margin:8px 0 0}
+.pk-pago{margin:12px 0 4px;text-align:center}
+.pk-pago-t{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px var(--f-texto,system-ui);color:#35261B}
+.pk-pago-l{display:flex;justify-content:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.pk-pago-l .pago-ico{width:36px;height:23px}
+.pk-tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px;text-align:center;font:500 12.5px/1.3 var(--f-texto,system-ui);color:#35261b}
+.pk-tr i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 6px;border:1.5px solid #b4633a;border-radius:50%;color:#b4633a}
+.pk-garan,.pk-icos,.pk-envia{display:none!important}
+/* regalos en claro, el botón queda fuerte */
+.pk-list.v2 .pk-band,.pk-list.v2 .pk-open-in{background:#e7d4bf!important;color:#35261b!important}
+.pk-list.v2 .pk-band-img img{border-color:#e7d4bf!important;background:#fff!important}
+.pk-list.v2 .pk-og{color:#35261b!important}
+.pk-list.v2 .pk-og img{background:#fff!important}
+.pk-list.v2 .pk-og em,.pk-list.v2 .pk-open-tot b{color:#b3261e!important}
+.pk-list.v2 .pk-og s{color:#8a7360}
+.pk-list.v2 .pk-open-tot,.pk-list.v2 .pk-fut{color:#35261b!important;border-top-color:rgba(53,38,27,.15)!important}
+.pk-list.v2 .pk-fut *{color:inherit}
+</style>
+<script>
+(function(){
+  var cta=document.getElementById('ctaPack'); if(!cta) return;
+  var ABRE=Date.parse('2026-12-27T00:00:00-03:00'), pre=Date.now()<ABRE;
+  var urg=document.createElement('p'); urg.className='pk-urg'; urg.setAttribute('aria-live','polite');
+  var ren=document.createElement('p'); ren.className='pk-ren';
+  cta.parentNode.insertBefore(urg,cta.nextSibling);
+  urg.parentNode.insertBefore(ren,urg.nextSibling);
+  var ml=document.querySelector('.mp-logos'), logos=document.getElementById('pagoLogos'); if(ml&&logos) ml.innerHTML=logos.innerHTML;
+  var T=[['✕','Sin compromiso','No hay permanencia mínima. Te suscribís para tener el mejor precio y lo dejás cuando quieras.'],
+         ['›','Cancelás cuando quieras','Con un clic: pausás, cambiás la fecha o cancelás. Y te avisamos antes de cada envío.']];
+  var fr=document.createElement('div'); fr.className='pk-frw';
+  fr.innerHTML='<div class="pk-fr2">'+T.map(function(t,k){return '<button type="button" data-k="'+k+'" aria-expanded="false"><span aria-hidden="true">'+t[0]+'</span> <u>'+t[1]+'</u></button>';}).join('')+'</div><p class="pk-fr-txt" hidden></p>';
+  ren.parentNode.insertBefore(fr,ren.nextSibling);
+  var txt=fr.querySelector('.pk-fr-txt'), abierto=-1;
+  [].forEach.call(fr.querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ var k=+b.dataset.k;
+    [].forEach.call(fr.querySelectorAll('button'),function(x){x.setAttribute('aria-expanded','false');});
+    if(abierto===k){ abierto=-1; txt.hidden=true; return; }
+    abierto=k; b.setAttribute('aria-expanded','true'); txt.textContent=T[k][2]; txt.hidden=false; }); });
+  var plata=function(n){return '$'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
+  function pintar(){ var c=document.querySelector('.pk.on'); if(!c) return; var now=+c.dataset.p, was=+c.dataset.was||0, rv=+c.dataset.renov||now;
+    var off=was>now?Math.round((1-now/was)*100):0;
+    var hoy=new Date().toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit'});
+    urg.innerHTML=off?'Últimas 24 horas del precio de lanzamiento:<br>tus <b>tazas de regalo</b> y el kit de bienvenida':'Últimas 24 horas del precio de lanzamiento';
+    ren.textContent='Se renueva a '+plata(rv)+' + envío cada 28 días. Cancelás cuando quieras.'; }
+  pintar();
+  [].forEach.call(document.querySelectorAll('.pk'),function(b){ b.addEventListener('click',function(){ setTimeout(pintar,0); }); });
+})();
+</script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v29.js"></script>
+
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-2-v16.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-carrito-v51.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-motion-v4.js" defer></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-preventa-v3.js"></script>
+</body>
+</html>
+{% endraw %}
