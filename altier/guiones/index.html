@@ -380,6 +380,26 @@ button.ref:hover{background:var(--sunken)}
 #tl .tl-row:last-child .tl-bar span{font-size:0;padding:0;border-radius:4px}
 .ng{border-bottom:1px solid var(--line);background:var(--raised)}
 .ng dd.mono{font:400 11.5px var(--mono)}
+.ng dd.avt{font-weight:600;color:var(--accent)}
+/* 19/12: kit de marca para el editor IA (fotos del pack, taza, logos, reglas) */
+.kitov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.kitov[hidden]{display:none}
+.kitbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:1040px;width:100%;padding:18px 20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.kith{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.kith h2{font-size:18px;margin:0;flex:1 1 220px}
+.kith a.btn{text-decoration:none;color:inherit}
+.kitreg{margin:0 0 14px;padding:12px 14px 12px 32px;background:var(--raised);border-radius:10px;font-size:13.5px;line-height:1.5}
+.kitreg li+li{margin-top:4px}
+.kitpal{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:12.5px;color:var(--ink-2)}
+.kitpal span{display:flex;align-items:center;gap:6px}
+.kitpal i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-2)}
+.kitg h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin:0 0 8px}
+.kitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kitit{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--raised)}
+.kitit:hover{border-color:var(--accent)}
+.kitit img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#a9a39d 0 25%,#c4beb8 0 50%) 50%/16px 16px}
+.kitit b{font-size:12.5px;font-weight:600}
+.kitit small{font-size:11.5px;color:var(--ink-3);line-height:1.35}
 .sim .bd .seg .ps,.sim .fila > .ve,.sim .g-h .h3,.sim .bd .tc,.sim .sec span,.sim .sec em:not(.largo),.sim .antes .porq{display:none}
 .sim .p-our .pane-x > .tg,.sim .p-our .pane-x .num,.sim .p-our .pane-x .tagc:not(.warn){display:none}
 /* de qué referencia sale el guion */
@@ -650,10 +670,12 @@ em.env{font-size:10.5px;padding:1px 6px;border-radius:99px;margin-left:4px;white
       <button class="tab" id="t-founder" role="tab" aria-selected="false" hidden>Founder <b id="n-founder">0</b></button>
     </div>
     <div class="top-r">
+      <button class="btn" id="kitb" hidden>📦 Kit de marca</button>
       <div class="prog" id="prog"></div>
       <div class="sync busy" id="sync" role="status"><i></i><span>Conectando…</span></div>
     </div>
   </header>
+  <div class="kitov" id="kit" hidden></div>
   <aside class="side" id="side" aria-label="Lista">
     <div class="side-h">
       <div class="search"><input id="q" type="search" placeholder="Buscar formato" aria-label="Buscar" autocomplete="off"></div>
@@ -761,7 +783,8 @@ async function cargar(){
   if (S.cli) S.tab = 'guiones';
   leerHash();
   if (!S.fmt && S.F.length) S.fmt = S.F[0].id;
-  if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
+  if (S.rol === 'editor') S.sub = 'prod';   // 19/12: el editor IA arranca en su pestaña (Editor IA), no en «Creadoras UGC · 0»
+  if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === (S.sub || 'solas')) || S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
   if (S.cli) $('#app').classList.toggle('conest', soloAprobados());
   render(); if (!S.cli || CFG.cifrado) conectar();
 }
@@ -880,6 +903,7 @@ function render(){
   ['prod', 'founder'].forEach(k => { const n = S.GU.filter(g => subDe(g) === k).length, b = $('#t-' + k);
     b.hidden = !n; b.classList.toggle('on', enG && S.sub === k); b.setAttribute('aria-selected', enG && S.sub === k); $('#n-' + k).textContent = n; });
   $('#n-formatos').textContent = S.F.length; $('#n-guiones').textContent = S.GU.filter(g => subDe(g) === 'solas').length;
+  if (S.rol === 'editor') $('#t-guiones').hidden = true;   // el editor solo tiene guiones de Editor IA
   $('#q').placeholder = S.tab === 'formatos' ? 'Buscar formato' : S.tab === 'ganadores' ? 'Buscar marca' : 'Buscar guion';
   pintarFiltros(); pintarLista(); pintarProgreso(); pintarSync(); pintarMain();
 }
@@ -989,7 +1013,7 @@ function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en 
   const cre = S.cli && S.rol === 'creadora';   // a la creadora: sin VOC y solo el número, para buscarlo fácil en la app (Nacho, 11/11)
   let [donde, ropa] = lugarYRopa(g.lugar);
   if (g.fmt === 'F05') ropa = 'Dos outfits distintos, uno por personaje' + (ropa ? ': ' + ropa.replace(/^dos (outfits|looks)( distintos)?\s*:?\s*/i, '') : '');   // actuación: la misma persona hace de dos (Nacho, 12/11)
-  const d = fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
+  const d = fila('🎭 Avatar de este video', g.avatar, 'avt') + fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
   return d ? '<div class="mas-b suelto ng"><dl>' + d + '</dl></div>' : '';
 }
 function alOrigen(){ const g = guionAct(); if (!g) return; S.gan = g.ref; pintarRef(); pintarNuestro(true); }
@@ -1527,6 +1551,18 @@ $('#q').oninput = e => { S.q = e.target.value; pintarLista(); if (S.tab === 'gan
 $('#menu').onclick = () => $('#app').classList.toggle('nav-open');
 $('#veil').onclick = () => $('#app').classList.remove('nav-open');
 document.addEventListener('click', () => abrirNotas(false));
+function abrirKit(){   // 19/12 Pulso: kit de marca del paquete (editor IA y equipo): reglas, paleta y archivos para bajar
+  const K = S.paquete && S.paquete.kit; if (!K) return;
+  const h = '<div class="kitbox" role="dialog" aria-label="Kit de marca"><div class="kith"><h2>📦 Kit de marca · ' + esc(CFG.cliente) + '</h2>'
+    + (K.zip ? '<a class="btn" href="' + esc(K.zip) + '" download>⬇ Bajar todo (.zip)</a>' : '') + '<button class="btn" id="kitx" aria-label="Cerrar">✕</button></div>'
+    + (K.reglas && K.reglas.length ? '<ol class="kitreg">' + K.reglas.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' : '')
+    + (K.paleta && K.paleta.length ? '<div class="kitpal">' + K.paleta.map(([n, c]) => '<span><i style="background:' + esc(c) + '"></i>' + esc(n) + ' ' + esc(c) + '</span>').join('') + '</div>' : '')
+    + (K.grupos || []).map(g => '<div class="kitg"><h3>' + esc(g.titulo) + '</h3><div class="kitgrid">' + g.items.map(it => '<a class="kitit" href="' + esc(it.archivo) + '" download title="Bajar"><img loading="lazy" src="' + esc(it.archivo) + '" alt="' + esc(it.titulo) + '"><b>' + esc(it.titulo) + '</b>' + (it.nota ? '<small>' + esc(it.nota) + '</small>' : '') + '</a>').join('') + '</div></div>').join('')
+    + '</div>';
+  const ov = $('#kit'); ov.innerHTML = h; ov.hidden = false; $('#kitx').onclick = cerrarKit; ov.onclick = e => { if (e.target === ov) cerrarKit(); };
+}
+function cerrarKit(){ const ov = $('#kit'); if (ov) ov.hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#kit') && !$('#kit').hidden) cerrarKit(); });
 document.addEventListener('keydown', e => {
   const t = e.target, escribe = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
   if (e.key === 'Escape' && !$('#ficha').hidden) { cerrarFicha(); return; }
@@ -1577,6 +1613,8 @@ function arrancar(quien){
       g.querySelector('button').onclick = () => { g.remove(); try { sessionStorage.setItem('sala-gira', '1'); } catch (e) {} };
     }
   }
+  if (S.rol === 'editor' && S.paquete && S.paquete.nombre) $('.bname').textContent = CFG.cliente + ' · ' + S.paquete.nombre;
+  $('#kitb').hidden = !(S.paquete && S.paquete.kit); $('#kitb').onclick = abrirKit;   // 19/12: editores IA, uno por ángulo
   if (S.solo) { $('.bname').textContent = CFG.cliente + ' · Guiones de ' + S.solo; let p = null; try { p = localStorage.getItem('sala-det'); } catch (e) {} if (p === null) S.det = true; }   // la creadora abre con todo lo que tiene que filmar
   $('#gate').hidden = true; $('#app').hidden = false; cargar();
 }
