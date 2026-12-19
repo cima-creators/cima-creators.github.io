@@ -465,7 +465,19 @@ em.env{font-size:10.5px;padding:1px 6px;border-radius:99px;margin-left:4px;white
 .pl.hoy{background:var(--accent);color:var(--on)}
 /* color por grupo: verde = lo graba una creadora en su casa · ámbar = formato nuevo · violeta = animado con IA · gris = fundadora, detrás de escena */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink-4)}
-.dot.propios{background:var(--accent,#2563eb)}.dot.creadora{background:var(--ok)}.dot.otros{background:var(--warn)}.dot.ia{background:var(--ia)}.dot.marca{background:var(--ink-4)}.dot.competencia{background:#8b5cf6}.dot.aprobados{background:#0ea5e9}.dot.suplementos{background:#14b8a6}
+.dot.propios{background:var(--accent,#2563eb)}.dot.creadora{background:var(--ok)}.dot.otros{background:var(--warn)}.dot.ia{background:var(--ia)}.dot.marca{background:var(--ink-4)}.dot.competencia{background:#8b5cf6}.dot.aprobados{background:#0ea5e9}.dot.suplementos{background:#14b8a6}.dot.pro{background:#e11d48}.dot.enviados{background:#f59e0b}
+.ggl{display:grid;gap:1px;padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
+.ggh{display:flex;align-items:center;gap:2px}
+.ggh-n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;padding:7px 8px;border-radius:9px;font:600 13px var(--ff);color:var(--ink);text-align:left}
+.ggh-n:hover{background:var(--sunken)}.ggh-n.on{background:var(--accent-soft)}
+.ggh-n b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ggh-n .cod{font:500 11px var(--mono);color:var(--ink-3)}.ggh-n.on .cod{color:var(--accent)}
+.ggh-t{flex:none;width:28px;height:28px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink-4);display:grid;place-items:center}
+.ggh-t:hover{background:var(--sunken);color:var(--ink-2)}.ggh-t .ch{font-style:normal;display:inline-block;transition:transform .15s}.ggh-t[aria-expanded='false'] .ch{transform:rotate(-90deg)}
+.ggs{display:grid;gap:1px;margin:2px 0 4px 15px;padding-left:6px;border-left:1px solid var(--line)}
+.ggs .it.g{grid-template-columns:minmax(0,1fr) auto;padding:6px 8px;font-size:13px}.ggs .it.g .dot{display:none}
+.ggs .it .nm{font-weight:400}.ggs .it.on .nm{font-weight:500}
+@media (prefers-reduced-motion:reduce){.ggh-t .ch{transition:none}}
 .pl.cmp{background:#8b5cf61a;color:#6d28d9;font-weight:600}   /* la competencia directa, bien a la vista */
 .pl.f{display:inline-flex;align-items:center;gap:6px;max-width:100%}.pl.f span{overflow:hidden;text-overflow:ellipsis}
 .it.g{grid-template-columns:14px minmax(0,1fr) auto}.it.g .dot{justify-self:center}
@@ -685,7 +697,7 @@ const colorBloque = (nombre, lista) => { const i = lista.indexOf(nombre); return
 const esRevisor = () => !S.cli || S.rol === 'equipo';
 // «Del equipo»: guiones que una creadora NO puede grabar y editar sola (mezcla de creadoras, IA, fundadora) van en su propia pestaña (Nacho, 11/11)
 const FOUNDER = g => !!g && (/^Fundador/i.test(g.quien || '') || ((S.paquete && S.paquete.founder) || []).includes(g.quien));   // 18/11 Nacho: «separame los de founder… no quiero verlos ahí a menos que yo los clickee»
-const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).includes(g && g.quien));   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
+const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).some(p => g && (p === g.quien || (p.endsWith('*') && String(g.quien || '').startsWith(p.slice(0, -1))))));   // 18/12 Pulso: «Avatar*» = todos los avatares → pestaña Editor IA   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
 const subDe = g => FOUNDER(g) ? 'founder' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
 const GUsub = () => S.GU.filter(g => subDe(g) === (S.sub || 'solas'));
 const esMarca = () => S.cli && S.rol === 'marca';
@@ -1369,32 +1381,59 @@ const ESTRELLAS = n => '★'.repeat(Math.max(0, Math.min(5, n || 0))) + '☆'.re
 const angulosMarca = () => (S.paquete && S.paquete.angulos && S.paquete.angulos.length) ? S.paquete.angulos : [...new Set(S.GUT.map(g => g.angulo).filter(a => a && a !== 'Producto y oferta'))];   // los de clientes.json; si no, los de los guiones
 const POOL = () => (S.paquete && S.paquete.pool) || 'ganadores';   // de qué pool salen los Ganadores de esta marca (campo `marca` de los docs de `estaticos`)
 function irGanadores(){ S.tab = 'ganadores'; try { history.replaceState(null, '', '#ganadores'); } catch (e) {} $('#app').classList.remove('nav-open'); render(); }
-const GRUPOS_GAN = {aprobados: ['Aprobados de Lagos', 'los que ya aprobamos en Lagos, para replicar en esta marca'], suplementos: ['Marcas de suplementos', 'ganadores de marcas de suplementos que escalan (RYZE, Grüns, IM8 y más)'], propios: ['Nuestras marcas', 'videos con 40 ventas o más de los reportes pro'], competencia: ['Competencia', 'la competencia directa de la marca: sus anuncios que más escalan'], creadora: ['Para creadoras', 'las graba una creadora sola en su casa'], otros: ['Otros formatos', 'no están en nuestra lista, pero se pueden grabar en casa'],
+const GRUPOS_GAN = {enviados: ['Enviados por el equipo', 'los que mandaron Abril o Jhose: van primero'], pro: ['Formatos pro', 'los que aprobaste en el banco de formatos: probados por las marcas grandes'], aprobados: ['Aprobados de Lagos', 'los que ya aprobamos en Lagos, para replicar en esta marca'], suplementos: ['Marcas de suplementos', 'ganadores de marcas de suplementos que escalan (RYZE, Grüns, IM8 y más)'], propios: ['Nuestras marcas', 'videos con 40 ventas o más de los reportes pro'], competencia: ['Competencia', 'la competencia directa de la marca: sus anuncios que más escalan'], creadora: ['Para creadoras', 'las graba una creadora sola en su casa'], otros: ['Otros formatos', 'no están en nuestra lista, pero se pueden grabar en casa'],
   ia: ['Animados', 'se hacen con IA'], marca: ['No son para creadoras', 'habla la dueña, una experta o alguien de la marca']};
 const COMP_M = () => (S.paquete && S.paquete.competencia_m) || [];   // nombres de la competencia directa (clientes.json → competencia_nombres)
 const esComp = d => d.grupo !== 'propios' && COMP_M().includes(((d.ref || {}).m) || '');
 const ORDEN_GAN = ['F01', 'F02', 'F03', 'F04', 'AD', 'F08', 'F09', 'F11', 'F23', 'F07', 'F05', 'F16', 'F22', 'F12', 'OTRO', 'F13', 'AN', 'F17', 'F18'];   // el que manda es el `orden` que graba ganadores_dia.py; esto es por si falta
 const FIJO_GAN = ['aprobados', 'suplementos'];   // 21/11 (MenLab): grupos fijos arriba de todo, con su propio orden
-function grupoGan(d){ if (FIJO_GAN.includes(d.grupo)) return d.grupo; return esComp(d) ? 'competencia' : d.grupo !== 'propios' && d.fmt === 'F22' ? 'marca' : d.grupo !== 'propios' && d.fmt === 'F16' ? 'ia' : GRUPOS_GAN[d.grupo] ? d.grupo : d.fmt === 'OTRO' ? 'otros' : ['F13', 'AN'].includes(d.fmt) ? 'ia' : ['F17', 'F18'].includes(d.fmt) ? 'marca' : 'creadora'; }   // F22 (mezcla) y F16 (pizarra IA) no van a «Para creadoras»: una sola no los graba (Nacho, 11/11)
-function ordenGan(d){ if (FIJO_GAN.includes(d.grupo)) return typeof d.orden === 'number' ? d.orden : 1; if (esComp(d)) return 5; if (d.grupo !== 'propios' && d.fmt === 'F22') return 82; if (d.grupo !== 'propios' && d.fmt === 'F16') return 62; if (typeof d.orden === 'number') return d.orden; const i = ORDEN_GAN.indexOf(d.fmt); return i < 0 ? 39 : i < 14 ? 10 + i : i === 14 ? 40 : i < 17 ? 60 + i - 15 : 80 + i - 17; }
-function seccionGan(d){ const g = grupoGan(d); if (g === 'aprobados') return d.fmtNombre || d.fmt || 'Aprobados'; return g === 'propios' || g === 'competencia' || g === 'suplementos' ? (((d.ref || {}).m) || GRUPOS_GAN[g][0]) : g === 'otros' ? 'Otros formatos' : (d.fmtNombre || d.fmt) + (g === 'marca' && !['F17', 'F18'].includes(d.fmt) ? ' · con experta o dueña' : ''); }
+function grupoGan(d){ if (d.banco || String(d.porque || '').startsWith('📚 Banco de formatos')) return 'pro'; if (FIJO_GAN.includes(d.grupo)) return d.grupo; return esComp(d) ? 'competencia' : d.grupo !== 'propios' && d.fmt === 'F22' ? 'marca' : d.grupo !== 'propios' && d.fmt === 'F16' ? 'ia' : GRUPOS_GAN[d.grupo] ? d.grupo : d.fmt === 'OTRO' ? 'otros' : ['F13', 'AN'].includes(d.fmt) ? 'ia' : ['F17', 'F18'].includes(d.fmt) ? 'marca' : 'creadora'; }   // F22 (mezcla) y F16 (pizarra IA) no van a «Para creadoras»: una sola no los graba (Nacho, 11/11)
+function ordenGan(d){ if (grupoGan(d) === 'pro') { const i = ORDEN_GAN.indexOf(d.fmt); return 1 + (i < 0 ? 50 : i) / 100; } if (FIJO_GAN.includes(d.grupo)) return typeof d.orden === 'number' ? d.orden : 1; if (esComp(d)) return 5; if (d.grupo !== 'propios' && d.fmt === 'F22') return 82; if (d.grupo !== 'propios' && d.fmt === 'F16') return 62; if (typeof d.orden === 'number') return d.orden; const i = ORDEN_GAN.indexOf(d.fmt); return i < 0 ? 39 : i < 14 ? 10 + i : i === 14 ? 40 : i < 17 ? 60 + i - 15 : 80 + i - 17; }
+function seccionGan(d){ const g = grupoGan(d); if (g === 'aprobados') return d.fmtNombre || d.fmt || 'Aprobados'; if (g === 'pro') return (d.fmtNombre || d.fmt || 'Otro') + ' · pro';
+  if (POR_MARCA_GAN.includes(g)) { const m = (d.ref || {}).m || ''; return !m ? GRUPOS_GAN[g][0] : (marcasGan()[g + '|' + m] || 0) < 3 ? OTRAS_GAN[g] : m; }   // 18/12 Nacho: la marca con 1 o 2 videos va a «Otras»; con 3 o más, separada
+  return g === 'otros' ? 'Otros formatos' : (d.fmtNombre || d.fmt) + (g === 'marca' && !['F17', 'F18'].includes(d.fmt) ? ' · con experta o dueña' : ''); }
 function fmtPropio(d){ const g = grupoGan(d); return (g === 'propios' || g === 'competencia') && d.fmt && d.fmt !== 'PRO' ? {fmt: d.fmt, fmtNombre: d.fmtNombre} : null; }   // el formato etiquetado de un propio o de la competencia: aparece también en esa sección
 const HOY_LOCAL = (() => { const h = new Date(); return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); })();
+const GORD_GAN = ['pro', 'propios', 'aprobados', 'suplementos', 'competencia', 'creadora', 'otros', 'ia', 'marca'];   // 18/12 Nacho: cada grupo una sola vez y en este orden; los formatos pro arriba de todo
+const gordGan = g => { const i = GORD_GAN.indexOf(g); return i < 0 ? 99 : i; };
+const POR_MARCA_GAN = ['propios', 'competencia', 'suplementos'];   // grupos que se parten por marca
+const OTRAS_GAN = {propios: 'Otras marcas nuestras', competencia: 'Otras de la competencia', suplementos: 'Otras marcas de suplementos'};
+const deEstadoGan = d => S.gf.estado === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === S.gf.estado;
+let _mcGan = {k: '', c: {}};
+function marcasGan(){   // cuántos videos tiene cada marca en su grupo, en la pestaña que se mira (Para elegir / Elegidas / Descartadas)
+  const de = S.GAN.filter(deEstadoGan), k = S.gf.estado + '|' + S.GAN.length + '|' + de.length;
+  if (_mcGan.k !== k) { const c = {}; de.forEach(d => { const g = grupoGan(d); if (POR_MARCA_GAN.includes(g)) { const m = g + '|' + ((d.ref || {}).m || ''); c[m] = (c[m] || 0) + 1; } }); _mcGan = {k, c}; }
+  return _mcGan.c;
+}
+function seccionesGan(){   // las secciones de la lista de la izquierda, agrupadas y en orden (la grilla usa el mismo orden)
+  const de = S.GAN.filter(deEstadoGan), sec = {}, grp = {};
+  de.forEach(d => { const g = grupoGan(d), k = seccionGan(d), o = ordenGan(d); grp[g] = (grp[g] || 0) + 1;
+    const s = sec[k] = sec[k] || {n: 0, o, g}; s.n++; s.o = Math.min(s.o, o);
+    const p = fmtPropio(d); if (p) { const k2 = seccionGan(p), s2 = sec[k2] = sec[k2] || {n: 0, o: ordenGan(p), g: grupoGan(p)}; s2.n++; } });   // el propio cuenta también en la sección de su formato
+  const gs = {}; Object.keys(grp).forEach(g => { gs[g] = 1; }); Object.values(sec).forEach(s => { gs[s.g] = 1; });
+  const rango = {}; let i = 0;
+  const porGrupo = Object.keys(gs).sort((a, b) => gordGan(a) - gordGan(b)).map(g => {
+    const ks = Object.keys(sec).filter(k => sec[k].g === g).sort((a, b) => POR_MARCA_GAN.includes(g)
+      ? ((a === OTRAS_GAN[g]) - (b === OTRAS_GAN[g])) || sec[b].n - sec[a].n || a.localeCompare(b)
+      : sec[a].o - sec[b].o || a.localeCompare(b));
+    ks.forEach(k => { rango[k] = i++; }); return {g, n: grp[g] || 0, ks}; });
+  return {de, sec, porGrupo, rango};
+}
 const CRIT_GAN = {ventas: d => (d.ref || {}).compras || 0, dup: d => (d.ref || {}).dup || 0, dias: d => (d.ref || {}).d || 0, senal: d => (d.ref || {}).senal || 0};   // «Ordenar por»: sin criterio queda por formato
 function ganVisibles(){
   const q = S.q.trim().toLowerCase(), e = S.gf.estado;
-  return S.GAN.filter(d => (e === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === e) && (!S.gf.fmt || seccionGan(d) === S.gf.fmt || (fmtPropio(d) && seccionGan(fmtPropio(d)) === S.gf.fmt)) && (!q || ((d.ref || {}).m || '').toLowerCase().includes(q)))
-    .sort((a, b) => ((b.envia ? 1 : 0) - (a.envia ? 1 : 0)) || (CRIT_GAN[S.gf.orden] ? CRIT_GAN[S.gf.orden](b) - CRIT_GAN[S.gf.orden](a) : 0) || ordenGan(a) - ordenGan(b) || String(seccionGan(a)).localeCompare(String(seccionGan(b))) || String(b.fecha || '').localeCompare(String(a.fecha || '')) || ((b.ref || {}).senal || 0) - ((a.ref || {}).senal || 0) || ((b.ref || {}).dup || 0) - ((a.ref || {}).dup || 0) || ((b.ref || {}).d || 0) - ((a.ref || {}).d || 0));   // por formato (los de creadoras arriba), cada marca junta, lo nuevo primero y después lo que tiene más señal
+  const R = seccionesGan().rango, rk = d => { const r = R[seccionGan(d)]; return r === undefined ? 999 : r; };
+  return S.GAN.filter(d => (e === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === e) && (!S.gf.fmt || (S.gf.fmt.startsWith('g:') ? grupoGan(d) === S.gf.fmt.slice(2) : seccionGan(d) === S.gf.fmt) || (fmtPropio(d) && seccionGan(fmtPropio(d)) === S.gf.fmt)) && (!q || ((d.ref || {}).m || '').toLowerCase().includes(q)))
+    .sort((a, b) => ((b.envia ? 1 : 0) - (a.envia ? 1 : 0)) || (CRIT_GAN[S.gf.orden] ? CRIT_GAN[S.gf.orden](b) - CRIT_GAN[S.gf.orden](a) : gordGan(grupoGan(a)) - gordGan(grupoGan(b)) || rk(a) - rk(b)) || ordenGan(a) - ordenGan(b) || String(seccionGan(a)).localeCompare(String(seccionGan(b))) || String(b.fecha || '').localeCompare(String(a.fecha || '')) || ((b.ref || {}).senal || 0) - ((a.ref || {}).senal || 0) || ((b.ref || {}).dup || 0) - ((a.ref || {}).dup || 0) || ((b.ref || {}).d || 0) - ((a.ref || {}).d || 0));   // por formato (los de creadoras arriba), cada marca junta, lo nuevo primero y después lo que tiene más señal
 }
-function pintarListaGanadores(){   // en esta pestaña la lista de la izquierda filtra por formato, en el orden de trabajo: primero lo que graban las creadoras
-  const e = S.gf.estado, deEstado = S.GAN.filter(d => e === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === e), sec = {};
-  deEstado.forEach(d => { const k = seccionGan(d); (sec[k] = sec[k] || {n: 0, o: ordenGan(d), g: grupoGan(d)}).n++;
-    const p = fmtPropio(d); if (p) { const k2 = seccionGan(p); (sec[k2] = sec[k2] || {n: 0, o: ordenGan(p), g: grupoGan(p)}).n++; } });   // el propio cuenta también en la sección de su formato
-  const fila = (id, nombre, c, g) => '<button class="it g' + (S.gf.fmt === id ? ' on' : '') + '" data-gf="' + esc(id) + '"><i class="dot ' + (g || '') + '"></i><span class="nm">' + esc(nombre) + '</span><span class="cod">' + c + '</span></button>';
-  let h = fila('', 'Todos', deEstado.length, ''), ant = '';
-  Object.keys(sec).sort((a, b) => sec[a].o - sec[b].o).forEach(k => {
-    if (sec[k].g !== ant) { ant = sec[k].g; h += '<button class="grp gbt' + (S.pleg[ant] ? ' off' : '') + '" data-pleg="' + esc(ant) + '" aria-expanded="' + !S.pleg[ant] + '"><i class="ch">▾</i>' + esc(GRUPOS_GAN[ant][0]) + '</button>'; }
-    if (!S.pleg[sec[k].g] || S.gf.fmt === k) h += fila(k, k, sec[k].n, sec[k].g); });
+function pintarListaGanadores(){   // 18/12 Nacho («la parte de filtros está bastante fea»): un bloque por grupo, una sola vez, con su total; tocar el nombre filtra el grupo entero
+  const {de, sec, porGrupo} = seccionesGan(), f = S.gf.fmt;
+  const fila = (id, nombre, c, g) => '<button class="it g' + (f === id ? ' on' : '') + '" data-gf="' + esc(id) + '"><i class="dot ' + (g || '') + '"></i><span class="nm">' + esc(nombre) + '</span><span class="cod">' + c + '</span></button>';
+  let h = fila('', 'Todos', de.length, '');
+  porGrupo.forEach(({g, n, ks}) => { const abierto = !S.pleg[g], dentro = ks.includes(f);
+    h += '<div class="ggl"><div class="ggh"><button class="ggh-n' + (f === 'g:' + g ? ' on' : '') + '" data-gf="g:' + esc(g) + '" title="Ver todos los de ' + esc(GRUPOS_GAN[g][0]) + '"><i class="dot ' + g + '"></i><b>' + esc(GRUPOS_GAN[g][0]) + '</b><span class="cod">' + n + '</span></button>' +
+      (ks.length > 1 ? '<button class="ggh-t" data-pleg="' + esc(g) + '" aria-expanded="' + abierto + '" aria-label="' + (abierto ? 'Plegar ' : 'Abrir ') + esc(GRUPOS_GAN[g][0]) + '"><i class="ch">▾</i></button>' : '') + '</div>' +
+      (ks.length > 1 && (abierto || dentro) ? '<div class="ggs">' + ks.filter(k => abierto || k === f).map(k => fila(k, k.replace(/ · pro$/, ''), sec[k].n, '')).join('') + '</div>' : '') + '</div>'; });
   $('#lista').innerHTML = h;
   $$('#lista [data-gf]').forEach(b => b.onclick = () => { S.gf.fmt = b.dataset.gf; $('#app').classList.remove('nav-open'); pintarLista(); pintarGanadores(); });
   $$('#lista [data-pleg]').forEach(b => b.onclick = () => plegar(b.dataset.pleg));
@@ -1410,19 +1449,19 @@ function tarjeta(d){
     '<button class="gc-img" data-ver aria-label="Ver el video">' + (d.img ? '<img loading="lazy" src="' + esc(d.img) + '" alt="">' : '') + (r.dur ? '<span class="dur">' + fmtT(r.dur) + '</span>' : '') + '</button>' +
     '<div class="gc-b"><div class="pills"><span class="pl a" title="Señal: días al aire, duplicados, tamaño de la marca y nivel">' + ESTRELLAS(r.senal) + '</span>' + (r.compras ? '<span class="pl ok" title="Compras en el reporte pro">' + esc(r.compras) + ' ventas</span><span class="pl">ROAS ' + esc(String(r.roas).replace('.', ',')) + '</span>' : '') + (r.d ? '<span class="pl" title="Días que lleva corriendo">' + esc(r.d) + ' días</span>' : '') + (r.dup > 1 ? '<span class="pl">' + esc(r.dup) + ' dup.</span>' : '') + (d.fecha === HOY_LOCAL && d.estado === 'elegir' ? '<span class="pl hoy">Hoy</span>' : '') + (esComp(d) ? '<span class="pl cmp">Competencia</span>' : '') + '<span class="pl f" title="' + esc(GRUPOS_GAN[grupoGan(d)][0]) + '"><i class="dot ' + grupoGan(d) + '"></i><span>' + esc(d.fmtNombre || d.fmt) + '</span></span></div>' +
     '<h3 class="clamp2">' + esc(d.hook || '') + '</h3><p class="clamp3">' + esc(idea) + '</p>' +
-    (d.estado === 'elegida' || d.estado === 'lista' ? '<div class="pills">' + (d.envia ? '<span class="pl env">📨 Enviado por ' + esc(d.envia) + '</span>' : '') + (para.angulos || []).map(a => '<span class="pl ok">' + esc(a) + '</span>').join('') + (d.estado === 'lista' ? '<span class="pl ok">Guion hecho' + (d.guiones ? ': ' + esc(d.guiones) : '') + '</span>' : '<span class="pl">Falta escribirlo</span>') + '</div>' : '') +
+    (d.estado === 'elegida' || d.estado === 'lista' ? '<div class="pills">' + (d.envia ? '<span class="pl env">📨 Enviado por ' + esc(d.envia) + '</span>' : '') + (para.destino ? '<span class="pl">' + (({ia: '🎬 ', founder: '🎙️ '})[para.destino] || '📱 ') + esc(((S.paquete && S.paquete.destinos) || {})[para.destino] || para.destino) + '</span>' : '') + (para.angulos || []).map(a => '<span class="pl ok">' + esc(a) + '</span>').join('') + (d.estado === 'lista' ? '<span class="pl ok">Guion hecho' + (d.guiones ? ': ' + esc(d.guiones) : '') + '</span>' : '<span class="pl">Falta escribirlo</span>') + '</div>' : '') +
     '<div class="gacc">' + pie + '</div></div></article>';
 }
 function pintarGanadores(){
   const main = $('#main'), vis = ganVisibles(), cuenta = e => S.GAN.filter(d => e === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === e).length, prev = ($('#ggrid') || {}).scrollTop || 0;
   let grilla = '', gAnt = '', sAnt = '';
-  vis.forEach((d, i) => { const g = grupoGan(d), sc = seccionGan(d), pleg = !S.gf.fmt && !!S.pleg[g];
+  vis.forEach((d, i) => { const g = d.envia ? 'enviados' : grupoGan(d), sc = seccionGan(d), pleg = !S.gf.fmt && !!S.pleg[g];
     if (CRIT_GAN[S.gf.orden]) { grilla += tarjeta(d); return; }   // ordenado por números: todo junto, sin títulos de formato
     if (g !== gAnt) { gAnt = g; sAnt = '';
       grilla += '<div class="ggrp"><button class="pleg-x" data-pleg="' + esc(g) + '" aria-expanded="' + !pleg + '"><i class="dot ' + g + '"></i>' + esc(GRUPOS_GAN[g][0]) +
-        (pleg ? ' <small>plegado · ' + vis.filter(x => grupoGan(x) === g).length + ' — tocá para abrir</small>' : ' <small>' + esc(GRUPOS_GAN[g][1]) + '</small>') + '</button></div>'; }
+        (pleg ? ' <small>plegado · ' + vis.filter(x => (x.envia ? 'enviados' : grupoGan(x)) === g).length + ' — tocá para abrir</small>' : ' <small>' + esc(GRUPOS_GAN[g][1]) + '</small>') + '</button></div>'; }
     if (pleg) return;   // grupo plegado: queda el título solo
-    if (sc !== sAnt) { sAnt = sc; grilla += '<div class="gsec">' + esc(sc) + ' <span>' + vis.filter(x => grupoGan(x) === g && seccionGan(x) === sc).length + '</span></div>'; }
+    if (sc !== sAnt) { sAnt = sc; grilla += '<div class="gsec">' + esc(sc.replace(/ · pro$/, '')) + ' <span>' + vis.filter(x => (x.envia ? 'enviados' : grupoGan(x)) === g && seccionGan(x) === sc).length + '</span></div>'; }
     grilla += tarjeta(d); });
   const tab = (e, t) => '<button class="tab' + (S.gf.estado === e ? ' on' : '') + '" data-ge="' + e + '" aria-pressed="' + (S.gf.estado === e) + '">' + t + ' <b>' + cuenta(e) + '</b></button>';
   main.innerHTML = '<div class="gan"><div class="gan-h"><div><h1>' + esc((S.paquete && S.paquete.pool_titulo) || 'Ganadores del día') + '</h1><p>' + esc((S.paquete && S.paquete.pool_txt) || 'Anuncios que llevan 60 días o más al aire. Arriba, los nuestros con 40 ventas o más; después, los formatos que graba una creadora en su casa; al fondo, los animados y los de fundadora.') + ' Con «La quiero» elegís los ángulos y te lo escribo calcado para ' + esc(CFG.cliente) + '.</p></div>' +
@@ -1448,7 +1487,8 @@ function marcarGanador(id, cambios, aviso){
 function cerrarFicha(){ const f = $('#ficha'), v = f.querySelector('video'); if (v) v.pause(); f.hidden = true; f.innerHTML = ''; pintarGanadores(); }
 function abrirFicha(id){
   const d = S.GAN.find(x => x.id === id); if (!d) return;
-  const r = d.ref || {}, marca = S.paquete && S.paquete.marca, ia = (d.ideas || {})[marca] || {}, todos = angulosMarca(), marcados = new Set((d.para && d.para.angulos) || (ia.angulos || []).filter(a => todos.includes(a)));
+  const r = d.ref || {}, marca = S.paquete && S.paquete.marca, ia = (d.ideas || {})[marca] || {}, todos = angulosMarca(), BASE = S.paquete && S.paquete.angulos_base, marcados = new Set((d.para && d.para.angulos) || (BASE || ia.angulos || []).filter(a => todos.includes(a)));   // 18/12 Pulso: clientes.json → angulos_base vienen marcados siempre
+  const DS = (S.paquete && S.paquete.destinos) || null, dst0 = (d.para && d.para.destino) || '';   // 18/12 Pulso: «para creadoras UGC o editor IA» se elige al pedirlo (separarlos después, con los guiones hechos, es una cagada)
   const f = $('#ficha');
   f.innerHTML = '<div class="fx" role="dialog" aria-label="Ganador"><div class="fx-v"><video src="' + esc(d.video) + '" poster="' + esc(d.img || '') + '" controls playsinline autoplay></video></div><div class="fx-b">' +
     '<div class="gc-h" style="padding:0"><span class="av">' + esc((r.m || '?').charAt(0).toUpperCase()) + '</span><div class="who"><b>' + esc(r.m || '') + '</b><small><i></i>' + (r.compras ? esc(r.compras) + ' ventas · ROAS ' + esc(String(r.roas).replace('.', ',')) + ' · ' : '') + esc(r.d) + ' días' + (r.compras ? '' : ' al aire') + (r.rubro ? ' · ' + esc(r.rubro) : '') + '</small></div>' + (r.link ? '<a class="ext" href="' + esc(r.link) + '" target="_blank" rel="noopener" title="Ver el anuncio original">↗</a>' : '') + '<button class="ext" id="fx-x" aria-label="Cerrar" style="border:0;background:none;cursor:pointer">✕</button></div>' +
@@ -1457,17 +1497,20 @@ function abrirFicha(id){
     '<div><div class="lbl">Por qué funciona</div><p>' + esc(d.porque || '') + '</p></div>' +
     (ia.idea ? '<div class="idea"><div class="lbl">Así quedaría en ' + esc(CFG.cliente) + '</div><p>' + esc(ia.idea) + '</p></div>' : '') +
     ((d.guion || []).length ? '<details><summary>Lo que dice el anuncio (' + d.guion.length + ' frases)</summary><div>' + d.guion.map(x => '<span><span class="mono" style="color:var(--ink-4)">' + fmtT(x.t) + '</span> ' + esc(x.es) + '</span>').join('') + '</div></details>' : '') +
-    (d.estado === 'descartada' ? '' : '<div><div class="lbl">Ángulos (vienen marcados los que le van; sale un guion por cada ✓)</div><div class="angs">' + todos.map(a => '<button class="ang' + (marcados.has(a) ? ' on' : '') + '" data-ang="' + esc(a) + '" aria-pressed="' + marcados.has(a) + '">' + esc(a) + '</button>').join('') + '</div><div class="angn" id="fx-angn"></div></div>' +
+    (d.estado === 'descartada' ? '' : '<div><div class="lbl">Ángulos (' + (BASE ? 'vienen marcados los de siempre' : 'vienen marcados los que le van') + '; sale un guion por cada ✓)</div><div class="angs">' + todos.map(a => '<button class="ang' + (marcados.has(a) ? ' on' : '') + '" data-ang="' + esc(a) + '" aria-pressed="' + marcados.has(a) + '">' + esc(a) + '</button>').join('') + '</div><div class="angn" id="fx-angn"></div></div>' +
+      (DS ? '<div><div class="lbl">¿Para quién es?</div><div class="angs">' + Object.keys(DS).map(k => '<button class="ang' + (dst0 === k ? ' on' : '') + '" data-dst="' + esc(k) + '" aria-pressed="' + (dst0 === k) + '">' + esc(DS[k]) + '</button>').join('') + '</div></div>' : '') +
       '<div><div class="lbl">Tu pedido (opcional)</div><textarea id="fx-nota" placeholder="' + esc((S.paquete && S.paquete.pedido_ej) || 'Ej: con qué creadora, o qué detalle querés que tenga') + '">' + esc(d.nota || '') + '</textarea></div>') +
     '<div class="gacc">' + (d.estado === 'descartada' ? '<button class="btn" id="fx-volver">Volver a verla</button>' : '<button class="btn no" id="fx-no">No</button><button class="btn si" id="fx-si">' + (d.estado === 'elegir' ? 'La quiero' : 'Guardar') + '</button>') + '</div></div></div>';
   f.hidden = false;
   f.onclick = e => { if (e.target === f) cerrarFicha(); };
   $('#fx-x').onclick = cerrarFicha;
+  f.querySelectorAll('[data-dst]').forEach(b => b.onclick = () => f.querySelectorAll('[data-dst]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }));
   f.querySelectorAll('[data-ang]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); cuentaAng(); });
-  const cuentaAng = () => { const n = f.querySelectorAll('.ang.on').length, e = $('#fx-angn'); if (e) e.textContent = n ? 'Marcados con ✓: ' + n + (n === 1 ? ' guion' : ' guiones') + '. Tocá uno para sacarlo o sumarlo.' : 'Ninguno marcado: tocá los que quieras.'; }; cuentaAng();
+  const cuentaAng = () => { const n = f.querySelectorAll('[data-ang].on').length, e = $('#fx-angn'); if (e) e.textContent = n ? 'Marcados con ✓: ' + n + (n === 1 ? ' guion' : ' guiones') + '. Tocá uno para sacarlo o sumarlo.' : 'Ninguno marcado: tocá los que quieras.'; }; cuentaAng();
   const si = $('#fx-si'), no = $('#fx-no'), vo = $('#fx-volver');
-  if (si) si.onclick = () => { const ang = [...f.querySelectorAll('.ang.on')].map(b => b.dataset.ang); if (!ang.length) { toast('Marcá al menos un ángulo'); return; }
-    const c = {estado: d.estado === 'lista' ? 'lista' : 'elegida', para: {marca, angulos: ang}, nota: $('#fx-nota').value.trim(), elegidaEn: new Date().toISOString()}; cerrarFicha(); marcarGanador(id, c, 'Elegida: te la escribo para ' + CFG.cliente); };
+  if (si) si.onclick = () => { const ang = [...f.querySelectorAll('[data-ang].on')].map(b => b.dataset.ang);   // [data-ang]: el destino también es .ang if (!ang.length) { toast('Marcá al menos un ángulo'); return; }
+    const dsel = f.querySelector('[data-dst].on'), dst = dsel ? dsel.dataset.dst : ''; if (DS && !dst) { toast('Elegí para quién es: ' + Object.values(DS).join(' o ')); return; }
+    const c = {estado: d.estado === 'lista' ? 'lista' : 'elegida', para: Object.assign({marca, angulos: ang}, dst ? {destino: dst} : {}), nota: $('#fx-nota').value.trim(), elegidaEn: new Date().toISOString()}; cerrarFicha(); marcarGanador(id, c, 'Elegida: te la escribo para ' + CFG.cliente + (dst ? ' · ' + DS[dst] : '')); };
   if (no) no.onclick = () => { cerrarFicha(); marcarGanador(id, {estado: 'descartada'}, 'Descartada'); };
   if (vo) vo.onclick = () => { cerrarFicha(); marcarGanador(id, {estado: 'elegir'}, 'Volvió a «Para elegir»'); };
 }
