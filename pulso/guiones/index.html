@@ -762,7 +762,8 @@ async function cargar(){
   if (S.cli) S.tab = 'guiones';
   leerHash();
   if (!S.fmt && S.F.length) S.fmt = S.F[0].id;
-  if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
+  if (S.rol === 'editor') S.sub = 'prod';   // 19/12: el editor IA arranca en su pestaña (Editor IA), no en «Creadoras UGC · 0»
+  if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === (S.sub || 'solas')) || S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
   if (S.cli) $('#app').classList.toggle('conest', soloAprobados());
   render(); if (!S.cli || CFG.cifrado) conectar();
 }
@@ -881,6 +882,7 @@ function render(){
   ['prod', 'founder'].forEach(k => { const n = S.GU.filter(g => subDe(g) === k).length, b = $('#t-' + k);
     b.hidden = !n; b.classList.toggle('on', enG && S.sub === k); b.setAttribute('aria-selected', enG && S.sub === k); $('#n-' + k).textContent = n; });
   $('#n-formatos').textContent = S.F.length; $('#n-guiones').textContent = S.GU.filter(g => subDe(g) === 'solas').length;
+  if (S.rol === 'editor') $('#t-guiones').hidden = true;   // el editor solo tiene guiones de Editor IA
   $('#q').placeholder = S.tab === 'formatos' ? 'Buscar formato' : S.tab === 'ganadores' ? 'Buscar marca' : 'Buscar guion';
   pintarFiltros(); pintarLista(); pintarProgreso(); pintarSync(); pintarMain();
 }
