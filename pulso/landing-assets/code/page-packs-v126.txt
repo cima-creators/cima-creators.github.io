@@ -106,7 +106,7 @@
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-que-esperar-panza-v8-lb.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-que-esperar-panza-v8-lb.jpg?width=1000" alt=""></button>
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-evidencia-panza-v8-lb.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-evidencia-panza-v8-lb.jpg?width=1000" alt=""></button>
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-garantia-30-v2-lb.jpg?width=1400"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-garantia-30-v2-lb.jpg?width=1400" alt=""></button>
-      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v8.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v8.jpg?width=1000" alt=""></button>
+      <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v9.jpg?width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-testimonios-panza-v9.jpg?width=1000" alt=""></button>
       <button data-src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-kit-regalos.jpg?v=2&width=1000"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gal-kit-regalos.jpg?v=2&width=1000" alt=""></button>
     </div>
   </div>
@@ -892,7 +892,7 @@
   [].forEach.call(document.querySelectorAll('.pk'),function(b){ b.addEventListener('click',function(){ setTimeout(pintar,0); }); });
 })();
 </script>
-<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v34.js"></script>
+<script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-1-v35.js"></script>
 
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-packs-2-v18.js"></script>
 <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-carrito-v53.js"></script>
