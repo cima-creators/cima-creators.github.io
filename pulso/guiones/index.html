@@ -685,7 +685,7 @@ const colorBloque = (nombre, lista) => { const i = lista.indexOf(nombre); return
 const esRevisor = () => !S.cli || S.rol === 'equipo';
 // «Del equipo»: guiones que una creadora NO puede grabar y editar sola (mezcla de creadoras, IA, fundadora) van en su propia pestaña (Nacho, 11/11)
 const FOUNDER = g => !!g && (/^Fundador/i.test(g.quien || '') || ((S.paquete && S.paquete.founder) || []).includes(g.quien));   // 18/11 Nacho: «separame los de founder… no quiero verlos ahí a menos que yo los clickee»
-const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).includes(g && g.quien));   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
+const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).some(p => g && (p === g.quien || (p.endsWith('*') && String(g.quien || '').startsWith(p.slice(0, -1))))));   // 18/12 Pulso: «Avatar*» = todos los avatares → pestaña Editor IA   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
 const subDe = g => FOUNDER(g) ? 'founder' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
 const GUsub = () => S.GU.filter(g => subDe(g) === (S.sub || 'solas'));
 const esMarca = () => S.cli && S.rol === 'marca';
@@ -1410,7 +1410,7 @@ function tarjeta(d){
     '<button class="gc-img" data-ver aria-label="Ver el video">' + (d.img ? '<img loading="lazy" src="' + esc(d.img) + '" alt="">' : '') + (r.dur ? '<span class="dur">' + fmtT(r.dur) + '</span>' : '') + '</button>' +
     '<div class="gc-b"><div class="pills"><span class="pl a" title="Señal: días al aire, duplicados, tamaño de la marca y nivel">' + ESTRELLAS(r.senal) + '</span>' + (r.compras ? '<span class="pl ok" title="Compras en el reporte pro">' + esc(r.compras) + ' ventas</span><span class="pl">ROAS ' + esc(String(r.roas).replace('.', ',')) + '</span>' : '') + (r.d ? '<span class="pl" title="Días que lleva corriendo">' + esc(r.d) + ' días</span>' : '') + (r.dup > 1 ? '<span class="pl">' + esc(r.dup) + ' dup.</span>' : '') + (d.fecha === HOY_LOCAL && d.estado === 'elegir' ? '<span class="pl hoy">Hoy</span>' : '') + (esComp(d) ? '<span class="pl cmp">Competencia</span>' : '') + '<span class="pl f" title="' + esc(GRUPOS_GAN[grupoGan(d)][0]) + '"><i class="dot ' + grupoGan(d) + '"></i><span>' + esc(d.fmtNombre || d.fmt) + '</span></span></div>' +
     '<h3 class="clamp2">' + esc(d.hook || '') + '</h3><p class="clamp3">' + esc(idea) + '</p>' +
-    (d.estado === 'elegida' || d.estado === 'lista' ? '<div class="pills">' + (d.envia ? '<span class="pl env">📨 Enviado por ' + esc(d.envia) + '</span>' : '') + (para.angulos || []).map(a => '<span class="pl ok">' + esc(a) + '</span>').join('') + (d.estado === 'lista' ? '<span class="pl ok">Guion hecho' + (d.guiones ? ': ' + esc(d.guiones) : '') + '</span>' : '<span class="pl">Falta escribirlo</span>') + '</div>' : '') +
+    (d.estado === 'elegida' || d.estado === 'lista' ? '<div class="pills">' + (d.envia ? '<span class="pl env">📨 Enviado por ' + esc(d.envia) + '</span>' : '') + (para.destino ? '<span class="pl">' + (para.destino === 'ia' ? '🎬 ' : '📱 ') + esc(((S.paquete && S.paquete.destinos) || {})[para.destino] || para.destino) + '</span>' : '') + (para.angulos || []).map(a => '<span class="pl ok">' + esc(a) + '</span>').join('') + (d.estado === 'lista' ? '<span class="pl ok">Guion hecho' + (d.guiones ? ': ' + esc(d.guiones) : '') + '</span>' : '<span class="pl">Falta escribirlo</span>') + '</div>' : '') +
     '<div class="gacc">' + pie + '</div></div></article>';
 }
 function pintarGanadores(){
@@ -1448,7 +1448,8 @@ function marcarGanador(id, cambios, aviso){
 function cerrarFicha(){ const f = $('#ficha'), v = f.querySelector('video'); if (v) v.pause(); f.hidden = true; f.innerHTML = ''; pintarGanadores(); }
 function abrirFicha(id){
   const d = S.GAN.find(x => x.id === id); if (!d) return;
-  const r = d.ref || {}, marca = S.paquete && S.paquete.marca, ia = (d.ideas || {})[marca] || {}, todos = angulosMarca(), marcados = new Set((d.para && d.para.angulos) || (ia.angulos || []).filter(a => todos.includes(a)));
+  const r = d.ref || {}, marca = S.paquete && S.paquete.marca, ia = (d.ideas || {})[marca] || {}, todos = angulosMarca(), BASE = S.paquete && S.paquete.angulos_base, marcados = new Set((d.para && d.para.angulos) || (BASE || ia.angulos || []).filter(a => todos.includes(a)));   // 18/12 Pulso: clientes.json → angulos_base vienen marcados siempre
+  const DS = (S.paquete && S.paquete.destinos) || null, dst0 = (d.para && d.para.destino) || '';   // 18/12 Pulso: «para creadoras UGC o editor IA» se elige al pedirlo (separarlos después, con los guiones hechos, es una cagada)
   const f = $('#ficha');
   f.innerHTML = '<div class="fx" role="dialog" aria-label="Ganador"><div class="fx-v"><video src="' + esc(d.video) + '" poster="' + esc(d.img || '') + '" controls playsinline autoplay></video></div><div class="fx-b">' +
     '<div class="gc-h" style="padding:0"><span class="av">' + esc((r.m || '?').charAt(0).toUpperCase()) + '</span><div class="who"><b>' + esc(r.m || '') + '</b><small><i></i>' + (r.compras ? esc(r.compras) + ' ventas · ROAS ' + esc(String(r.roas).replace('.', ',')) + ' · ' : '') + esc(r.d) + ' días' + (r.compras ? '' : ' al aire') + (r.rubro ? ' · ' + esc(r.rubro) : '') + '</small></div>' + (r.link ? '<a class="ext" href="' + esc(r.link) + '" target="_blank" rel="noopener" title="Ver el anuncio original">↗</a>' : '') + '<button class="ext" id="fx-x" aria-label="Cerrar" style="border:0;background:none;cursor:pointer">✕</button></div>' +
@@ -1457,17 +1458,20 @@ function abrirFicha(id){
     '<div><div class="lbl">Por qué funciona</div><p>' + esc(d.porque || '') + '</p></div>' +
     (ia.idea ? '<div class="idea"><div class="lbl">Así quedaría en ' + esc(CFG.cliente) + '</div><p>' + esc(ia.idea) + '</p></div>' : '') +
     ((d.guion || []).length ? '<details><summary>Lo que dice el anuncio (' + d.guion.length + ' frases)</summary><div>' + d.guion.map(x => '<span><span class="mono" style="color:var(--ink-4)">' + fmtT(x.t) + '</span> ' + esc(x.es) + '</span>').join('') + '</div></details>' : '') +
-    (d.estado === 'descartada' ? '' : '<div><div class="lbl">Ángulos (vienen marcados los que le van; sale un guion por cada ✓)</div><div class="angs">' + todos.map(a => '<button class="ang' + (marcados.has(a) ? ' on' : '') + '" data-ang="' + esc(a) + '" aria-pressed="' + marcados.has(a) + '">' + esc(a) + '</button>').join('') + '</div><div class="angn" id="fx-angn"></div></div>' +
+    (d.estado === 'descartada' ? '' : '<div><div class="lbl">Ángulos (' + (BASE ? 'vienen marcados los de siempre' : 'vienen marcados los que le van') + '; sale un guion por cada ✓)</div><div class="angs">' + todos.map(a => '<button class="ang' + (marcados.has(a) ? ' on' : '') + '" data-ang="' + esc(a) + '" aria-pressed="' + marcados.has(a) + '">' + esc(a) + '</button>').join('') + '</div><div class="angn" id="fx-angn"></div></div>' +
+      (DS ? '<div><div class="lbl">¿Para quién es?</div><div class="angs">' + Object.keys(DS).map(k => '<button class="ang' + (dst0 === k ? ' on' : '') + '" data-dst="' + esc(k) + '" aria-pressed="' + (dst0 === k) + '">' + esc(DS[k]) + '</button>').join('') + '</div></div>' : '') +
       '<div><div class="lbl">Tu pedido (opcional)</div><textarea id="fx-nota" placeholder="' + esc((S.paquete && S.paquete.pedido_ej) || 'Ej: con qué creadora, o qué detalle querés que tenga') + '">' + esc(d.nota || '') + '</textarea></div>') +
     '<div class="gacc">' + (d.estado === 'descartada' ? '<button class="btn" id="fx-volver">Volver a verla</button>' : '<button class="btn no" id="fx-no">No</button><button class="btn si" id="fx-si">' + (d.estado === 'elegir' ? 'La quiero' : 'Guardar') + '</button>') + '</div></div></div>';
   f.hidden = false;
   f.onclick = e => { if (e.target === f) cerrarFicha(); };
   $('#fx-x').onclick = cerrarFicha;
+  f.querySelectorAll('[data-dst]').forEach(b => b.onclick = () => f.querySelectorAll('[data-dst]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }));
   f.querySelectorAll('[data-ang]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); cuentaAng(); });
   const cuentaAng = () => { const n = f.querySelectorAll('.ang.on').length, e = $('#fx-angn'); if (e) e.textContent = n ? 'Marcados con ✓: ' + n + (n === 1 ? ' guion' : ' guiones') + '. Tocá uno para sacarlo o sumarlo.' : 'Ninguno marcado: tocá los que quieras.'; }; cuentaAng();
   const si = $('#fx-si'), no = $('#fx-no'), vo = $('#fx-volver');
   if (si) si.onclick = () => { const ang = [...f.querySelectorAll('.ang.on')].map(b => b.dataset.ang); if (!ang.length) { toast('Marcá al menos un ángulo'); return; }
-    const c = {estado: d.estado === 'lista' ? 'lista' : 'elegida', para: {marca, angulos: ang}, nota: $('#fx-nota').value.trim(), elegidaEn: new Date().toISOString()}; cerrarFicha(); marcarGanador(id, c, 'Elegida: te la escribo para ' + CFG.cliente); };
+    const dsel = f.querySelector('[data-dst].on'), dst = dsel ? dsel.dataset.dst : ''; if (DS && !dst) { toast('Elegí para quién es: ' + Object.values(DS).join(' o ')); return; }
+    const c = {estado: d.estado === 'lista' ? 'lista' : 'elegida', para: Object.assign({marca, angulos: ang}, dst ? {destino: dst} : {}), nota: $('#fx-nota').value.trim(), elegidaEn: new Date().toISOString()}; cerrarFicha(); marcarGanador(id, c, 'Elegida: te la escribo para ' + CFG.cliente + (dst ? ' · ' + DS[dst] : '')); };
   if (no) no.onclick = () => { cerrarFicha(); marcarGanador(id, {estado: 'descartada'}, 'Descartada'); };
   if (vo) vo.onclick = () => { cerrarFicha(); marcarGanador(id, {estado: 'elegir'}, 'Volvió a «Para elegir»'); };
 }
