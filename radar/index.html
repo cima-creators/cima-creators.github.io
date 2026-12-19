@@ -1164,14 +1164,16 @@ function pantallaPatron(dim) {
 const INTERNO = q.get("interno") === "1";
 const NM_EXTRA = { niveles: ["🏆", "Winners por nivel"], perf: ["🏷️", "Naming (resumen)"], ranking: ["🏆", "Ranking por naming"], cruce: ["🧩", "Cruce de dos dimensiones"], audiencia: ["🌎", "Plataforma y audiencia"], dicc: ["📖", "Diccionario"], control: ["✅", "Control de naming"], nuestros: ["🤝", "Nuestros contra la marca"] };
 const NM_EMOJI = { angulo: "🧭", persona: "👤", formato: "🎞️", awareness: "🧠", creadora: "🎥", guion: "📝", batch: "📦", editor: "✂️", strategist: "♟️", producto: "🧴", tipo: "🖼️" };
-const NM_ORDEN = ["angulo", "persona", "formato", "awareness", "creadora", "guion", "batch", "editor", "strategist", "producto", "tipo"];
+const NM_ORDEN = ["angulo", "mecanismo", "estructura", "persona", "formato", "awareness", "creadora", "guion", "batch", "editor", "strategist", "producto", "tipo"];   // 18/12: mecanismo y estructura (Pulso)
 function nmLeer(nombre) {
   const D = est.nm; if (!D) return null;
   let partes = String(nombre || "").trim().split("_"), ver = 1;
   const mv = partes.length > 1 && /^v(\d+)$/i.exec(partes[partes.length - 1]); if (mv) { ver = +mv[1]; partes = partes.slice(0, -1); }
-  if (partes.length !== D.slots.length || !(D.codigos.marca || {})[partes[0]]) return null;
-  const c = {}, err = [];
-  D.slots.forEach((s, i) => { let v = partes[i]; const info = (D.codigos[s.id] || {})[v];
+  const opc = D.slots.filter(s => s.opcional), base = D.slots.filter(s => !s.opcional);
+  const usa = (opc.length && partes.length === base.length) ? base : D.slots;   // 18/12: nombre de antes de los campos opcionales (Pulso de 12): se lee igual
+  if (partes.length !== usa.length || !(D.codigos.marca || {})[partes[0]]) return null;
+  const c = {}, err = []; if (usa !== D.slots) opc.forEach(s => { c[s.id] = "NA"; });
+  usa.forEach((s, i) => { let v = partes[i]; const info = (D.codigos[s.id] || {})[v];
     const ok = v === "NA" || (s.patron ? new RegExp(s.patron).test(v) : !!info);
     if (!ok) err.push(`${s.nombre}: «${v}» no está en el diccionario`); if (info?.alias_de) v = info.alias_de; c[s.id] = v; });
   return { c, ver, err };
