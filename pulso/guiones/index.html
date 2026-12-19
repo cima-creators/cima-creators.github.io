@@ -465,7 +465,7 @@ em.env{font-size:10.5px;padding:1px 6px;border-radius:99px;margin-left:4px;white
 .pl.hoy{background:var(--accent);color:var(--on)}
 /* color por grupo: verde = lo graba una creadora en su casa · ámbar = formato nuevo · violeta = animado con IA · gris = fundadora, detrás de escena */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink-4)}
-.dot.propios{background:var(--accent,#2563eb)}.dot.creadora{background:var(--ok)}.dot.otros{background:var(--warn)}.dot.ia{background:var(--ia)}.dot.marca{background:var(--ink-4)}.dot.competencia{background:#8b5cf6}.dot.aprobados{background:#0ea5e9}.dot.suplementos{background:#14b8a6}.dot.pro{background:#e11d48}
+.dot.propios{background:var(--accent,#2563eb)}.dot.creadora{background:var(--ok)}.dot.otros{background:var(--warn)}.dot.ia{background:var(--ia)}.dot.marca{background:var(--ink-4)}.dot.competencia{background:#8b5cf6}.dot.aprobados{background:#0ea5e9}.dot.suplementos{background:#14b8a6}.dot.pro{background:#e11d48}.dot.enviados{background:#f59e0b}
 .ggl{display:grid;gap:1px;padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
 .ggh{display:flex;align-items:center;gap:2px}
 .ggh-n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;padding:7px 8px;border-radius:9px;font:600 13px var(--ff);color:var(--ink);text-align:left}
@@ -475,7 +475,7 @@ em.env{font-size:10.5px;padding:1px 6px;border-radius:99px;margin-left:4px;white
 .ggh-t{flex:none;width:28px;height:28px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink-4);display:grid;place-items:center}
 .ggh-t:hover{background:var(--sunken);color:var(--ink-2)}.ggh-t .ch{font-style:normal;display:inline-block;transition:transform .15s}.ggh-t[aria-expanded='false'] .ch{transform:rotate(-90deg)}
 .ggs{display:grid;gap:1px;margin:2px 0 4px 15px;padding-left:6px;border-left:1px solid var(--line)}
-.ggs .it.g{grid-template-columns:0 minmax(0,1fr) auto;padding:6px 8px;font-size:13px}.ggs .it.g .dot{display:none}
+.ggs .it.g{grid-template-columns:minmax(0,1fr) auto;padding:6px 8px;font-size:13px}.ggs .it.g .dot{display:none}
 .ggs .it .nm{font-weight:400}.ggs .it.on .nm{font-weight:500}
 @media (prefers-reduced-motion:reduce){.ggh-t .ch{transition:none}}
 .pl.cmp{background:#8b5cf61a;color:#6d28d9;font-weight:600}   /* la competencia directa, bien a la vista */
@@ -1381,7 +1381,7 @@ const ESTRELLAS = n => '★'.repeat(Math.max(0, Math.min(5, n || 0))) + '☆'.re
 const angulosMarca = () => (S.paquete && S.paquete.angulos && S.paquete.angulos.length) ? S.paquete.angulos : [...new Set(S.GUT.map(g => g.angulo).filter(a => a && a !== 'Producto y oferta'))];   // los de clientes.json; si no, los de los guiones
 const POOL = () => (S.paquete && S.paquete.pool) || 'ganadores';   // de qué pool salen los Ganadores de esta marca (campo `marca` de los docs de `estaticos`)
 function irGanadores(){ S.tab = 'ganadores'; try { history.replaceState(null, '', '#ganadores'); } catch (e) {} $('#app').classList.remove('nav-open'); render(); }
-const GRUPOS_GAN = {pro: ['Formatos pro', 'los que aprobaste en el banco de formatos: probados por las marcas grandes'], aprobados: ['Aprobados de Lagos', 'los que ya aprobamos en Lagos, para replicar en esta marca'], suplementos: ['Marcas de suplementos', 'ganadores de marcas de suplementos que escalan (RYZE, Grüns, IM8 y más)'], propios: ['Nuestras marcas', 'videos con 40 ventas o más de los reportes pro'], competencia: ['Competencia', 'la competencia directa de la marca: sus anuncios que más escalan'], creadora: ['Para creadoras', 'las graba una creadora sola en su casa'], otros: ['Otros formatos', 'no están en nuestra lista, pero se pueden grabar en casa'],
+const GRUPOS_GAN = {enviados: ['Enviados por el equipo', 'los que mandaron Abril o Jhose: van primero'], pro: ['Formatos pro', 'los que aprobaste en el banco de formatos: probados por las marcas grandes'], aprobados: ['Aprobados de Lagos', 'los que ya aprobamos en Lagos, para replicar en esta marca'], suplementos: ['Marcas de suplementos', 'ganadores de marcas de suplementos que escalan (RYZE, Grüns, IM8 y más)'], propios: ['Nuestras marcas', 'videos con 40 ventas o más de los reportes pro'], competencia: ['Competencia', 'la competencia directa de la marca: sus anuncios que más escalan'], creadora: ['Para creadoras', 'las graba una creadora sola en su casa'], otros: ['Otros formatos', 'no están en nuestra lista, pero se pueden grabar en casa'],
   ia: ['Animados', 'se hacen con IA'], marca: ['No son para creadoras', 'habla la dueña, una experta o alguien de la marca']};
 const COMP_M = () => (S.paquete && S.paquete.competencia_m) || [];   // nombres de la competencia directa (clientes.json → competencia_nombres)
 const esComp = d => d.grupo !== 'propios' && COMP_M().includes(((d.ref || {}).m) || '');
@@ -1455,13 +1455,13 @@ function tarjeta(d){
 function pintarGanadores(){
   const main = $('#main'), vis = ganVisibles(), cuenta = e => S.GAN.filter(d => e === 'elegida' ? ['elegida', 'lista'].includes(d.estado) : d.estado === e).length, prev = ($('#ggrid') || {}).scrollTop || 0;
   let grilla = '', gAnt = '', sAnt = '';
-  vis.forEach((d, i) => { const g = grupoGan(d), sc = seccionGan(d), pleg = !S.gf.fmt && !!S.pleg[g];
+  vis.forEach((d, i) => { const g = d.envia ? 'enviados' : grupoGan(d), sc = seccionGan(d), pleg = !S.gf.fmt && !!S.pleg[g];
     if (CRIT_GAN[S.gf.orden]) { grilla += tarjeta(d); return; }   // ordenado por números: todo junto, sin títulos de formato
     if (g !== gAnt) { gAnt = g; sAnt = '';
       grilla += '<div class="ggrp"><button class="pleg-x" data-pleg="' + esc(g) + '" aria-expanded="' + !pleg + '"><i class="dot ' + g + '"></i>' + esc(GRUPOS_GAN[g][0]) +
-        (pleg ? ' <small>plegado · ' + vis.filter(x => grupoGan(x) === g).length + ' — tocá para abrir</small>' : ' <small>' + esc(GRUPOS_GAN[g][1]) + '</small>') + '</button></div>'; }
+        (pleg ? ' <small>plegado · ' + vis.filter(x => (x.envia ? 'enviados' : grupoGan(x)) === g).length + ' — tocá para abrir</small>' : ' <small>' + esc(GRUPOS_GAN[g][1]) + '</small>') + '</button></div>'; }
     if (pleg) return;   // grupo plegado: queda el título solo
-    if (sc !== sAnt) { sAnt = sc; grilla += '<div class="gsec">' + esc(sc.replace(/ · pro$/, '')) + ' <span>' + vis.filter(x => grupoGan(x) === g && seccionGan(x) === sc).length + '</span></div>'; }
+    if (sc !== sAnt) { sAnt = sc; grilla += '<div class="gsec">' + esc(sc.replace(/ · pro$/, '')) + ' <span>' + vis.filter(x => (x.envia ? 'enviados' : grupoGan(x)) === g && seccionGan(x) === sc).length + '</span></div>'; }
     grilla += tarjeta(d); });
   const tab = (e, t) => '<button class="tab' + (S.gf.estado === e ? ' on' : '') + '" data-ge="' + e + '" aria-pressed="' + (S.gf.estado === e) + '">' + t + ' <b>' + cuenta(e) + '</b></button>';
   main.innerHTML = '<div class="gan"><div class="gan-h"><div><h1>' + esc((S.paquete && S.paquete.pool_titulo) || 'Ganadores del día') + '</h1><p>' + esc((S.paquete && S.paquete.pool_txt) || 'Anuncios que llevan 60 días o más al aire. Arriba, los nuestros con 40 ventas o más; después, los formatos que graba una creadora en su casa; al fondo, los animados y los de fundadora.') + ' Con «La quiero» elegís los ángulos y te lo escribo calcado para ' + esc(CFG.cliente) + '.</p></div>' +
