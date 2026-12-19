@@ -380,6 +380,7 @@ button.ref:hover{background:var(--sunken)}
 #tl .tl-row:last-child .tl-bar span{font-size:0;padding:0;border-radius:4px}
 .ng{border-bottom:1px solid var(--line);background:var(--raised)}
 .ng dd.mono{font:400 11.5px var(--mono)}
+.ng dd.avt{font-weight:600;color:var(--accent)}
 .sim .bd .seg .ps,.sim .fila > .ve,.sim .g-h .h3,.sim .bd .tc,.sim .sec span,.sim .sec em:not(.largo),.sim .antes .porq{display:none}
 .sim .p-our .pane-x > .tg,.sim .p-our .pane-x .num,.sim .p-our .pane-x .tagc:not(.warn){display:none}
 /* de qué referencia sale el guion */
@@ -989,7 +990,7 @@ function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en 
   const cre = S.cli && S.rol === 'creadora';   // a la creadora: sin VOC y solo el número, para buscarlo fácil en la app (Nacho, 11/11)
   let [donde, ropa] = lugarYRopa(g.lugar);
   if (g.fmt === 'F05') ropa = 'Dos outfits distintos, uno por personaje' + (ropa ? ': ' + ropa.replace(/^dos (outfits|looks)( distintos)?\s*:?\s*/i, '') : '');   // actuación: la misma persona hace de dos (Nacho, 12/11)
-  const d = fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
+  const d = fila('🎭 Avatar de este video', g.avatar, 'avt') + fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
   return d ? '<div class="mas-b suelto ng"><dl>' + d + '</dl></div>' : '';
 }
 function alOrigen(){ const g = guionAct(); if (!g) return; S.gan = g.ref; pintarRef(); pintarNuestro(true); }
@@ -1577,6 +1578,7 @@ function arrancar(quien){
       g.querySelector('button').onclick = () => { g.remove(); try { sessionStorage.setItem('sala-gira', '1'); } catch (e) {} };
     }
   }
+  if (S.rol === 'editor' && S.paquete && S.paquete.nombre) $('.bname').textContent = CFG.cliente + ' · ' + S.paquete.nombre;   // 19/12: editores IA, uno por ángulo
   if (S.solo) { $('.bname').textContent = CFG.cliente + ' · Guiones de ' + S.solo; let p = null; try { p = localStorage.getItem('sala-det'); } catch (e) {} if (p === null) S.det = true; }   // la creadora abre con todo lo que tiene que filmar
   $('#gate').hidden = true; $('#app').hidden = false; cargar();
 }
