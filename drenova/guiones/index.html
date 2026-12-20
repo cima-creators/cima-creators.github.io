@@ -390,6 +390,8 @@ button.ref:hover{background:var(--sunken)}
 .kith a.btn{text-decoration:none;color:inherit}
 .kitreg{margin:0 0 14px;padding:12px 14px 12px 32px;background:var(--raised);border-radius:10px;font-size:13.5px;line-height:1.5}
 .kitreg li+li{margin-top:4px}
+.kitmed{margin:0 0 12px;padding:12px 14px;border:1.5px solid var(--accent);border-radius:10px;font-size:13.5px;line-height:1.5}
+.kitmed ul{margin:6px 0 0;padding-left:20px}
 .kitpal{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:12.5px;color:var(--ink-2)}
 .kitpal span{display:flex;align-items:center;gap:6px}
 .kitpal i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-2)}
@@ -1555,6 +1557,7 @@ function abrirKit(){   // 19/12 Pulso: kit de marca del paquete (editor IA y equ
   const K = S.paquete && S.paquete.kit; if (!K) return;
   const h = '<div class="kitbox" role="dialog" aria-label="Kit de marca"><div class="kith"><h2>📦 Kit de marca · ' + esc(CFG.cliente) + '</h2>'
     + (K.zip ? '<a class="btn" href="' + esc(K.zip) + '" download>⬇ Bajar todo (.zip)</a>' : '') + '<button class="btn" id="kitx" aria-label="Cerrar">✕</button></div>'
+    + (K.medidas && K.medidas.length ? '<div class="kitmed"><b>📏 Tamaño real del pack: que no quede ni más grande ni más chico</b><ul>' + K.medidas.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div>' : '')
     + (K.reglas && K.reglas.length ? '<ol class="kitreg">' + K.reglas.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' : '')
     + (K.paleta && K.paleta.length ? '<div class="kitpal">' + K.paleta.map(([n, c]) => '<span><i style="background:' + esc(c) + '"></i>' + esc(n) + ' ' + esc(c) + '</span>').join('') + '</div>' : '')
     + (K.grupos || []).map(g => '<div class="kitg"><h3>' + esc(g.titulo) + '</h3><div class="kitgrid">' + g.items.map(it => '<a class="kitit" href="' + esc(it.archivo) + '" download title="Bajar"><img loading="lazy" src="' + esc(it.archivo) + '" alt="' + esc(it.titulo) + '"><b>' + esc(it.titulo) + '</b>' + (it.nota ? '<small>' + esc(it.nota) + '</small>' : '') + '</a>').join('') + '</div></div>').join('')
