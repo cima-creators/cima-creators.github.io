@@ -1,0 +1,361 @@
+{% layout none %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El reto Pulso · Sorteo</title>
+<meta name="description" content="Tu primera taza, ahora: subila a tu historia etiquetando a @drink.pulso y entrás al sorteo de un año de Pulso. Cada 3 meses, un retiro wellness para dos.">
+<style>
+@font-face{font-family:Century;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Broadsheet;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-broadsheet.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Halyard;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--esp:#35261B;--lat:#E3CBB0;--cob:#B4633A;--hon:#795138;--cre:#F8F4EE;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cre);color:var(--esp);font:17px/1.55 Halyard,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Century,Georgia,serif;font-weight:400;line-height:1.04;margin:0}
+h2{font-size:clamp(34px,8vw,48px);margin-bottom:10px}
+h2 span,h1 span{color:var(--lat)}
+.w{max-width:680px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+.acc{font-family:Broadsheet,Georgia,serif;font-size:22px}
+.lead{font-size:17px;margin:0 0 26px;color:var(--hon)}
+section{padding:60px 0}
+
+.hero{background:var(--esp);color:var(--cre);padding:26px 0 46px;text-align:center}
+.hero .logo{display:block;width:110px;margin:0 auto 26px}
+.hero .acc{color:var(--lat)}
+.hero h1{font-size:clamp(44px,11.5vw,68px);margin:8px 0 0}
+.hero p{max-width:28em;margin:18px auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--cob);color:var(--cre);text-decoration:none;padding:15px 30px;border-radius:999px;font-size:17px;min-height:44px}
+.btn:focus-visible{outline:3px solid var(--lat);outline-offset:3px}
+.btn.cre{background:var(--cre);color:var(--esp)}
+
+.story{position:relative;width:min(290px,74%);aspect-ratio:9/16;margin:36px auto 0;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);transform:rotate(-3deg)}
+.story img{width:100%;height:100%;object-fit:cover;display:block}
+.story .bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px}
+.story .bars i{position:relative;overflow:hidden;flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.5)}
+.story .bars i:first-child{background:#fff}
+.story .who{position:absolute;top:22px;left:12px;display:flex;align-items:center;gap:7px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.story .who b{width:24px;height:24px;border-radius:50%;background:var(--lat);display:block}
+.story .dia{position:absolute;top:17%;left:0;right:0;font-family:Century,Georgia,serif;font-size:38px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.story .tag{position:absolute;bottom:17%;left:50%;transform:translateX(-50%) rotate(4deg);background:#fff;color:var(--esp);padding:7px 14px;border-radius:9px;font-size:15px;font-weight:700;letter-spacing:.01em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+.cuenta{background:var(--cob);color:var(--cre);text-align:center;padding:24px 12px 20px}
+.cuenta p{margin:0;font-size:15px}
+.cuenta .n{display:flex;justify-content:center;align-items:flex-start;gap:5px;margin-top:12px}
+.cuenta .u{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cuenta .u b{position:relative;display:block;min-width:64px;background:var(--esp);color:var(--cre);border-radius:12px;padding:11px 6px 9px;font-family:Century,Georgia,serif;font-weight:400;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),0 6px 14px rgba(53,38,27,.25)}
+.cuenta .u b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(248,244,238,.14)}
+.cuenta .u span{font-size:12px;letter-spacing:.05em}
+.cuenta .n i{font-style:normal;font-family:Century,Georgia,serif;font-size:34px;line-height:60px;color:var(--esp)}
+.cuenta small{display:block;margin-top:8px;font-size:13px;opacity:.9}
+
+.pasos{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pasos li{background:#fff;border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start}
+.pasos strong{font-weight:400;font-family:Century,Georgia,serif;font-size:25px;line-height:1.15}
+.pasos .t{background:var(--esp);color:var(--cre);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;margin-top:3px}
+.pasos .t.ok{background:var(--cob)}
+.pasos p{grid-column:1/-1;margin:0;color:var(--hon);font-size:15px}
+
+.chances{background:var(--esp);color:var(--cre)}
+.chances .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 18px}
+.chances .big b{font-family:Century,Georgia,serif;font-weight:400;font-size:clamp(84px,24vw,120px);line-height:.9;color:var(--lat)}
+.chances .big span{font-size:17px;max-width:15em}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:420px}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--lat);opacity:.55}
+.dots i.hoy{background:var(--cob);border-color:var(--cob);opacity:1}
+.chances small{display:block;margin-top:16px;font-size:14px;color:var(--lat)}
+
+.ideas{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.ideas li{background:var(--lat);border-radius:999px;padding:10px 16px;font-size:15px}
+.ideas li:nth-child(3n+2){background:#fff}
+.ideas li:nth-child(4n){background:var(--esp);color:var(--cre)}
+
+.premios{background:var(--lat)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.card{background:var(--cre);border-radius:20px;padding:24px}
+.card .acc{color:var(--cob)}
+.card .fig{font-family:Century,Georgia,serif;font-size:clamp(56px,15vw,72px);line-height:1;margin:8px 0 2px}
+.card h3{font-size:24px;margin:0 0 10px}
+.card p{margin:0;font-size:15px;color:var(--hon)}
+.extra{margin:18px 0 0;font-size:15px}
+
+.fechas{list-style:none;margin:0;padding:0}
+.fechas li{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:14px 0;border-bottom:1px solid #e6dccd}
+.fechas .d{font-family:Century,Georgia,serif;font-size:21px;line-height:1.2}
+.fechas .q{font-size:15px}
+.fechas .q small{display:block;color:var(--hon);font-size:14px}
+.fechas .q em{font-style:normal;color:var(--cob)}
+
+.final{background:var(--esp);color:var(--cre);text-align:center}
+.final p{max-width:30em;margin:12px auto 26px}
+.final small{display:block;max-width:32em;margin:22px auto 0;font-size:14px;color:var(--lat)}
+
+details{background:#fff;border-radius:16px;padding:4px 20px}
+summary{cursor:pointer;padding:16px 0;font-family:Century,Georgia,serif;font-size:22px;min-height:44px}
+summary:focus-visible{outline:2px solid var(--cob);outline-offset:4px}
+.bases{font-size:15px;padding-bottom:12px}
+.bases h4{font-size:15px;margin:18px 0 4px;font-weight:700}
+.bases p,.bases ul{margin:0 0 8px}
+.bases ul{padding-left:18px}
+footer{background:var(--esp);color:var(--cre);text-align:center;padding:34px 20px;font-size:15px}
+footer img{width:90px;display:block;margin:0 auto 12px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* motion, el mismo idioma que la landing (pulso-motion): flota, aparece al bajar, se levanta al pasar el mouse */
+.flota{width:min(290px,74%);margin:36px auto 0}
+.flota .story{width:100%;margin:0}
+@media(prefers-reduced-motion:no-preference){
+.flota{animation:flota 6s ease-in-out infinite}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.story{transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.story img{transition:transform .8s var(--ease)}
+.story .bars i:first-child::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:barra 5s linear infinite}
+.story .bars i:first-child{background:rgba(255,255,255,.5)}
+@keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.story .dia{animation:sube .8s var(--ease) .25s both}
+@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.story .tag{animation:pop .7s var(--ease) .6s both}
+@keyframes pop{0%{transform:translateX(-50%) rotate(4deg) scale(0)}70%{transform:translateX(-50%) rotate(4deg) scale(1.14)}100%{transform:translateX(-50%) rotate(4deg) scale(1)}}
+@keyframes menea{0%,100%{transform:translateX(-50%) rotate(4deg)}30%{transform:translateX(-50%) rotate(-6deg) scale(1.1)}65%{transform:translateX(-50%) rotate(8deg) scale(1.04)}}
+@keyframes toque{0%{transform:rotate(-3deg)}40%{transform:rotate(0) translateY(-10px) scale(1.05)}100%{transform:rotate(-3deg)}}
+.flota.toque .story{animation:toque .6s var(--ease)}
+.flota.toque .tag{animation:menea .6s var(--ease)}
+@media(hover:hover){
+.flota:hover .story{transform:rotate(0) translateY(-14px) scale(1.04);box-shadow:0 36px 70px rgba(0,0,0,.55)}
+.flota:hover .story img{transform:scale(1.08)}
+.flota:hover .tag{animation:menea .7s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -10px rgba(0,0,0,.5)}
+.pasos li:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 22px 36px -26px rgba(53,38,27,.5)}
+.card:hover{transform:translateY(-12px) rotate(1.5deg);box-shadow:0 28px 44px -28px rgba(53,38,27,.5)}
+.card:nth-child(even):hover{transform:translateY(-12px) rotate(-1.5deg)}
+.ideas li:hover{transform:translateY(-4px) rotate(-2deg)}
+}
+.btn,.pasos li,.card,.ideas li{transition:transform .32s var(--ease),box-shadow .32s var(--ease),opacity .5s var(--ease)}
+.hero .btn{animation:latido 2.4s ease-out 1.2s infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(180,99,58,.7)}70%,100%{box-shadow:0 0 0 16px rgba(180,99,58,0)}}
+.mo .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.mo .reveal.vis{opacity:1;transform:none}
+.mo .dots i{transform:scale(0);transition:transform .45s var(--ease)}
+.mo .dots.vis i{transform:scale(1)}
+.dots i.hoy{animation:latido 2s ease-out 1.5s infinite}
+.cuenta .u b.tic{animation:tic .35s var(--ease)}
+@keyframes tic{from{transform:translateY(-6px);opacity:.35}to{transform:none;opacity:1}}
+}
+
+</style>
+<script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("mo")</script>
+{{ content_for_header }}
+<link rel="icon" type="image/png" sizes="48x48" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-512.png"><link rel="apple-touch-icon" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-180.png">
+</head>
+<body>
+
+<header class="hero">
+  <div class="w">
+    <img class="logo" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=400" alt="pulso">
+    <div class="acc">el reto del club</div>
+    <h1>te desafío:<br><span>tu primera taza, ahora.</span></h1>
+    <p>Prepararla te lleva 10 segundos. Subirla a tu historia, 5 más. Y ya estás en el sorteo de <b>un año de Pulso</b>.</p>
+    <a class="btn" href="#reto">Acepto el reto</a>
+    <div class="flota" id="flota"><div class="story" aria-label="Ejemplo de historia de Instagram con la taza y la etiqueta @drink.pulso">
+      <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-sorteo-taza.jpg?width=900" alt="">
+      <div class="bars"><i></i><i></i><i></i></div>
+      <div class="who"><b></b>vos · ahora</div>
+      <div class="dia">día 1</div>
+      <div class="tag">@drink.pulso</div>
+    </div></div>
+  </div>
+</header>
+
+<div class="cuenta" aria-live="polite">
+  <p id="cd-txt">Próximo sorteo: 27 de diciembre</p>
+  <div class="n"><div class="u"><b id="cd-d">07</b><span>días</span></div><i>:</i><div class="u"><b id="cd-h">00</b><span>horas</span></div><i>:</i><div class="u"><b id="cd-m">00</b><span>min</span></div><i>:</i><div class="u"><b id="cd-s">00</b><span>seg</span></div></div>
+  <small><a href="#bases">Leé las bases y condiciones abajo.</a></small>
+</div>
+
+<section id="reto">
+  <div class="w">
+    <h2>el reto, en 3 pasos</h2>
+    <p class="lead">Sin producción y sin filtro: tu taza, tu momento y la etiqueta.</p>
+    <ol class="pasos">
+      <li><strong>Prepará tu Pulso.</strong><span class="t">10 segundos</span><p>Una taza (5 g) con agua o leche, fría o caliente. Con el batidor queda cremoso, como de cafetería.</p></li>
+      <li><strong>Subila a tu historia.</strong><span class="t">5 segundos</span><p>Etiquetá a @drink.pulso: sin la etiqueta no nos llega y no entrás.</p></li>
+      <li><strong>Ya estás adentro.</strong><span class="t ok">listo</span><p>Y mañana, otra. Cada día que la subís es una chance más.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="chances">
+  <div class="w">
+    <h2>una historia por día,<br><span>una chance por día.</span></h2>
+    <div class="big"><b id="ch-n">7</b><span id="ch-txt">chances si arrancás hoy, para el sorteo del 27 de diciembre.</span></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <small>Cada círculo es un día. El primero es hoy.</small>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>ideas para tu historia</h2>
+    <p class="lead">Cualquiera vale, mientras se vea tu taza y la etiqueta.</p>
+    <ul class="ideas">
+      <li>la primera del día</li><li>en el escritorio, antes de arrancar</li><li>antes de entrenar</li><li>la de la tarde, con hielo</li>
+      <li>con tu persona favorita</li><li>tu rincón del café</li><li>el domingo sin apuro</li><li>la supercarga de los días largos</li>
+    </ul>
+  </div>
+</section>
+
+<section class="premios">
+  <div class="w">
+    <h2>lo que te podés llevar</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="acc">cada mes</div>
+        <div class="fig">360 tazas</div>
+        <h3>un año de pulso</h3>
+        <p>12 potes de 30 tazas del sabor que elijas, en 4 envíos de 3 potes. Envío gratis a todo el país.</p>
+      </div>
+      <div class="card">
+        <div class="acc">cada 3 meses</div>
+        <div class="fig">3 noches</div>
+        <h3>un retiro wellness para dos</h3>
+        <p>4 días todo incluido para vos y quien elijas: alojamiento, comidas y actividades. El traslado va por tu cuenta.</p>
+      </div>
+    </div>
+    <p class="extra">Algunos meses sumamos premios extra, como órdenes de compra o entradas a eventos de Pulso. Los anunciamos acá y en @drink.pulso.</p>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>las fechas</h2>
+    <ul class="fechas">
+      <li><span class="d">27 de diciembre</span><span class="q">Un año de Pulso<small>El primero. Entran las historias del 23 al 27 de diciembre.</small></span></li>
+      <li><span class="d">Cada mes</span><span class="q">Un año de Pulso<small>Anunciamos cada fecha acá y en @drink.pulso con 7 días de anticipación.</small></span></li>
+      <li><span class="d">Abril</span><span class="q"><em>El primer retiro para dos</em><small>Entran todas las historias desde el 23 de diciembre.</small></span></li>
+      <li><span class="d">Siempre</span><span class="q">Sorteamos en vivo en las historias de @drink.pulso.<small>Bases y condiciones abajo.</small></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="final">
+  <div class="w">
+    <h2>¿ya la hiciste?<br><span>tu primera taza te espera.</span></h2>
+    <p>Hacela ahora, subila y etiquetanos. Mañana, otra.</p>
+    <a class="btn cre" href="https://www.instagram.com/drink.pulso/">Abrir @drink.pulso</a>
+    <small>No hace falta comprar para participar: vale igual una historia con cualquier taza de café, siempre que etiquete a @drink.pulso.</small>
+  </div>
+</section>
+
+<section id="bases" style="padding:40px 0">
+  <div class="w">
+    <details>
+      <summary>Bases y condiciones</summary>
+      <div class="bases">
+        <h4>1. Quién organiza</h4>
+        <p>Pulso (drinkpulso.com.ar). Pulso es una marca de Ignacio Soria, CUIT 20-41334879-0 · Italia 1919, piso 10, depto. E, San Miguel (CP 1663), provincia de Buenos Aires. Contacto: hola@drinkpulso.com.ar.</p>
+        <h4>2. Vigencia y alcance</h4>
+        <p>Del 23 de diciembre de 2026 al 31 de diciembre de 2027, en la República Argentina. Pulso puede extenderla avisando en esta página.</p>
+        <h4>3. Quién participa</h4>
+        <p>Personas de 18 años o más que vivan en la Argentina y tengan una cuenta de Instagram. No participan quienes trabajan en Pulso ni sus familiares directos.</p>
+        <h4>4. Cómo se participa</h4>
+        <p>Subiendo a tus historias de Instagram tu taza de Pulso con una mención a @drink.pulso. Cada historia distinta es una participación, hasta una por día por cuenta. La historia tiene que llegarnos como mención dentro del período de cada sorteo.</p>
+        <h4>5. Sin obligación de compra</h4>
+        <p>No hace falta comprar para participar: vale igual una historia con cualquier taza de café, siempre que mencione a @drink.pulso. Cuenta igual que una historia con Pulso.</p>
+        <h4>6. Premios</h4>
+        <ul>
+          <li><b>Sorteo mensual:</b> un año de Pulso, 12 potes de 30 tazas del sabor que elija quien gana, en 4 envíos de 3 potes cada 3 meses, con envío gratis a todo el país.</li>
+          <li><b>Sorteo trimestral:</b> un retiro wellness para dos personas (quien gana y un acompañante de 18 años o más), de 3 noches y 4 días, con alojamiento, comidas y actividades del retiro. El traslado hasta el lugar no está incluido. Fecha y lugar se coordinan con Pulso, y el retiro se usa dentro de los 6 meses siguientes al sorteo.</li>
+          <li>Pulso puede sumar premios extra en algunos meses (órdenes de compra, entradas a eventos de Pulso), que se anuncian en esta página y en @drink.pulso.</li>
+          <li>Los premios no se cambian por dinero ni por otros productos, y no se transfieren, salvo la elección del acompañante del retiro.</li>
+        </ul>
+        <h4>7. Fechas de los sorteos</h4>
+        <ul>
+          <li>Mensual (un año de Pulso): el primero es el 27 de diciembre de 2026 a las 20 h, entre las participaciones del 23 al 27 de diciembre. Después, uno por mes: cada fecha se anuncia en esta página y en @drink.pulso con 7 días de anticipación.</li>
+          <li>Retiro: cada 3 meses, entre todas las participaciones de esos 3 meses. El primero es en abril de 2027, entre todas las participaciones desde el 23 de diciembre de 2026, y su fecha se anuncia con 7 días de anticipación.</li>
+          <li>Cada sorteo mensual junta las participaciones desde el sorteo anterior hasta su fecha.</li>
+        </ul>
+        <h4>8. Cómo se sortea</h4>
+        <p>Al azar, con una herramienta de sorteo, en vivo en las historias de @drink.pulso, entre todas las participaciones válidas. En cada sorteo se sacan también 2 suplentes.</p>
+        <h4>9. Ganadores</h4>
+        <p>Se anuncian en las historias de @drink.pulso dentro de las 48 horas del sorteo, y les escribimos por mensaje directo solo desde @drink.pulso. Quien gana tiene 72 horas para responder con su nombre, su DNI y la dirección de envío; si no responde o no cumple estas bases, el premio pasa al primer suplente. Pulso nunca te va a pedir pagos, claves ni datos de tarjeta para entregarte un premio. Quien gana un premio no puede volver a ganar el mismo premio en los 12 meses siguientes.</p>
+        <h4>10. Tu historia</h4>
+        <p>Al participar, autorizás a Pulso a compartir tu historia en sus redes y en su web, y a nombrar tu usuario, sin pago. Si queremos usarla en un anuncio, te pedimos permiso aparte.</p>
+        <h4>11. Instagram</h4>
+        <p>Esta promoción no está patrocinada, avalada ni administrada por Instagram ni por Meta, que no tienen responsabilidad sobre ella.</p>
+        <h4>12. Mínimo de 1.000 participantes</h4>
+        <p>Cada sorteo se hace con un mínimo de 1.000 participantes (cuentas distintas). Si el día anunciado hay 1.000 o más, se sortea ese día. Si no, el sorteo se posterga hasta llegar a 1.000, y la nueva fecha se anuncia en esta página y en @drink.pulso. Las participaciones ya hechas siguen valiendo para la nueva fecha.</p>
+        <h4>13. Sujeto a modificaciones</h4>
+        <p>Las fechas, los premios y estas bases pueden modificarse; los cambios se publican en esta página y no afectan a un sorteo ya hecho. Pulso también puede suspender la promoción por causas de fuerza mayor. Participar implica aceptar estas bases.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=400" alt="pulso">
+  Dudas: hola@drinkpulso.com.ar · Instagram @drink.pulso
+</footer>
+
+<script>
+{
+  // FECHA DEL PRÓXIMO SORTEO: se cambia acá cada vez (Argentina = UTC-3; 20 h AR = 23 h UTC).
+  // Si la fecha pasó y nadie la cambió, la página muestra «fecha a confirmar».
+  const SORTEO = Date.UTC(2026, 11, 27, 23);
+  const INICIO = Date.UTC(2026, 11, 23);
+  const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const $ = id => document.getElementById(id);
+  const fecha = t => { const d = new Date(t - 3 * 36e5); return d.getUTCDate() + ' de ' + MES[d.getUTCMonth()]; };
+  const diaAR = t => { const d = new Date(t - 3 * 36e5); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+
+  const cuenta = () => {
+    const ms = SORTEO - Date.now();
+    if (ms <= 0) {
+      $('cd-txt').textContent = 'Próximo sorteo: fecha a confirmar en @drink.pulso.';
+      document.querySelector('.cuenta .n').hidden = true;
+      return;
+    }
+    $('cd-txt').textContent = 'Próximo sorteo: ' + fecha(SORTEO);
+    const dos = n => String(n).padStart(2, '0');
+    const pon = (id, v) => { const e = $(id); if (e.textContent === v) return; e.textContent = v; e.classList.remove('tic'); void e.offsetWidth; e.classList.add('tic'); };
+    pon('cd-d', dos(Math.floor(ms / 864e5)));
+    pon('cd-h', dos(Math.floor(ms % 864e5 / 36e5)));
+    pon('cd-m', dos(Math.floor(ms % 36e5 / 6e4)));
+    pon('cd-s', dos(Math.floor(ms % 6e4 / 1e3)));
+  };
+
+  const chances = () => {
+    const hoy = Math.max(diaAR(Date.now()), INICIO);
+    const n = Math.round((diaAR(SORTEO) - hoy) / 864e5) + 1;
+    if (n < 1) {
+      $('ch-n').textContent = '+1';
+      $('ch-txt').textContent = 'chance por cada día que la subas, hasta el sorteo.';
+      $('dots').innerHTML = '<i class="hoy"></i>';
+      return;
+    }
+    $('ch-n').textContent = n;
+    $('ch-txt').textContent = (n === 1 ? 'chance' : 'chances') + ' si arrancás hoy, para el sorteo del ' + fecha(SORTEO) + '.';
+    $('dots').innerHTML = Array.from({ length: n }, (_, i) => '<i style="transition-delay:' + (i * 70) + 'ms"' + (i ? '' : ' class="hoy"') + '></i>').join('');
+  };
+
+  cuenta(); chances();
+  setInterval(cuenta, 1000);
+
+  // al tocar la historia (celu) se endereza y la etiqueta se menea
+  const flota = $('flota');
+  flota.addEventListener('pointerdown', () => { flota.classList.remove('toque'); void flota.offsetWidth; flota.classList.add('toque'); });
+
+  // aparece al bajar, en cascada, como en la landing
+  if (document.documentElement.classList.contains('mo')) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add('vis'); io.unobserve(t); setTimeout(() => { t.style.transitionDelay = ''; }, 1200); } }), { threshold: .15 });
+    document.querySelectorAll('section h2, .lead, .pasos li, .chances .big, .card, .ideas li, .fechas li, .extra, details').forEach(el => {
+      const hermanos = [...el.parentElement.children].filter(x => x.tagName === el.tagName);
+      el.classList.add('reveal');
+      el.style.transitionDelay = (hermanos.indexOf(el) * 80) + 'ms';
+      io.observe(el);
+    });
+    io.observe($('dots'));
+  }
+}
+</script>
+</body>
+</html>
