@@ -1,0 +1,167 @@
+{% layout none %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo · Pulso</title>
+<meta name="description" content="Subí tu taza a tus historias etiquetando a @drink.pulso: cada mes sorteamos un año de Pulso y cada 3 meses un retiro wellness para dos.">
+<style>
+@font-face{font-family:Century;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Broadsheet;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-broadsheet.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Halyard;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--esp:#35261B;--lat:#E3CBB0;--cob:#B4633A;--hon:#795138;--cre:#F8F4EE}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cre);color:var(--esp);font:17px/1.55 Halyard,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Century,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,7vw,44px);margin-bottom:22px}
+.w{max-width:680px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+.hero{background:var(--esp);color:var(--cre);padding:28px 0 0}
+.hero .logo{display:block;width:120px;margin:0 auto 26px}
+.hero h1{font-size:clamp(40px,10vw,60px);text-align:center}
+.hero h1 span{color:var(--lat)}
+.hero p{text-align:center;max-width:30em;margin:16px auto 22px;font-size:18px}
+.btn{display:block;width:max-content;margin:0 auto;background:var(--cob);color:var(--cre);text-decoration:none;padding:13px 26px;border-radius:999px;font-size:16px;letter-spacing:.02em}
+.btn:focus-visible{outline:3px solid var(--lat);outline-offset:3px}
+.hero img.taza{display:block;width:min(420px,82%);margin:30px auto 0;border-radius:18px 18px 0 0}
+section{padding:56px 0}
+.pasos{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pasos li{background:#fff;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline}
+.pasos b{font-family:Century,Georgia,serif;font-weight:400;font-size:34px;line-height:1;color:var(--cob)}
+.pasos strong{display:block;font-weight:400;font-family:Century,Georgia,serif;font-size:22px;line-height:1.2}
+.pasos span{color:var(--hon);font-size:15px}
+.libre{margin:18px 0 0;font-size:15px;color:var(--hon)}
+.premios{background:var(--lat)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--cre);border-radius:18px;padding:22px}
+.card .cada{font-family:Broadsheet,Georgia,serif;color:var(--cob);font-size:22px}
+.card h3{font-size:30px;margin:6px 0 10px}
+.card p{margin:0;font-size:15px;color:var(--hon)}
+.card ul{margin:10px 0 0;padding-left:18px;font-size:15px}
+.extra{margin:18px 0 0;font-size:15px}
+.fechas{list-style:none;margin:0;padding:0}
+.fechas li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:14px 0;border-bottom:1px solid #e6dccd}
+.fechas .d{font-family:Century,Georgia,serif;font-size:20px}
+.fechas .q{font-size:15px}
+.fechas .q small{display:block;color:var(--hon);font-size:14px}
+.fechas .q em{font-style:normal;color:var(--cob)}
+details{background:#fff;border-radius:16px;padding:4px 20px}
+summary{cursor:pointer;padding:16px 0;font-family:Century,Georgia,serif;font-size:22px;min-height:44px}
+summary:focus-visible{outline:2px solid var(--cob);outline-offset:4px}
+.bases{font-size:15px;padding-bottom:12px}
+.bases h4{font-size:15px;margin:18px 0 4px;font-weight:700}
+.bases p,.bases ul{margin:0 0 8px}
+.bases ul{padding-left:18px}
+footer{background:var(--esp);color:var(--cre);text-align:center;padding:34px 20px;font-size:15px}
+footer img{width:90px;display:block;margin:0 auto 12px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+{{ content_for_header }}
+<link rel="icon" type="image/png" sizes="48x48" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-512.png"><link rel="apple-touch-icon" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-180.png">
+</head>
+<body>
+
+<header class="hero">
+  <div class="w">
+    <img class="logo" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=400" alt="pulso">
+    <h1>subí tu taza.<br><span>ganá un año de pulso.</span></h1>
+    <p>Cada mes sorteamos un año de Pulso. Cada 3 meses, un retiro wellness para dos.</p>
+    <a class="btn" href="#participar">Cómo participar</a>
+  </div>
+  <img class="taza" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-sorteo-taza.jpg?width=900" alt="Taza de vidrio del Pulso Coffee Club con café">
+</header>
+
+<section id="participar">
+  <div class="w">
+    <h2>cómo participar</h2>
+    <ol class="pasos">
+      <li><b>1</b><div><strong>Prepará tu Pulso.</strong><span>Tu taza de todos los días, como la tomes.</span></div></li>
+      <li><b>2</b><div><strong>Subila a tus historias.</strong><span>Etiquetá a <b style="font-size:inherit;font-family:inherit;color:var(--esp)">@drink.pulso</b> en la historia.</span></div></li>
+      <li><b>3</b><div><strong>Ya estás adentro.</strong><span>Cada historia es una chance, hasta una por día. Más días, más chances.</span></div></li>
+    </ol>
+    <p class="libre">No hace falta comprar para participar: vale igual una historia con cualquier taza de café, siempre que etiquete a @drink.pulso.</p>
+  </div>
+</section>
+
+<section class="premios">
+  <div class="w">
+    <h2>los premios</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="cada">cada mes</div>
+        <h3>un año de pulso</h3>
+        <p>12 potes de 30 tazas: 360 tazas, del sabor que elijas.</p>
+        <ul><li>Te llegan en 4 envíos de 3 potes, uno cada 3 meses.</li><li>Envío gratis a todo el país.</li></ul>
+      </div>
+      <div class="card">
+        <div class="cada">cada 3 meses</div>
+        <h3>un retiro wellness para dos</h3>
+        <p>3 noches y 4 días, todo incluido, para vos y quien elijas.</p>
+        <ul><li>Alojamiento, comidas y actividades del retiro.</li><li>El traslado hasta el lugar va por tu cuenta.</li></ul>
+      </div>
+    </div>
+    <p class="extra">Algunos meses sumamos premios extra, como órdenes de compra o entradas a eventos de Pulso. Los anunciamos acá y en @drink.pulso.</p>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>las fechas</h2>
+    <ul class="fechas">
+      <li><span class="d">5 de febrero</span><span class="q">Un año de Pulso<small>Entran las historias del 23 de diciembre al 31 de enero.</small></span></li>
+      <li><span class="d">5 de marzo</span><span class="q">Un año de Pulso<small>Historias de febrero.</small></span></li>
+      <li><span class="d">5 de abril</span><span class="q">Un año de Pulso <em>y el primer retiro para dos</em><small>El año, con las historias de marzo. El retiro, con todas las del 23 de diciembre al 31 de marzo.</small></span></li>
+      <li><span class="d">Después</span><span class="q">Un año de Pulso el 5 de cada mes y un retiro el 5 de julio, el 5 de octubre y el 5 de enero de 2028.<small>Sorteamos en vivo en las historias de @drink.pulso.</small></span></li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="w">
+    <details>
+      <summary>Bases y condiciones</summary>
+      <div class="bases">
+        <h4>1. Quién organiza</h4>
+        <p>Pulso (drinkpulso.com.ar). Pulso es una marca de Ignacio Soria, CUIT 20-41334879-0 · Italia 1919, piso 10, depto. E, San Miguel (CP 1663), provincia de Buenos Aires. Contacto: hola@drinkpulso.com.ar.</p>
+        <h4>2. Vigencia y alcance</h4>
+        <p>Del 23 de diciembre de 2026 al 31 de diciembre de 2027, en la República Argentina. Pulso puede extenderla avisando en esta página.</p>
+        <h4>3. Quién participa</h4>
+        <p>Personas de 18 años o más que vivan en la Argentina y tengan una cuenta de Instagram. No participan quienes trabajan en Pulso ni sus familiares directos.</p>
+        <h4>4. Cómo se participa</h4>
+        <p>Subiendo a tus historias de Instagram tu taza de Pulso con una mención a @drink.pulso. Cada historia distinta es una participación, hasta una por día por cuenta. La historia tiene que llegarnos como mención dentro del período de cada sorteo.</p>
+        <h4>5. Sin obligación de compra</h4>
+        <p>No hace falta comprar para participar: vale igual una historia con cualquier taza de café, siempre que mencione a @drink.pulso. Cuenta igual que una historia con Pulso.</p>
+        <h4>6. Premios</h4>
+        <ul>
+          <li><b>Sorteo mensual:</b> un año de Pulso, 12 potes de 30 tazas del sabor que elija quien gana, en 4 envíos de 3 potes cada 3 meses, con envío gratis a todo el país.</li>
+          <li><b>Sorteo trimestral:</b> un retiro wellness para dos personas (quien gana y un acompañante de 18 años o más), de 3 noches y 4 días, con alojamiento, comidas y actividades del retiro. El traslado hasta el lugar no está incluido. Fecha y lugar se coordinan con Pulso, y el retiro se usa dentro de los 6 meses siguientes al sorteo.</li>
+          <li>Pulso puede sumar premios extra en algunos meses (órdenes de compra, entradas a eventos de Pulso), que se anuncian en esta página y en @drink.pulso.</li>
+          <li>Los premios no se cambian por dinero ni por otros productos, y no se transfieren, salvo la elección del acompañante del retiro.</li>
+        </ul>
+        <h4>7. Fechas de los sorteos</h4>
+        <ul>
+          <li>Mensual: el día 5 de cada mes, o el día hábil siguiente, entre las participaciones del mes anterior. El primero es el 5 de febrero de 2027 y junta las del 23 de diciembre de 2026 al 31 de enero de 2027.</li>
+          <li>Retiro: cada 3 meses, entre todas las participaciones del trimestre. El primero es el 5 de abril de 2027 (participaciones del 23 de diciembre de 2026 al 31 de marzo de 2027); después, el 5 de julio y el 5 de octubre de 2027 y el 5 de enero de 2028.</li>
+        </ul>
+        <h4>8. Cómo se sortea</h4>
+        <p>Al azar, con una herramienta de sorteo, en vivo en las historias de @drink.pulso, entre todas las participaciones válidas. En cada sorteo se sacan también 2 suplentes.</p>
+        <h4>9. Ganadores</h4>
+        <p>Se anuncian en las historias de @drink.pulso dentro de las 48 horas del sorteo, y les escribimos por mensaje directo solo desde @drink.pulso. Quien gana tiene 72 horas para responder con su nombre, su DNI y la dirección de envío; si no responde o no cumple estas bases, el premio pasa al primer suplente. Pulso nunca te va a pedir pagos, claves ni datos de tarjeta para entregarte un premio. Quien gana un premio no puede volver a ganar el mismo premio en los 12 meses siguientes.</p>
+        <h4>10. Tu historia</h4>
+        <p>Al participar, autorizás a Pulso a compartir tu historia en sus redes y en su web, y a nombrar tu usuario, sin pago. Si queremos usarla en un anuncio, te pedimos permiso aparte.</p>
+        <h4>11. Instagram</h4>
+        <p>Esta promoción no está patrocinada, avalada ni administrada por Instagram ni por Meta, que no tienen responsabilidad sobre ella.</p>
+        <h4>12. Cambios</h4>
+        <p>Pulso puede modificar o suspender la promoción por causas de fuerza mayor, avisando en esta página. Participar implica aceptar estas bases.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=400" alt="pulso">
+  Dudas: hola@drinkpulso.com.ar · Instagram @drink.pulso
+</footer>
+
+</body>
+</html>
