@@ -785,7 +785,7 @@ async function cargar(){
   if (S.cli) S.tab = 'guiones';
   leerHash();
   if (!S.fmt && S.F.length) S.fmt = S.F[0].id;
-  if (S.rol === 'editor') S.sub = 'prod';   // 19/12: el editor IA arranca en su pestaña (Editor IA), no en «Creadoras UGC · 0»
+  if (S.rol === 'editor') { S.sub = 'prod'; S.det = true; }   // 19/12: el editor IA arranca en su pestaña (Editor IA), no en «Creadoras UGC · 0»
   if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === (S.sub || 'solas')) || S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
   if (S.cli) $('#app').classList.toggle('conest', soloAprobados());
   render(); if (!S.cli || CFG.cifrado) conectar();
@@ -1000,6 +1000,10 @@ function pantRef(g){   // del video original, SOLO los títulos (titulos_ref.py:
   return g.titulos ? g.titulos.map(t => ({inicio: t.inicio, texto: 'Título: ' + String(t.texto || '').replace(/\s*\n\s*/g, ' · ')})) : (g.texto_en_pantalla || []);
 }
 function notaFila(i, r, cel, m, ce){
+  if (S.rol === 'editor') {   // 21/12 Nacho («sé claro»): el editor con IA arma la escena, así que ve QUÉ SE VE en cada parte (a la creadora le alcanza con la referencia)
+    const t = r.titulo_nuevo != null ? r.titulo_nuevo : pantalla(r.texto, r.dice).titulo, n = (k, v) => v ? '<div class="nt"><b>' + k + ':</b> ' + esc(v) + '</div>' : '';
+    return n('Qué se ve', r.escena) + n('Foto en pantalla', r.foto) + n('Texto en pantalla', t) + (r.clip ? n('Ya está hecho', 'usá el archivo que empieza con «' + r.clip + '» de 📁 Clips extra') : '');
+  }
   const {titulo: pt, comentario: com} = pantalla(r.texto, r.dice), tit = r.titulo_nuevo != null ? r.titulo_nuevo : pt, fo = r.foto || fotoDe(r.filma), tm = r.toma || tomaDe(r.filma);   // titulo_nuevo/foto/toma: los concreta notas-extra/<marca>.json (cliente.py)
   return (tit ? '<div class="nt"><b>Título:</b> ' + cel(i, 'texto', tit, 'tit' + m('texto'), '') + '</div>' : '') +   // sin título, nada (ni el «+ título» vacío: Nacho, 12/11)
     (com ? '<div class="nt"><b>Foto:</b> caja de comentario con ' + esc(com) + '</div>' : '') +   // el comentario fijo se inserta como captura de una caja de comentario (Nacho, 12/11)
@@ -1013,6 +1017,10 @@ function lugarYRopa(l){ const donde = [], ropa = []; String(l || '').split(/\s+�
 function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en «Con notas», además el VOC y el código (equipo) o el número (creadora)
   const fila = (k, v, cls) => v ? '<div><dt>' + k + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</dd></div>' : '';
   const cre = S.cli && S.rol === 'creadora';   // a la creadora: sin VOC y solo el número, para buscarlo fácil en la app (Nacho, 11/11)
+  if (g.ficha) {   // editor con IA: una sola indicación por tema (fichas-editor/<marca>.json)
+    const f = g.ficha;
+    return '<div class="mas-b suelto ng"><dl>' + fila('👤 Para quién', f.para, 'avt') + fila('🎬 Estilo', f.estilo) + fila('🧍 Aparece', f.aparece) + fila('🎙 Habla', f.habla) + fila('📍 Lugar', f.lugar) + fila('💬 Subtítulos', f.subs) + '</dl></div>';
+  }
   let [donde, ropa] = lugarYRopa(g.lugar);
   if (g.fmt === 'F05') ropa = 'Dos outfits distintos, uno por personaje' + (ropa ? ': ' + ropa.replace(/^dos (outfits|looks)( distintos)?\s*:?\s*/i, '') : '');   // actuación: la misma persona hace de dos (Nacho, 12/11)
   const d = fila('🎭 Avatar de este video', g.avatar, 'avt') + fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
@@ -1065,7 +1073,7 @@ function pintarMain(){
       (g.libre ? '<span class="pl" style="background:#3b82f61f;border:1px solid #3b82f6;color:#1d4ed8;font-weight:700" title="Lo puede grabar cualquier creadora">🆓 LIBRE · lo graba la que quiera</span>' : '') +
       (String(g.ref || '').startsWith('TT__') && !S.solo ? '<span class="pl" style="background:#ec48991f;border:1px solid #ec4899;color:#be185d;font-weight:700" title="Calcado de un TikTok que mandó Nacho el 26/11: revisarlo">🎯 TIKTOK DE NACHO · revisar</span>' : '') +
       (puedeMover() ? '<span><button class="lnk" id="prio" type="button" title="' + (g.prioridad ? 'Sacarle la prioridad' : 'Que lo graben antes que el resto: va primero en la app') + '">' + (g.prioridad ? 'quitar prioridad' : '☆ Marcar prioridad') + '</button></span>' : '') +
-      (g.broll ? '<span><a class="lnk" href="' + esc(g.broll) + '" target="_blank" rel="noopener" title="Carpeta con las capturas y fotos que pide este guion">📁 Tomas y capturas</a></span>' : '') +
+      (g.broll ? '<span><a class="lnk" href="' + esc(g.broll) + '" target="_blank" rel="noopener" title="' + (S.rol === 'editor' ? 'Material extra, opcional: si un clip no coincide con la escena, manda la escena' : 'Carpeta con las capturas y fotos que pide este guion') + '">📁 ' + (S.rol === 'editor' ? 'Clips extra (opcional)' : 'Tomas y capturas') + '</a></span>' : '') +
       (g.anuncio ? '<span class="anun" title="Con este nombre se guarda el archivo del video y se sube el anuncio a Meta (naming de CIMA)">Nombre del anuncio <code id="anun">' + esc(g.anuncio) + '</code> <button class="lnk" id="copanun" type="button">copiar</button>' + (estadoDe('gui-' + g.codigo) === 'aprobado' ? '' : ' <em>provisorio hasta aprobarlo</em>') + '</span>' : '') +
       '</div>' + contexto(g) + '<div class="tl" id="tl"></div>';
   }
