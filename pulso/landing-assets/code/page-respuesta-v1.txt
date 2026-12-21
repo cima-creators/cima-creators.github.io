@@ -1,0 +1,43 @@
+{% layout none %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pulso · ¡Gracias!</title>
+<style>
+@font-face{font-family:Century;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Halyard;src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--esp:#35261B;--lat:#E3CBB0;--cob:#B4633A;--hon:#795138;--cre:#F8F4EE}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--cre);color:var(--esp);font:17px/1.55 Halyard,"Helvetica Neue",Arial,sans-serif;text-align:center}
+header{background:var(--esp);padding:20px 0}
+header img{display:block;width:96px;height:auto;margin:0 auto}
+main{max-width:520px;margin:0 auto;padding:34px 20px 48px}
+h1{font-family:Century,Georgia,serif;font-weight:400;font-size:clamp(40px,11vw,56px);line-height:1.04;margin:0 0 12px}
+p{font-size:19px;margin:0 0 28px;color:var(--hon)}
+.foto{display:block;width:min(340px,82%);aspect-ratio:848/1100;object-fit:cover;object-position:50% 30%;margin:0 auto 34px;border-radius:22px;box-shadow:0 18px 44px rgba(53,38,27,.18)}
+.tienda{display:inline-block;color:var(--esp);text-decoration:none;border:1px solid rgba(53,38,27,.35);padding:11px 22px;border-radius:999px;font-size:15px;min-height:44px}
+.tienda:focus-visible{outline:3px solid var(--cob);outline-offset:3px}
+</style>
+{{ content_for_header }}
+<link rel="icon" type="image/png" sizes="48x48" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-512.png">
+</head>
+<body>
+<header><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-crema.png?width=400" alt="Pulso" width="96" height="40"></header>
+<main>
+  <h1>¡Listo!</h1>
+  <p>Ya registramos tu respuesta. Gracias.</p>
+  <img class="foto" src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-respuesta-pi25.jpg?width=900" alt="Una clienta sonriendo con su paquete de Pulso" width="340" height="441">
+  <a class="tienda" id="irTienda" href="/pages/pulso">Ir a la tienda</a>
+</main>
+<script>
+// Las encuestas de los mails llegan con utm_* y respuesta=…; Klaviyo registra el voto por el clic.
+// Acá no se guarda nada: solo se pasan las utm al botón de la tienda para no perder de dónde vino.
+(function(){try{var q=new URLSearchParams(location.search),o=new URLSearchParams();
+q.forEach(function(v,k){if(/^utm_/.test(k))o.set(k,v);});
+var s=o.toString(); if(s) document.getElementById('irTienda').href='/pages/pulso?'+s;}catch(e){}})();
+</script>
+</body>
+</html>
