@@ -731,7 +731,12 @@ function sumarHoy(base, hoy) {
 }
 // 20/12: anuncio subido a Meta con otro nombre (código de guion, copy_…) → se muestra con el naming correcto (tags.nmNombre,
 // lo pone CIMA en radar_ia.nombre_mano) y el nombre de Meta queda en nombreMeta («En Meta se llama»).
-function conNombre(d) { for (const f of d?.filas || []) if (f.tags?.nmNombre && f.nombre !== f.tags.nmNombre) { f.nombreMeta = f.nombre; f.nombre = f.tags.nmNombre; } return d; }
+// 21/12 (Altiér, G206): el duplicado que Meta nombra «… - Copia 2» es el mismo anuncio: se le saca la coletilla para que el naming se lea.
+const NM_COPIA = /(\s*-\s*(copia|copy)(\s*\d+)?|\s*\(\d+\))+\s*$/i;
+function conNombre(d) { for (const f of d?.filas || []) {
+  if (f.tags?.nmNombre && f.nombre !== f.tags.nmNombre) { f.nombreMeta = f.nombre; f.nombre = f.tags.nmNombre; }
+  else if (NM_COPIA.test(f.nombre || "") && /_G\d{2,4}(_v\d+)?$/i.test(f.nombre.replace(NM_COPIA, ""))) { f.nombreMeta = f.nombre; f.nombre = f.nombre.replace(NM_COPIA, ""); } }
+  return d; }
 async function bajar(p) {
   if (!String(p).startsWith("last_")) return conNombre(await api("datos", { preset: p }));
   const [b, h] = await Promise.all([api("datos", { preset: p }).then(conNombre), est.cache.today ? Promise.resolve(est.cache.today) : api("datos", { preset: "today" }).then(conNombre).catch(() => null)]);
