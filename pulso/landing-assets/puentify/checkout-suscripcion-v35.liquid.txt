@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ page_title }}</title>
+    {{ content_for_header }}
+    <style>body { margin: 0; }</style>
+  <link rel="icon" type="image/png" sizes="48x48" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-512.png"><link rel="apple-touch-icon" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-180.png">
+</head>
+  <body>
+    {{ content_for_layout }}
+    <script>window.PULSO_ML={{ shop.metafields.pulso.ml_url.value | json }};</script>
+    <script src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-checkout-v33.js" defer></script>
+  </body>
+</html>
