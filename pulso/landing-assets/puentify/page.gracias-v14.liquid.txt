@@ -1,0 +1,231 @@
+{% layout none %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page.title }} · Pulso</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2" as="font" type="font/woff2" crossorigin>
+<style>html,body{margin:0;max-width:100%;overflow-x:hidden;background:#fffdfa}.pg-top{display:flex;justify-content:center;padding:18px 20px;background:#fffdfa;border-bottom:1px solid #e8dbc6}.pg-top img{height:27px;width:auto;display:block}.pg-foot{text-align:center;padding:28px 20px;color:#795138;font:300 13px "Halyard Display",Arial,sans-serif;background:#fffdfa}</style>
+{{ content_for_header }}
+<link rel="icon" type="image/png" sizes="48x48" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-512.png"><link rel="apple-touch-icon" href="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-favicon-180.png">
+</head>
+<body>
+{% raw %}
+<header class="pg-top"><a href="/pages/pulso" aria-label="Pulso"><img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-logo-pulso-espresso.png?width=300" width="48" height="27" alt="pulso"></a></header>
+<style>
+@font-face{font-family:"Century Old Style";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-century.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Halyard Display";src:url(https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-fonts-halyard-light.woff2) format("woff2");font-weight:300;font-display:swap}
+.pg{--tinta:#35261b;--cobre:#b4633a;--crema:#f8f4ee;--blanco:#fffdfa;--linea:#e8dbc6;--latte:#e3cbb0;--muted:#795138;background:var(--blanco);color:var(--tinta);font-family:"Halyard Display",Arial,sans-serif;font-weight:300;font-size:16px;line-height:1.55;overflow-x:hidden}
+.pg *{box-sizing:border-box}
+.pg h1,.pg h2,.pg h3{font-family:"Century Old Style",Georgia,serif;font-weight:400;color:var(--tinta);margin:0;letter-spacing:-.01em}
+.pg p{margin:0}
+.pg a{text-decoration:none!important}
+.pg-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.pg-chip{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobre);font-weight:300}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--tinta);color:#fff!important;font-family:inherit;font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:17px 30px;border-radius:40px;min-height:54px}
+.pg-btn:hover{background:#4a3627}
+.pg-hero{background:var(--crema)}
+.pg-hero .pg-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:56px}
+.pg-hero h1{font-size:54px;line-height:1.04;margin:14px 0 16px}
+.pg-hero h1 em{font-style:normal;color:var(--cobre)}
+.pg-hero p.pg-lead{font-size:18px;color:var(--muted);max-width:30em;margin-bottom:26px}
+.pg-hero figure{margin:0;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:var(--latte)}
+.pg-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-sec{padding:72px 0}
+.pg-sec h2{font-size:40px;line-height:1.1;margin:10px 0 14px}
+.pg-sub{color:var(--muted);font-size:17px;max-width:36em}
+.pg-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;list-style:none;padding:0}
+.pg-steps li{background:var(--crema);border:1px solid var(--linea);border-radius:20px;padding:26px 24px}
+.pg-num{font-family:"Century Old Style",Georgia,serif;font-size:34px;color:var(--cobre);line-height:1;display:block;margin-bottom:12px}
+.pg-steps h3{font-size:22px;margin-bottom:8px}
+.pg-steps p{color:var(--muted);font-size:15.5px}
+.pg-use{background:var(--tinta);color:var(--crema)}
+.pg-use h2,.pg-use h3{color:var(--crema)}
+.pg-use .pg-chip{color:var(--latte)}
+.pg-use .pg-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.pg-use figure{margin:0;border-radius:22px;overflow:hidden;background:var(--crema)}
+.pg-use img{width:100%;height:auto;display:block}
+.pg-tips{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.pg-tips li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:16px;color:#eadfd2}
+.pg-tips b{font-weight:300;color:var(--latte);font-family:"Century Old Style",Georgia,serif;font-size:22px;line-height:1}
+.pg-revs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px;list-style:none;padding:0}
+.pg-revs li{background:var(--crema);border:1px solid var(--linea);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.pg-revs img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 70%;display:block;background:var(--latte)}
+.pg-revs div{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pg-stars{color:var(--cobre);letter-spacing:2px;font-size:14px}
+.pg-revs q{font-size:15.5px;quotes:"“" "”"}
+.pg-revs span{margin-top:auto;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.pg-steps4{grid-template-columns:repeat(4,1fr)}.pg-steps4 .pg-num{font-size:22px}.pg-gar{margin-top:22px;padding:16px 20px;border:1px solid var(--linea);border-radius:16px;background:var(--crema);font-size:16px}.pg-gar b{font-weight:700}
+.pg-portal{background:var(--crema);border-top:1px solid var(--linea)}
+.pg-portal .pg-wrap{text-align:center;max-width:720px}
+.pg-portal p.pg-sub{margin:0 auto 26px}
+.pg-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 30px;padding:0;list-style:none}
+.pg-acts li{border:1px solid var(--linea);background:var(--blanco);border-radius:40px;padding:9px 16px;font-size:14px}
+@media (max-width:899px){
+.pg-hero .pg-wrap,.pg-use .pg-wrap{grid-template-columns:1fr;gap:28px;padding-top:36px;padding-bottom:40px}
+.pg-hero h1{font-size:40px}
+.pg-hero figure{aspect-ratio:1/1}
+.pg-sec{padding:52px 0}
+.pg-sec h2{font-size:32px}
+.pg-steps,.pg-steps4{grid-template-columns:1fr}
+.pg-revs{grid-template-columns:1fr 1fr}
+.pg-btn{width:100%}
+}
+@media (max-width:479px){.pg-revs{grid-template-columns:1fr}}
+.pg-fechas{margin:18px 0 22px;padding:14px 18px;border:1px solid var(--linea);border-radius:16px;background:var(--crema);font-size:15px;line-height:1.55}.pg-fechas b{font-weight:700}
+.pg-seg{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}.pg-seg li{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border:1px solid var(--linea);border-radius:16px;background:var(--crema)}.pg-seg span{font-size:22px;line-height:1}.pg-seg b{font-weight:700;font-size:17px}.pg-seg p{margin:4px 0 0;font-size:15px;line-height:1.45}.pg-seg a{color:inherit}@media (max-width:699px){.pg-seg{grid-template-columns:1fr}}
+.pg-kit{margin:6px 0 18px}.pg-kitt{margin:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#b4633a}
+.pg-kitl{list-style:none;margin:14px auto 0;padding:0;display:flex;flex-wrap:nowrap;justify-content:center;gap:12px}
+.pg-kitl li{display:flex;flex-direction:column;align-items:center;flex:0 0 118px;width:118px;height:auto;background:var(--crema);border:1px solid var(--linea);border-radius:16px;padding:8px 8px 10px;text-align:center;line-height:1.25}
+.pg-kitl img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:10px;background:#fffdfa}
+.pg-kitl b{display:block;font-size:13px;margin-top:6px;line-height:1.2}.pg-kitl small{display:block;font-size:11px;line-height:1.2;color:#b4633a;margin-top:2px}
+@media (max-width:760px){.pg-kitl{flex-wrap:wrap;gap:8px}.pg-kitl li{flex:0 0 calc(33.3% - 6px);width:calc(33.3% - 6px);padding:6px 6px 8px}.pg-kitl b{font-size:12px}}
+.pg-q{background:var(--crema);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}.pg-q .pg-wrap{display:block;text-align:center}
+.pg-qops{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 0;padding:0;list-style:none}.pg-qops button{font:inherit;font-size:15px;border:1px solid var(--linea);background:var(--blanco);color:var(--tinta);border-radius:40px;padding:11px 18px;cursor:pointer;min-height:44px}.pg-qops button:hover{border-color:#b4633a}.pg-qok{margin-top:16px;font-size:16px}
+/* v6: corta (Nacho 17/12: «alta paja bajar tanto») */
+.pg-hero figure{display:none}
+.pg-hero .pg-wrap{grid-template-columns:1fr!important;max-width:760px;text-align:center;padding-top:34px!important;padding-bottom:10px!important}
+.pg-hero h1{font-size:44px!important;margin:10px 0 12px}
+.pg-hero .pg-lead{margin:0 auto 12px;font-size:17px}
+.pg-hero .pg-fechas{margin:0 auto;display:inline-block;font-size:14px;padding:10px 16px}
+.pg-sec{padding:26px 0!important}
+.pg-sec .pg-chip{display:none}
+.pg-sec h2{font-size:26px!important;margin:0 0 6px}
+.pg-sub{margin:0 0 14px!important;font-size:15px}
+.pg-steps4{gap:10px!important}
+.pg-steps4 li{padding:14px 16px!important}
+.pg-steps4 .pg-num{font-size:15px!important}
+.pg-steps4 h3{font-size:16px!important;margin:4px 0 2px!important}
+.pg-steps4 p{font-size:13px!important;margin:0!important}
+.pg-seg{margin-top:12px!important;gap:10px!important}.pg-seg li{padding:12px 16px!important}.pg-seg b{font-size:15px!important}.pg-seg p{font-size:13px!important}
+.pg-q h2{font-size:20px!important}.pg-qops{margin-top:10px!important;gap:8px!important}.pg-qops button{padding:8px 14px!important;font-size:14px!important;min-height:40px}
+@media (max-width:899px){.pg-hero h1{font-size:32px!important}.pg-steps4{grid-template-columns:1fr 1fr!important}}
+</style>
+<div class="pg">
+  <!-- 1. CONFIRMACIÓN -->
+  <section class="pg-hero">
+    <div class="pg-wrap">
+      <div>
+        <span class="pg-chip">Bienvenido al Club</span>
+        <h1>¡Felicitaciones! <em>Ya sos parte del Club Pulso.</em></h1>
+        <div class="pg-kit"><p class="pg-kitt">En los próximos días vas a recibir</p><ul class="pg-kitl" id="pgKitL"></ul></div>
+        <p class="pg-lead">Hiciste algo muy bueno por vos. Tu primera caja llega entre <span id="pgEntrega">los próximos 3 y 6 días hábiles</span>, a domicilio por Andreani.<script>(function(){ function pulsoEntrega(){ /* 18/12: fecha que se calcula sola: 3 a 6 días hábiles desde hoy, nunca antes del 25/12 (llegada del café) */
+    var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    function hab(d,n){ d=new Date(d.getFullYear(),d.getMonth(),d.getDate()); while(n>0){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w&&w<6) n--; } return d; }
+    var hoy=new Date(), a=hab(hoy,3), piso=new Date(2026,11,25), pre=false; if(a<piso){ a=piso; pre=true; }
+    var b=hab(a,3);
+    var t=a.getMonth()===b.getMonth()?('el '+a.getDate()+' y el '+b.getDate()+' de '+M[b.getMonth()]):('el '+a.getDate()+' de '+M[a.getMonth()]+' y el '+b.getDate()+' de '+M[b.getMonth()]);
+    return {texto:t, preventa:pre};
+  } var s=document.getElementById("pgEntrega"); if(s) s.textContent=pulsoEntrega().texto; })();</script></p>
+        <p class="pg-fechas">📩 En unos minutos te llega un mail con <b>los próximos pasos</b>. Si no lo ves, revisá promociones o spam.</p>
+        <p class="pg-fechas">¿Alguna duda? Escribinos a <a href="mailto:hola@drinkpulso.com.ar" style="color:#B4633A">hola@drinkpulso.com.ar</a>.</p>
+      </div>
+      <figure>
+        <img src="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gen-jarro-club-chica.jpg?width=768" srcset="https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gen-jarro-club-chica.jpg?width=400 400w, https://cdn.shopify.com/s/files/1/0888/1143/8330/files/pulso-img-gen-jarro-club-chica.jpg?width=768 768w" sizes="(max-width:899px) 100vw, 520px" width="768" height="1376" alt="Taza del Pulso Coffee Club" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. QUÉ ESPERAR (línea de tiempo fija) + GARANTÍA -->
+  <section class="pg-sec">
+    <div class="pg-wrap">
+      <span class="pg-chip">Qué esperar</span>
+      <h2>Qué vas a sentir y cuándo.</h2>
+      <p class="pg-sub">Todos los días, en lugar de tu primer café de la mañana.</p>
+      <ol class="pg-steps pg-steps4">
+        <li><span class="pg-num">Día 1</span><h3>Energía pareja</h3><p>Sin el pico ni el temblor del café de siempre.</p></li>
+        <li><span class="pg-num">Semana 1-2</span><h3>Chau bajón de las 3</h3><p>La tarde rinde sin la caída de media tarde.</p></li>
+        <li><span class="pg-num">Semana 4</span><h3>Lo que más se nota</h3><p>Panza más liviana y foco más largo.</p></li>
+        <li><span class="pg-num">Día 90</span><h3>Tu nueva base</h3><p>Tomarlo todos los días se vuelve tu ritual.</p></li>
+      </ol>
+      <ul class="pg-seg">
+        <li><span aria-hidden="true">🛡️</span><div><b>Garantía de 30 días</b><p>¿No te convenció? Te devolvemos toda la plata, sin preguntas.</p></div></li>
+        <li><span aria-hidden="true">↺</span><div><b>Cancelás con un clic</b><p>Cuando quieras, desde <a href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com">Mis Suscripciones</a>. Sin permanencia y sin costo.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 1a. QUÉ QUERÉS QUE CAMBIE PRIMERO (24/12 Nacho: los mails del Club van por ángulo; guarda 'Dolor popup' en Klaviyo, la misma propiedad del pop-up) -->
+  <section class="pg-sec pg-q" id="pgD">
+    <div class="pg-wrap">
+      <h2>¿Qué querés que cambie primero?</h2>
+      <ul class="pg-qops">
+        <li><button type="button" data-d="energia">Más energía</button></li>
+        <li><button type="button" data-d="panza">Panza más liviana</button></li>
+        <li><button type="button" data-d="peso">Bajar de peso</button></li>
+        <li><button type="button" data-d="calma">Menos estrés</button></li>
+      </ul>
+      <p class="pg-qok" id="pgDok" hidden>¡Listo! Te vamos a mandar tips para eso.</p>
+    </div>
+  </section>
+
+  <!-- 1b. CÓMO NOS CONOCISTE (como Grüns) -->
+  <section class="pg-sec pg-q" id="pgQ">
+    <div class="pg-wrap">
+      <h2>Una pregunta rápida: ¿cómo nos conociste?</h2>
+      <ul class="pg-qops">
+        <li><button type="button" data-f="instagram">Instagram</button></li>
+        <li><button type="button" data-f="tiktok">TikTok</button></li>
+        <li><button type="button" data-f="facebook">Facebook</button></li>
+        <li><button type="button" data-f="amigo">Un amigo o familiar</button></li>
+        <li><button type="button" data-f="youtube">YouTube</button></li>
+        <li><button type="button" data-f="google">Google</button></li>
+        <li><button type="button" data-f="otro">Otro</button></li>
+      </ul>
+      <p class="pg-qok" id="pgQok" hidden>¡Gracias! Nos ayuda un montón.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer class="pg-foot">© 2026 Pulso — hecho en Argentina. · <a href="https://puentify.app/portal?shop=vgqjyb-13.myshopify.com" style="color:inherit">Mis Suscripciones</a></footer>
+<script>
+(function(){
+  var d=new Date(Date.now()+28*864e5), m=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var e=document.getElementById('pgProx'); if(e) e.textContent=d.getDate()+' de '+m[d.getMonth()];
+  var q=document.getElementById('pgQ'), ok=document.getElementById('pgQok'), ya=null;
+  try{ ya=localStorage.getItem('pulso_conocio'); }catch(x){}
+  if(!q) return; if(ya){ q.hidden=true; return; }
+  q.addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-f]'); if(!b) return;
+    var f=b.getAttribute('data-f'), mail=null;
+    try{ localStorage.setItem('pulso_conocio',f); mail=localStorage.getItem('pulso_email'); }catch(x){}
+    q.querySelector('.pg-qops').hidden=true; ok.hidden=false;
+    try{ if(window.fbq) fbq('trackCustom','ComoNosConocio',{fuente:f}); }catch(x){}
+    if(mail){ try{ fetch('https://a.klaviyo.com/client/events/?company_id=SdHvUF',{method:'POST',headers:{'Content-Type':'application/vnd.api+json','revision':'2024-10-15'},body:JSON.stringify({data:{type:'event',attributes:{properties:{fuente:f},metric:{data:{type:'metric',attributes:{name:'Cómo nos conoció'}}},profile:{data:{type:'profile',attributes:{email:mail,properties:{como_nos_conocio:f}}}}}}})}); }catch(x){} }
+  });
+})();
+</script>
+<script>
+(function(){
+  var q=document.getElementById('pgD'), ok=document.getElementById('pgDok'), ya=null;
+  try{ ya=localStorage.getItem('pulso_dolor_club'); }catch(x){}
+  if(!q) return; if(ya){ q.hidden=true; return; }
+  q.addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-d]'); if(!b) return;
+    var d=b.getAttribute('data-d'), mail=null;
+    try{ localStorage.setItem('pulso_dolor_club',d); localStorage.setItem('pulso_dolor',d); mail=localStorage.getItem('pulso_email')||localStorage.getItem('pulso_mail'); }catch(x){}
+    q.querySelector('.pg-qops').hidden=true; ok.hidden=false;
+    try{ if(window.fbq) fbq('trackCustom','QueQuiereCambiar',{dolor:d}); }catch(x){}
+    if(mail){ try{ fetch('https://a.klaviyo.com/client/events/?company_id=SdHvUF',{method:'POST',headers:{'Content-Type':'application/vnd.api+json','revision':'2024-10-15'},body:JSON.stringify({data:{type:'event',attributes:{properties:{dolor:d},metric:{data:{type:'metric',attributes:{name:'Qué quiere cambiar'}}},profile:{data:{type:'profile',attributes:{email:mail,properties:{'Dolor popup':d,'Dolor gracias':d}}}}}}}),keepalive:true}); }catch(x){} }
+  });
+})();
+</script>
+<script>
+(function(){
+  var F='https://cdn.shopify.com/s/files/1/0888/1143/8330/files/', v=null; try{ v=localStorage.getItem('pulso_variant'); }catch(x){}
+  var K={'68884389265658':1,'68884389298426':1,'68884389331194':2,'68884389363962':2,'68884389396730':2,'68884389429498':3,'68884389462266':3,'68884389495034':3,'68884389527802':4,'68884389560570':4,'68884389593338':4}[v]||0;
+  var T={1:15,2:30,3:60,4:90}, FOTO={1:'pulso-img-pack-oficial-sel-lb.webp',2:'pulso-img-pack-oficial-sel-lb.webp',3:'pulso-img-pack-oficial-x2-lb.webp',4:'pulso-img-pack-oficial-x3-lb.webp'};
+  var it=[[F+(FOTO[K]||FOTO[2]),'Tu café Pulso',K?T[K]+' tazas':'']];
+  if(K>=2){ it.push([F+'pulso-img-regalos-web-taza-pulso.webp','Taza del Club','de regalo']); it.push([F+'pulso-img-regalos-web-caja-club.webp?v=2','Caja del Club','de regalo']); }
+  if(K>=3){ it.push([F+'pulso-img-regalos-web-tote.webp?v=2','Tote bag','de regalo']); it.push([F+'pulso-img-regalos-web-stickers.webp','Stickers','de regalo']); }
+  if(K>=4){ it.push([F+'pulso-img-regalos-web-taza-pulso.webp','2ª taza del Club','de regalo']); }
+  var ul=document.getElementById('pgKitL'); if(!ul) return;
+  ul.innerHTML=it.map(function(i){return '<li><img src="'+i[0]+'" alt="" loading="lazy"><b>'+i[1]+'</b>'+(i[2]?'<small>'+i[2]+'</small>':'')+'</li>';}).join('');
+})();
+</script>
+</body>
+</html>
+{% endraw %}
