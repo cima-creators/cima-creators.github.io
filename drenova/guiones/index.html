@@ -848,8 +848,8 @@ function leerCola(F, fs, col){   // 16/12: orden de la cola de la app y `ventana
   F.getDoc(F.doc(fs, col, 'main')).then(d => {
     let x = {}; try { x = JSON.parse(d.data().data); } catch (e) { return; }
     const ven = parseInt(x.ventana) || 0; if (!ven) return;
-    const c = {}; (x.guiones || []).forEach((g, i) => { const k = String(g.code || '').trim().toUpperCase(); if (k && !(k in c)) c[k] = i; });
-    S.cola = c; S.ventana = ven;
+    const c = {}, it = {}; (x.guiones || []).forEach((g, i) => { const k = String(g.code || '').trim().toUpperCase(); if (k && !(k in c)) c[k] = i; if (k && g.iter) it[k] = 1; });
+    S.cola = c; S.colaIter = it; S.ventana = ven;
     if (S.cargado && S.tab === 'guiones') { pintarLista(); pintarMain(); if (typeof pintarNav === 'function') pintarNav(); }
   }).catch(() => {});
 }
@@ -1033,11 +1033,15 @@ const iterPend = () => (S.cli && S.rol === 'creadora') ? S.GU.filter(g => g.iter
 // 16/12 Nacho: «que vean de a 8 guiones desbloqueados. No de a 5, porque a veces graban 5 y capaz que no lo suben y quieren grabar más».
 // Con candado, la cola de la app (<marca>/main) trae `ventana` (8): abiertos los 8 primeros que le faltan subir, en el MISMO orden que
 // la app (leerCola); el resto con 🔒. Sin ventana (Lagos, Uniderma) o si la cola no carga: la regla del 13/12.
+// 24/12 Nacho («Sí, pedíselo»): las réplicas de ganadores (🏆) van abiertas APARTE y los 8 se cuentan después, igual que la app.
+// Antes las réplicas ocupaban los 8 y a Anita y Cindy (Altiér) se les trabaron los guiones que ya tenían abiertos.
 const libres = () => {
   if (!S.ventana || !S.cola || !(S.cli && S.rol === 'creadora')) return null;
   const pos = g => { const p = S.cola[String(g.codigo).toUpperCase()]; return p === undefined ? 1e9 : p; };
-  return S.GU.filter(g => !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado')
-    .sort((a, b) => pos(a) - pos(b) || String(a.codigo).localeCompare(String(b.codigo), 'es', {numeric: true})).slice(0, S.ventana);
+  const esIt = g => !!(g.iter || (S.colaIter || {})[String(g.codigo).toUpperCase()]);
+  const pend = S.GU.filter(g => !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado')
+    .sort((a, b) => pos(a) - pos(b) || String(a.codigo).localeCompare(String(b.codigo), 'es', {numeric: true}));
+  return pend.filter(esIt).concat(pend.filter(g => !esIt(g)).slice(0, S.ventana));
 };
 const bloqueado = g => { if (!g) return false; const L = libres(); if (L) return !g.sub && estadoVista('gui-' + g.codigo) === 'aprobado' && !L.includes(g); return !g.iter && iterPend().length > 0; };
 function pintarMain(){
