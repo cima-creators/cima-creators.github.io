@@ -670,6 +670,7 @@ em.env{font-size:10.5px;padding:1px 6px;border-radius:99px;margin-left:4px;white
       <button class="tab" id="t-guiones" role="tab" aria-selected="false">Guiones <b id="n-guiones">0</b></button>
       <button class="tab" id="t-prod" role="tab" aria-selected="false" hidden>Del equipo <b id="n-prod">0</b></button>
       <button class="tab" id="t-founder" role="tab" aria-selected="false" hidden>Founder <b id="n-founder">0</b></button>
+      <button class="tab" id="t-medico" role="tab" aria-selected="false" hidden>Médico <b id="n-medico">0</b></button>
     </div>
     <div class="top-r">
       <button class="btn" id="kitb" hidden>📦 Kit de marca</button>
@@ -721,8 +722,9 @@ const colorBloque = (nombre, lista) => { const i = lista.indexOf(nombre); return
 const esRevisor = () => !S.cli || S.rol === 'equipo';
 // «Del equipo»: guiones que una creadora NO puede grabar y editar sola (mezcla de creadoras, IA, fundadora) van en su propia pestaña (Nacho, 11/11)
 const FOUNDER = g => !!g && (/^Fundador/i.test(g.quien || '') || ((S.paquete && S.paquete.founder) || []).includes(g.quien));   // 18/11 Nacho: «separame los de founder… no quiero verlos ahí a menos que yo los clickee»
-const NOSOLA = g => !FOUNDER(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).some(p => g && (p === g.quien || (p.endsWith('*') && String(g.quien || '').startsWith(p.slice(0, -1))))));   // 18/12 Pulso: «Avatar*» = todos los avatares → pestaña Editor IA   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
-const subDe = g => FOUNDER(g) ? 'founder' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
+const MEDICO = g => !!g && !FOUNDER(g) && (/^(M[ée]dic[oa]|Doctor|Dra?\b)/i.test(g.quien || '') || ((S.paquete && S.paquete.medico) || []).includes(g.quien));   // 26/12 Nacho: «el 1157 hay que separarlo para médico, ponelo al lado de founder, vamos a hacer varios para médicos»
+const NOSOLA = g => !FOUNDER(g) && !MEDICO(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).some(p => g && (p === g.quien || (p.endsWith('*') && String(g.quien || '').startsWith(p.slice(0, -1))))));   // 18/12 Pulso: «Avatar*» = todos los avatares → pestaña Editor IA   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
+const subDe = g => FOUNDER(g) ? 'founder' : MEDICO(g) ? 'medico' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
 const GUsub = () => S.GU.filter(g => subDe(g) === (S.sub || 'solas'));
 const esMarca = () => S.cli && S.rol === 'marca';
 const soloAprobados = () => S.cli && S.rol !== 'equipo';
@@ -901,8 +903,8 @@ function render(){
   const enG = S.tab === 'guiones';
   const solas = (S.sub || 'solas') === 'solas';
   $('#t-guiones').classList.toggle('on', enG && solas); $('#t-guiones').setAttribute('aria-selected', enG && solas);
-  { const TB = (S.paquete && S.paquete.tabs) || {}; [['guiones', 'solas'], ['prod', 'prod'], ['founder', 'founder']].forEach(([id, k]) => { const e = $('#t-' + id); if (TB[k] && e && e.firstChild) e.firstChild.textContent = TB[k] + ' '; }); }   // 29/11 Puentify: nombres de pestaña por marca (clientes.json → tabs)
-  ['prod', 'founder'].forEach(k => { const n = S.GU.filter(g => subDe(g) === k).length, b = $('#t-' + k);
+  { const TB = (S.paquete && S.paquete.tabs) || {}; [['guiones', 'solas'], ['prod', 'prod'], ['founder', 'founder'], ['medico', 'medico']].forEach(([id, k]) => { const e = $('#t-' + id); if (TB[k] && e && e.firstChild) e.firstChild.textContent = TB[k] + ' '; }); }   // 29/11 Puentify: nombres de pestaña por marca (clientes.json → tabs)
+  ['prod', 'founder', 'medico'].forEach(k => { const n = S.GU.filter(g => subDe(g) === k).length, b = $('#t-' + k);
     b.hidden = !n; b.classList.toggle('on', enG && S.sub === k); b.setAttribute('aria-selected', enG && S.sub === k); $('#n-' + k).textContent = n; });
   $('#n-formatos').textContent = S.F.length; $('#n-guiones').textContent = S.GU.filter(g => subDe(g) === 'solas').length;
   if (S.rol === 'editor') $('#t-guiones').hidden = true;   // el editor solo tiene guiones de Editor IA
@@ -1561,6 +1563,7 @@ const irSub = k => { S.sub = k; const g = S.GU.find(x => x.codigo === S.gui); ir
 $('#t-guiones').onclick = () => irSub('solas');
 $('#t-prod').onclick = () => irSub('prod');
 $('#t-founder').onclick = () => irSub('founder');
+$('#t-medico').onclick = () => irSub('medico');
 $('#q').oninput = e => { S.q = e.target.value; pintarLista(); if (S.tab === 'ganadores') pintarGanadores(); else pintarNav(); };
 $('#menu').onclick = () => $('#app').classList.toggle('nav-open');
 $('#veil').onclick = () => $('#app').classList.remove('nav-open');
