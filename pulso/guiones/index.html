@@ -1021,7 +1021,8 @@ function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en 
   const cre = S.cli && S.rol === 'creadora';   // a la creadora: sin VOC y solo el número, para buscarlo fácil en la app (Nacho, 11/11)
   if (g.ficha) {   // editor con IA: una sola indicación por tema (fichas-editor/<marca>.json)
     const f = g.ficha;
-    return '<div class="mas-b suelto ng"><dl>' + fila('👤 Para quién', f.para, 'avt') + fila('🎬 Estilo', f.estilo) + fila('🧍 Aparece', f.aparece) + fila('🎙 Habla', f.habla) + fila('📍 Lugar', f.lugar) + fila('💬 Subtítulos', f.subs) + '</dl></div>';
+    // 27/12 Agus: «no tienen las especificaciones de avatar»: el avatar con su nombre, y el ángulo y el mecanismo en palabras
+    return '<div class="mas-b suelto ng"><dl>' + fila('🎭 Avatar', f.para, 'avt') + fila('🧍 Cómo se ve', f.aparece) + fila('🎯 Ángulo', f.angulo_txt) + fila('⚙️ Mecanismo', f.mecanismo_txt) + fila('🎬 Estilo', f.estilo) + fila('🎙 Habla', f.habla) + fila('📍 Lugar', f.lugar) + fila('💬 Subtítulos', f.subs) + (f.audio ? fila('📌 Audio', f.audio, 'avt') : '') + '</dl></div>';
   }
   let [donde, ropa] = lugarYRopa(g.lugar);
   if (g.fmt === 'F05') ropa = 'Dos outfits distintos, uno por personaje' + (ropa ? ': ' + ropa.replace(/^dos (outfits|looks)( distintos)?\s*:?\s*/i, '') : '');   // actuación: la misma persona hace de dos (Nacho, 12/11)
