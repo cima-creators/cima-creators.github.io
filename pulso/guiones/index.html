@@ -992,8 +992,8 @@ function pantalla(t, dice){   // lo que se LEE en pantalla (corrección 38): el 
   return {titulo: tit.join(' · ').replace(/[\s·.;,]+$/, ''), comentario: com.join(' · ')};
 }
 function fotoDe(filma){   // la frase de «qué se filma» que dice de qué es la foto o la captura («Cambia la foto: el reloj…»)
-  const f = String(filma || '').split(/(?<=[.;])\s+/).find(x => /\b(fotos?|capturas?|screenshot|recortes?)\b(\s+[^\s.;:]+){0,2}?\s*(:|\bdel?\b(?!\s+(arriba|abajo|costado|la esquina))|\bcon\b)/i.test(x));   // «la foto de arriba» o «sigue señalando la foto» no dicen de qué es
-  return f ? f.replace(/[\s;.]+$/, '') : '';
+  const f = String(filma || '').split(/(?<=[.;])\s+/).filter(x => /\bfotos? en pantalla, una por[^:;.]{0,50}:/i.test(x) || /\b(fotos?|capturas?|screenshot|recortes?)\b(\s+[^\s.;:]+){0,2}?\s*(:|\bdel?\b(?!\s+(arriba|abajo|costado|la esquina))|\bcon\b)/i.test(x));   // «la foto de arriba» o «sigue señalando la foto» no dicen de qué es
+  return f.map(x => x.replace(/[\s;.]+$/, '').replace(/^fotos? en pantalla:\s*/i, '')).join(' · ');   // 28/12: TODAS las fotos y capturas de la fila (antes solo la primera): sin carpetas (corrección 86) la nota es lo único que ve la creadora
 }
 function tomaDe(filma){   // la toma que no es la creadora hablando a cámara (escena, inserto, animación, imagen): Nacho, 12/11 «¿por qué no especificás qué tomas poner?»
   return String(filma || '').split(/(?<=[.;])\s+/).filter(x => /^\s*(escena|inserto|toma\b|corte a\b|plano detalle|primer plano de|animaci[óo]n|gr[áa]fico|esquema|pantalla partida|b-?roll)/i.test(x) || /\binserto\b/i.test(x)).map(x => x.replace(/[\s;.]+$/, '')).join(' · ');
