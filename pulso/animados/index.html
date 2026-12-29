@@ -166,7 +166,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
   <header>
     <div>
       <h1><span class="logo">pulso</span> · animados que escalan</h1>
-      <p class="sub">Anuncios animados que siguen prendidos (la mitad de café, bebidas funcionales y suplementos); todos los días se suman 30 nuevos. Tocá <b>La quiero</b>: confirmás los ángulos (vienen los 4: Deshinchazón, Foco, Energía y Estrés = 4 videos, ~USD 18) y se producen solos, <b>hasta 12 videos por día</b> (lo demás queda en fila para mañana) y aparece en <b>Producidos</b>. Tocá <b>No</b> en los que no.</p>
+      <p class="sub">Anuncios animados que siguen prendidos (la mitad de café, bebidas funcionales y suplementos); todos los días se suman 30 nuevos. Tocá <b>La quiero</b>: confirmás los ángulos (vienen los 3: Estrés mujer de 40, Bajar de peso mujer de 40 y Bajar de peso hombre de 40+ = 3 videos, ~USD 13,50) y se producen solos, <b>hasta 12 videos por día</b> (lo demás queda en fila para mañana) y aparece en <b>Producidos</b>. Tocá <b>No</b> en los que no.</p>
     </div>
   </header>
   <div style="margin:-8px 0 16px"><a class="btn sm" id="carpetaDrive" href="https://drive.google.com/drive/folders/1d4cX1oeqTaiDiBAzGH0PeVNdNLK7Dn4-" target="_blank" rel="noopener">📁 Pulso · Bots en Drive</a></div>
@@ -217,7 +217,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 <div id="plan" role="dialog" aria-modal="true" aria-labelledby="planT"><div class="box">
   <h2 id="planT">¿Con qué ángulos lo hacemos?</h2>
   <div class="ref"><img id="planImg" alt=""><div><b id="planMarca"></b><p id="planIdea"></p></div></div>
-  <div class="ayuda" id="planAyuda">Vienen los <b>4 ángulos tildados</b>: cada uno sale como un video aparte (~USD 4,50 c/u). Destildá los que no quieras. El plan de cada uno se puede editar; el video se hace <b>exactamente</b> con eso. <b>Nada se produce hasta que confirmes.</b></div>
+  <div class="ayuda" id="planAyuda">Vienen los <b>3 ángulos tildados</b>: cada uno sale como un video aparte (~USD 4,50 c/u). Destildá los que no quieras. El plan de cada uno se puede editar; el video se hace <b>exactamente</b> con eso. <b>Nada se produce hasta que confirmes.</b></div>
   <div id="angs"></div>
   <div class="mas-angs">
     <select id="vocExtra"><option value="">+ Sumar un dolor del VOC para variar…</option></select>
@@ -267,7 +267,7 @@ async function arrancar(){
   fs = {db, doc, updateDoc, setDoc};
   onSnapshot(query(collection(db, COL), where("marca", "==", MARCA)), snap => {
     docs = snap.docs.map(d => { const x = d.data(); return {id: d.id, ...x, estado: EST_INV[x.estado] || x.estado}; })
-      .filter(d => /^\d{4}-/.test(d.fecha || ""));
+      .filter(d => /^\d{4}-/.test(d.fecha || "") && !d.apagada);   // apagada = público que ya no va (Nacho 29/12)
     pintar();
   }, err => { $("#grid").innerHTML = `<div class="vacio">No se pudo cargar (${esc(err.code)}). Recargá la página.</div>`; });
 }
@@ -434,7 +434,7 @@ function planTexto(d, a){
     ``,
     `Formato: ${f === "otro" ? "el mismo de la referencia" : FMT[f]}, con la misma estructura y el mismo ritmo que la referencia.`,
     `Estilo: el mismo de la referencia${d.estilo ? " (" + d.estilo + ")" : ""}.`,
-    `Personaje: ${a.id === "deshinchazon" || /deshinch|panza/i.test(a.nombre || "") ? "mujer de 28-45 argentina común" : "mujer u hombre de 28-45 argentino común"}, siempre el mismo en todo el video.`,
+    `Personaje: ${a.id === "peso_hombre" || /hombre/i.test(a.nombre || "") ? "hombre argentino común de 40 y pico" : "mujer argentina común de unos 40"}, siempre el mismo en todo el video.`,
     `Producto: pack OFICIAL «Café + Adaptogenos» con el león (p16-0 frente / p16-1 en manos, 22 × 15 cm) y la taza oficial. Se toma de la taza, nunca del paquete; nunca lata.`,
     ``,
     `Qué NO va: `,
@@ -476,8 +476,8 @@ function abrirPlan(id){
   $("#planIdea").textContent = "Referencia: " + (d.idea || d.hook || "");
   $("#angs").innerHTML = "";
   const angs = (d.angulos && d.angulos.length) ? d.angulos
-    : [{id: "deshinchazon", nombre: "Deshinchazón", tag: "Validado", frase: d.fraseVoc, cuantas: d.cuantasVoc, bajada: d.bajada}];
-  angs.forEach(a => bloqueAng(d, a, true));     // Nacho 27/10: los 4 ángulos tildados por defecto
+    : [{id: "estres", nombre: "Estrés", tag: "Mujer de 40", frase: d.fraseVoc, cuantas: d.cuantasVoc, bajada: d.bajada}];
+  angs.forEach(a => bloqueAng(d, a, true));     // Nacho 27/10: todos tildados por defecto (29/12: los 3 cruces vigentes)
   $("#planSi").textContent = "Confirmar y producir";
   $("#vocExtra").value = "";
   $("#plan").classList.add("on");
@@ -520,11 +520,12 @@ function cerrarPlan(){ $("#plan").classList.remove("on"); planId = null; }
 $("#planNo").onclick = cerrarPlan;
 $("#plan").addEventListener("click", e => { if (e.target.id === "plan") cerrarPlan(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && planId) cerrarPlan(); });
+const ORDEN = x => { const i = ["estres", "peso", "peso_hombre"].indexOf(x.id); return i < 0 ? 9 : i; };
 const slug = t => (t || "propio").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "propio";
 $("#planSi").onclick = async () => {
   const id = planId, d = docs.find(x => x.id === id);
   const elegidos = [...document.querySelectorAll("#angs .ang.on")].map(el => ({nombre: el.dataset.nombre, id: el.dataset.id, tipo: el.dataset.tipo, plan: el.querySelector("textarea").value.trim()}))
-    .sort((a, b) => (a.id === "deshinchazon" ? 0 : 1) - (b.id === "deshinchazon" ? 0 : 1));   // deshinchazón = el doc principal, se produce primero
+    .sort((a, b) => ORDEN(a) - ORDEN(b));   // Estrés = el doc principal, se produce primero; el hombre, último
   if (!elegidos.length) { toast("Tildá al menos una opción"); return; }
   if (elegidos.some(x => !x.plan)) { toast("Hay un plan vacío"); return; }
   const marca = {eligio: quien, eligioEn: new Date().toISOString()};
