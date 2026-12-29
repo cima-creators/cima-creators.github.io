@@ -64,6 +64,10 @@ select{border:1px solid var(--line);background:var(--card);border-radius:14px;pa
 .vid .tag.r{left:auto;right:10px}
 .vid .tag.nueva{background:var(--acc)}
 .vid .tag.hecho{background:var(--ok)}
+.item.doble{grid-column:span 2}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.par .vid{aspect-ratio:9/16;border-bottom:0}
+@media(max-width:560px){.item.doble{grid-column:auto}.par .vid .tag{font-size:10px;padding:3px 7px;top:6px;left:6px}}
 .cuerpo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .chead{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
 .av{width:36px;height:36px;border-radius:50%;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:15px;flex-shrink:0}
@@ -359,16 +363,16 @@ function tarjeta(d){
   const caja = d.estado === "producido" ? `<div class="cambio" hidden><textarea placeholder="¿Qué cambiamos? Ej: en el hook, que la taza sea la oficial y el pack quede al lado" rows="3"></textarea><div class="acciones"><button class="btn sm" data-acc="nocambio" data-id="${esc(d.id)}">Cancelar</button><button class="btn sm dark" data-acc="enviarcambio" data-id="${esc(d.id)}">Enviar cambio</button></div></div>` : "";
   const bajar = prod ? `<div class="links"><a href="${esc(d.finalSubs || d.final)}" target="_blank" rel="noopener" download>Bajar con subtítulos</a>${d.finalSubs ? ` · <a href="${esc(d.final)}" target="_blank" rel="noopener" download>sin subtítulos</a>` : ""}</div>` : "";
   const nueva = d.fecha === hoy && d.estado === "nueva";
-  return `<article class="item ${d.estado === "descartada" ? "fuera" : ""}" data-card="${esc(d.id)}">
+  return `<article class="item ${d.estado === "descartada" ? "fuera" : ""} ${prod && d.video ? "doble" : ""}" data-card="${esc(d.id)}">
     <div class="chead"><div class="av">${esc((d.marcaRef || "?").charAt(0).toUpperCase())}</div>
       <div class="who"><b>${esc(d.marcaRef)}</b><small>${esc(d.dias)} días · ${fmtN(d.marcaAds)} ads de la marca</small></div></div>
-    ${prod ? `<div class="vid final"><video src="${esc(d.finalSubs || d.final)}" preload="metadata" controls playsinline></video><span class="tag hecho">Pulso · ${esc(d.codigo || "")}</span></div>` : `<div class="vid">
+    ${prod ? `<div class="${d.video ? "par" : ""}"><div class="vid final"><video src="${esc(d.finalSubs || d.final)}" preload="metadata" controls playsinline></video><span class="tag hecho">El nuestro</span></div>${d.video ? `<div class="vid"><video src="${esc(d.video)}" poster="${esc(d.thumb || "")}" preload="metadata" controls playsinline></video><span class="tag">Original · ${esc(d.marcaRef)}</span></div>` : ""}</div>` : `<div class="vid">
       <video src="${esc(d.video)}" poster="${esc(d.thumb)}" preload="none" controls playsinline></video>
       <span class="tag ${nueva ? "nueva" : ""}">${nueva ? "Nueva · " : ""}${esc(d.duracion || "?")} s</span>
       <span class="tag r">${esc(d.fuente?.startsWith("TrendTrack") ? "TrendTrack" : "GetHookd")}</span></div>`}
     <div class="cuerpo">
       <div class="meta"><span class="pill" style="background:var(--acc-bg);color:var(--acc)">${"★".repeat(s)}${"☆".repeat(5-s)}</span><span class="pill">${esc(d.dup)} dup.</span>${d.estilo ? `<span class="pill">${esc(d.estilo)}</span>` : ""}${d.categoria === "cafe" ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">Café y bienestar</span>` : ""}${d.mixto ? `<span class="pill" style="background:var(--warn-bg);color:var(--warn)" title="${esc(d.mixto)}">Tomas reales</span>` : ""}${d.anguloElegido ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">${esc(d.anguloElegido)}</span>` : ""}</div>
-      <div class="fmt clamp1">${esc(f === "otro" ? "Otro formato" : f + " · " + FMT[f])}</div>
+      <div class="fmt clamp1">${esc(prod && d.titulo ? d.titulo : f === "otro" ? "Otro formato" : FMT[f] ? f + " · " + FMT[f] : f)}</div>
       <div class="idea-c clamp2">${esc(d.idea || d.hook || "")}</div>
       ${estadoProd(d)}
       <div class="extra">
@@ -378,7 +382,6 @@ function tarjeta(d){
           ${d.fraseVoc ? `<div class="txt" style="margin-top:6px"><b>Palabras de la clienta:</b> «${esc(d.fraseVoc)}»${d.cuantasVoc ? ` · lo dicen ${esc(d.cuantasVoc)} personas (${esc(d.anguloVoc)}${d.dolorVoc ? " · " + esc(d.dolorVoc) : ""})` : ""}</div>` : ""}</div>
         ${d.producto ? `<div class="links">Vende: ${esc(d.producto)}</div>` : ""}
         <div class="links">${esc(fuente)} · desde ${esc(d.inicio || "?")}${d.pais ? " · " + esc(d.pais) : ""} · <a href="${esc(d.link)}" target="_blank" rel="noopener">ver anuncio</a></div>
-        ${prod ? `<div class="vid" style="aspect-ratio:16/9"><video src="${esc(d.video)}" preload="none" controls playsinline></video><span class="tag">Referencia</span></div>` : ""}
         ${d.estado === "nueva" || d.estado === "descartada" ? "" : desarmado(d)}
       </div>
       ${prod ? `<div class="acciones ver">
