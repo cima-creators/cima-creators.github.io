@@ -110,6 +110,40 @@ select{height:30px;border:1px solid var(--line);border-radius:8px;background:var
 .fe{flex:1 1 0;min-width:0;height:26px;border:1px solid var(--line);background:var(--surface);border-radius:7px;font-size:11.5px;color:var(--ink-3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;padding:0 4px}
 .fe:hover{border-color:var(--line-2);color:var(--ink)}
 .fe.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* filtros por ángulo, mecanismo e ICP, con lo activo en verde (28/12) */
+:root{--act:#16a34a;--act-soft:#e2f7e9;--act-ink:#12783a}
+:root[data-theme="dark"]{--act:#22c55e;--act-soft:#153321;--act-ink:#7ee2a2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--act:#22c55e;--act-soft:#153321;--act-ink:#7ee2a2}}
+.seg3{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg3 button{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;white-space:nowrap}
+.seg3 button b{font-weight:500;font-variant-numeric:tabular-nums;opacity:.75}
+.seg3 button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.seg3 .act{border-color:var(--act);color:var(--act-ink)}
+.seg3 .act.on{background:#15803d;border-color:#15803d;color:#fff}
+.seg3 .act i,.c3.act i,.chip.activa > i:empty{width:8px;height:8px;border-radius:50%;background:var(--act);flex:none;align-self:center}
+.seg3 .act.on i{background:#fff}
+.r3{display:flex;align-items:center;gap:6px;width:100%;min-width:0;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 9px;cursor:pointer;font-size:12.5px;color:var(--ink-2);text-align:left}
+.r3:hover{border-color:var(--line-2)}
+.r3 > span{flex:none;font:500 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.r3 b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3 em{font-style:normal;color:var(--ink-3);transition:transform .15s}
+.r3.ab em{transform:rotate(180deg)}
+.r3 i{width:8px;height:8px;border-radius:50%;background:var(--act);flex:none}
+.r3.act{border-color:var(--act);background:var(--act-soft);color:var(--act-ink)}
+.r3.act > span,.r3.act em{color:var(--act-ink)}
+.g3{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 0 3px}
+.c3{min-height:26px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;text-align:left}
+.c3 small{font-size:11px;color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
+.c3:hover{border-color:var(--line-2);color:var(--ink)}
+.c3.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.c3.act{border-color:var(--act);color:var(--act-ink);background:var(--act-soft)}
+.c3.act.on{background:#15803d;border-color:#15803d;color:#fff}
+.c3.act.on i{background:#fff}
+.c3.cero:not(.on){opacity:.5}
+.it.activo{box-shadow:inset 3px 0 0 var(--act)}
+.it.activo .cod{color:var(--act-ink)}
+.chip.activa{background:var(--act-soft);border-color:var(--act);color:var(--act-ink)}
+.chip.activa > i{color:var(--act-ink)}
 .side-b{flex:1;min-height:0;padding:6px}
 .grp{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:13px 8px 5px}
 .grp:first-child{padding-top:6px}
@@ -713,7 +747,7 @@ const setPref = (k, v) => { try { localStorage.setItem('sala-' + k, v ? '1' : '0
 const CFG = {cliente: "Altiér", cifrado: true, claves: []};
 const MUDANZA = CFG.cliente ? '' : 'https://cima-creators.github.io/lagos/guiones/';   // desde el 10/11 los guiones de Lagos se revisan ahí (guarda en Firebase)
 const FB = {apiKey: 'AIzaSyCTv4DiRCpbCpGYP6E86TPHlkPvaAZTN3g', authDomain: 'cleargy-creators.firebaseapp.com', projectId: 'cleargy-creators', storageBucket: 'cleargy-creators.firebasestorage.app', messagingSenderId: '313543582398', appId: '1:313543582398:web:99fe78991adeea2e7cb4ef'};   // el proyecto de las apps de CIMA
-const S = { cli: !!CFG.cliente, solo: '', rol: '', GUT: [], GAN: [], gf: {estado: 'elegir', fmt: '', orden: (() => { try { return localStorage.getItem('gan_orden') || ''; } catch (x) { return ''; } })()}, pleg: (() => { try { return JSON.parse(localStorage.getItem('gan_pleg') || '{}'); } catch (x) { return {}; } })(), tab: 'formatos', sub: 'solas', fmt: null, gan: null, gui: null, gids: [], q: '', filtro: {quien: '', fmt: '', estado: '', angulo: '', idea: '', subido: ''}, rtab: 'principal',
+const S = { cli: !!CFG.cliente, solo: '', rol: '', GUT: [], GAN: [], gf: {estado: 'elegir', fmt: '', orden: (() => { try { return localStorage.getItem('gan_orden') || ''; } catch (x) { return ''; } })()}, pleg: (() => { try { return JSON.parse(localStorage.getItem('gan_pleg') || '{}'); } catch (x) { return {}; } })(), tab: 'formatos', sub: 'solas', fmt: null, gan: null, gui: null, gids: [], q: '', filtro: {quien: '', fmt: '', estado: '', angulo: '', idea: '', subido: '', para: '', f3: null}, rtab: 'principal',
             orig: pref('orig', true), pant: pref('pant', true), det: pref('det', false), mas: false,
             F: [], G: {}, GU: [], rev: {}, notas: [], db: null, me: null, dbOk: false, dbMsg: '', saving: 0, cargado: false };
 
@@ -788,7 +822,7 @@ async function cargar(){
   leerHash();
   if (!S.fmt && S.F.length) S.fmt = S.F[0].id;
   if (S.rol === 'editor') { S.sub = 'prod'; S.det = true; }   // 19/12: el editor IA arranca en su pestaña (Editor IA), no en «Creadoras UGC · 0»
-  if (!S.gui && S.GU.length) S.gui = (S.GU.find(g => subDe(g) === (S.sub || 'solas')) || S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
+  if (!S.gui && S.GU.length) S.gui = ((activos().length && S.GU.find(g => subDe(g) === (S.sub || 'solas') && f3Pasa(g))) || S.GU.find(g => subDe(g) === (S.sub || 'solas')) || S.GU.find(g => subDe(g) === 'solas') || S.GU[0]).codigo;   // arranca en un guion de la pestaña Guiones, no en uno de founder
   if (S.cli) $('#app').classList.toggle('conest', soloAprobados());
   render(); if (!S.cli || CFG.cifrado) conectar();
 }
@@ -888,12 +922,50 @@ function pintarProgreso(){
 /* ---------- lista ---------- */
 const verEnvio = () => !S.cli || S.rol === 'equipo';   // la marca «📨 Enviado por …» es para el equipo: dice qué aprobar primero
 const esPrio = g => (g.prioridad || /^(🏆 WINNER|⭐ WINNER|⚡|🛍 BF)/.test(g.titulo || '')) ? 1 : 0;   // winners, réplicas, iteraciones, Black Friday y lo marcado con ⭐
+/* 28/12 Nacho: «dejame como filtro para elegir 1 o 2 ángulos y 1 o 2 ICP, y marcame con un colorcito verde el ángulo, el mecanismo y el ICP activos, así
+   directamente reviso esos y no me mezclo con el resto». Los activos salen de clientes.json → activo ([ángulo, mecanismo, ICP]); arranca en «Lo activo»
+   y se acuerda de lo último que eligió (si cambian los activos, vuelve a arrancar en lo activo). Solo equipo: el editor y la creadora no reciben `activo`. */
+const F3 = [['ang', 'angulo', 'Ángulo'], ['mec', 'mecanismo', 'Mecanismo'], ['icp', 'avatar', 'ICP']];
+const activos = () => (S.paquete && S.paquete.activo) || [];
+const nomF3 = (k, v) => (k === 'mec' ? ((S.paquete && S.paquete.mecanismos) || {})[v] : k === 'icp' ? ((S.paquete && S.paquete.avatares) || {})[v] : '') || v;
+const esActivo = g => activos().some(c => c[0] === g.angulo && c[1] === g.mecanismo && c[2] === g.avatar);
+const val3 = (k, g) => k === 'mec' ? (g.mecanismo ? nomF3('mec', g.mecanismo) : '') : g[k === 'ang' ? 'angulo' : 'avatar'];   // el mecanismo va por su nombre: M01 y M16 son los dos «Cortisol»
+const f3Act = () => ({ang: [...new Set(activos().map(c => c[0]))], mec: [...new Set(activos().map(c => nomF3('mec', c[1])))], icp: [...new Set(activos().map(c => c[2]))]});
+const f3Vacio = () => ({ang: [], mec: [], icp: []});
+function f3(){
+  if (!activos().length) return null;
+  if (!S.filtro.f3) { let x = null; try { x = JSON.parse(localStorage.getItem('sala_f3_' + S.paquete.marca) || 'null'); } catch (e) {}
+    S.filtro.f3 = x && x.firma === JSON.stringify(activos()) && x.f3 ? Object.assign(f3Vacio(), x.f3) : f3Act(); }
+  return S.filtro.f3;
+}
+function f3Pone(x){ S.filtro.f3 = x; try { localStorage.setItem('sala_f3_' + S.paquete.marca, JSON.stringify({firma: JSON.stringify(activos()), f3: x})); } catch (e) {}
+  const L = lista(); if (L.length && !L.some(g => g.codigo === S.gui)) { ir('guiones', L[0].codigo); return; }   // el guion abierto ya no está entre los elegidos: pasa al primero
+  pintarFiltros(); pintarLista(); pintarNav(); }
+const f3Pasa = (g, ...menos) => { const x = f3(); return !x || F3.every(([k]) => menos.includes(k) || !x[k].length || x[k].includes(val3(k, g))); };
+const f3Cuenta = (GS, k, v) => GS.filter(g => val3(k, g) === v && (k === 'mec' ? f3Pasa(g, 'mec') : f3Pasa(g, k, 'mec'))).length;
+// cada ICP tiene su mecanismo: al tocar un ángulo o un ICP el mecanismo vuelve a «Todos» (si no, sumar «Vive del café» con «Cortisol» puesto daba cero)
+function f3Toca(k, v){
+  const x = f3(), saca = x[k].includes(v), y = Object.assign({}, x, {[k]: saca ? x[k].filter(z => z !== v) : x[k].concat(v)});
+  if (k !== 'mec') y.mec = []; else if (!saca && !f3Cuenta(GUsub(), 'mec', v)) y.icp = [];
+  f3Pone(y);
+}
+function filtroActivo(GS){
+  const x = f3(); if (!x) return '';
+  const act = f3Act(), es = GS.some(esActivo) ? GS.every(g => f3Pasa(g) === esActivo(g)) : F3.every(([k]) => x[k].length && x[k].every(v => act[k].includes(v))), todo = F3.every(([k]) => !x[k].length);
+  return '<div class="seg3" role="group" aria-label="Qué guiones ver"><button type="button" class="act' + (es ? ' on' : '') + '" data-seg="act" aria-pressed="' + es + '" title="Solo el ángulo, el mecanismo y el ICP que se están probando ahora"><i></i>Lo activo <b>' + GS.filter(esActivo).length + '</b></button>' +
+    '<button type="button" class="' + (todo ? 'on' : '') + '" data-seg="todo" aria-pressed="' + todo + '" title="Todos los guiones de esta pestaña">Ver todos <b>' + GS.length + '</b></button></div>' +
+    F3.map(([k, , tit]) => { const orden = k === 'icp' ? Object.keys(S.paquete.avatares || {}) : k === 'mec' ? Object.values(S.paquete.mecanismos || {}) : [];
+      const vs = [...new Set(GS.map(g => val3(k, g)).filter(Boolean))].sort((a, b) => (act[k].includes(b) - act[k].includes(a)) || (k === 'ang' ? GS.filter(g => g.angulo === b).length - GS.filter(g => g.angulo === a).length : (orden.indexOf(a) + 99) % 99 - (orden.indexOf(b) + 99) % 99));
+      const ab = S.f3ab === k, sel = vs.filter(v => x[k].includes(v)), verde = sel.length && sel.every(v => act[k].includes(v));
+      return vs.length ? '<button type="button" class="r3' + (verde ? ' act' : '') + (ab ? ' ab' : '') + '" data-r3="' + k + '" aria-expanded="' + ab + '" title="Podés elegir uno o varios"><span>' + tit + '</span>' + (verde ? '<i></i>' : '') + '<b>' + (sel.length ? sel.map(v => esc(nomF3(k, v))).join(' + ') : 'Todos') + '</b><em>▾</em></button>' + (!ab ? '' : '<div class="g3" role="group" aria-label="' + tit + '">' + vs.map(v => { const on = x[k].includes(v), n = f3Cuenta(GS, k, v), a = act[k].includes(v);
+        return '<button type="button" class="c3' + (a ? ' act' : '') + (on ? ' on' : '') + (n ? '' : ' cero') + '" data-f3="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + on + '" title="' + (a ? 'Activo ahora. ' : '') + 'Tocá para ' + (on ? 'sacarlo' : 'sumarlo') + '">' + (a ? '<i></i>' : '') + esc(nomF3(k, v)) + ' <small>' + n + '</small></button>'; }).join('') + '</div>') : ''; }).join('');
+}
 function lista(){
   const q = S.q.trim().toLowerCase();
   if (S.tab === 'ganadores') return [];
   if (S.tab === 'formatos') return S.F.filter(f => !q || (f.id + ' ' + f.nombre + ' ' + (f.grupo || '')).toLowerCase().includes(q));
   const fl = S.filtro;
-  return GUsub().filter(g => (!fl.quien || g.quien === fl.quien) && (!fl.fmt || g.fmt === fl.fmt) && (!fl.subido || (fl.subido === 'si' ? !!g.sub : !g.sub)) && (!fl.angulo || g.angulo === fl.angulo) && (!fl.idea || g.idea === fl.idea) &&
+  return GUsub().filter(g => (!fl.quien || g.quien === fl.quien) && (!fl.fmt || g.fmt === fl.fmt) && (!fl.subido || (fl.subido === 'si' ? !!g.sub : !g.sub)) && (!fl.angulo || g.angulo === fl.angulo) && (!fl.idea || g.idea === fl.idea) && (!fl.para || g.avatar === fl.para) && f3Pasa(g) &&
     (!fl.estado || estadoVista('gui-' + g.codigo) === (fl.estado === 'sin' ? '' : fl.estado)) &&
     (!q || (g.num + ' ' + g.titulo + ' ' + g.quien + ' ' + nombreFmt(g.fmt) + ' ' + (g.angulo || '') + ' ' + (g.idea || '') + ' ' + (g.envia || '')).toLowerCase().includes(q)))
     .map((g, i) => [g, i]).sort((a, b) => ((a[0].sub ? 1 : 0) - (b[0].sub ? 1 : 0)) || ((b[0].iter ? 1 : 0) - (a[0].iter ? 1 : 0)) || (esPrio(b[0]) - esPrio(a[0])) || (verEnvio() ? (b[0].envia ? 1 : 0) - (a[0].envia ? 1 : 0) : 0) || a[1] - b[1]).map(x => x[0]);   // lo ya subido a la app, al fondo (Nacho, 14/11) · 26/11: winners, BF y ⭐ arriba de todo («veo varios abajo»)
@@ -918,16 +990,23 @@ function pintarFiltros(){
   const GS = GUsub();
   const fl = S.filtro, qs = [...new Set(GS.map(g => g.quien))], fs = [...new Set(GS.map(g => g.fmt))];
   const as = [...new Set(GS.map(g => g.angulo).filter(Boolean))], is = [...new Set(GS.filter(g => !fl.angulo || g.angulo === fl.angulo).map(g => g.idea).filter(Boolean))];
-  const n = e => GS.filter(g => estadoVista('gui-' + g.codigo) === e).length;
+  const AV = (S.paquete && S.paquete.avatares) || {}, av = [...new Set(GS.map(g => g.avatar).filter(Boolean))].sort((a, b) => (Object.keys(AV).indexOf(a) + 99) % 99 - (Object.keys(AV).indexOf(b) + 99) % 99);   // a quién le habla (nombres en clientes.json → avatares, en ese orden)
+  const con3 = !!f3(), G3 = con3 ? GS.filter(g => f3Pasa(g)) : GS;   // los números de abajo cuentan lo que se está mirando
+  const n = e => G3.filter(g => estadoVista('gui-' + g.codigo) === e).length;
   const fe = (v, cls, tit, cnt) => '<button class="fe' + (fl.estado === v ? ' on' : '') + '" data-fe="' + v + '" title="' + tit + '" aria-label="' + tit + '" aria-pressed="' + (fl.estado === v) + '">' + (cls === null ? '' : '<i class="st ' + cls + '"></i>') + cnt + '</button>';
-  box.innerHTML = '<div class="fil"><select id="fq" aria-label="Creadora"><option value="">Todas</option>' + qs.map(q => '<option' + (q === fl.quien ? ' selected' : '') + '>' + esc(q) + '</option>').join('') + '</select>' +
+  box.innerHTML = filtroActivo(GS) + '<div class="fil"><select id="fq" aria-label="Creadora"><option value="">Todas</option>' + qs.map(q => '<option' + (q === fl.quien ? ' selected' : '') + '>' + esc(q) + '</option>').join('') + '</select>' +
     '<select id="ff" aria-label="Formato"><option value="">Todos los formatos</option>' + fs.map(f => '<option value="' + esc(f) + '"' + (f === fl.fmt ? ' selected' : '') + '>' + esc(nombreFmt(f)) + '</option>').join('') + '</select></div>' +
-    (as.length ? '<div class="fil"><select id="fa" aria-label="Ángulo"><option value="">Ángulo: todos</option>' + as.map(a => '<option' + (a === fl.angulo ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' +
+    (as.length && !con3 ? '<div class="fil"><select id="fa" aria-label="Ángulo"><option value="">Ángulo: todos</option>' + as.map(a => '<option' + (a === fl.angulo ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' +
       '<select id="fi" aria-label="Idea"><option value="">Idea: todas</option>' + is.map(a => '<option' + (a === fl.idea ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></div>' : '') +
-    '<div class="fil"><select id="fsu" style="grid-column:1/-1" aria-label="Subidos a la app">' + [['', 'Subidos y sin subir'], ['no', 'Sin subir a la app (' + GS.filter(g => !g.sub).length + ')'], ['si', 'Ya subidos (' + GS.filter(g => g.sub).length + ')']].map(o => '<option value="' + o[0] + '"' + (o[0] === (fl.subido || '') ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +   // 26/11 Nacho: «un filtro para separar entre ya subidos y no subidos»
+    (Object.keys(AV).length && av.length > 1 && !con3 ? '<div class="fil"><select id="fpa" style="grid-column:1/-1" aria-label="Para quién"><option value="">Para quién: todos</option>' + av.map(a => '<option value="' + esc(a) + '"' + (a === fl.para ? ' selected' : '') + '>' + esc(AV[a] || a) + ' (' + GS.filter(g => g.avatar === a).length + ')</option>').join('') + '</select></div>' : '') +   // 28/12 Nacho: «distinguímelo en la app de guiones» (mujer de 40 · cortisol)
+    '<div class="fil"><select id="fsu" style="grid-column:1/-1" aria-label="Subidos a la app">' + [['', 'Subidos y sin subir'], ['no', 'Sin subir a la app (' + G3.filter(g => !g.sub).length + ')'], ['si', 'Ya subidos (' + G3.filter(g => g.sub).length + ')']].map(o => '<option value="' + o[0] + '"' + (o[0] === (fl.subido || '') ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +   // 26/11 Nacho: «un filtro para separar entre ya subidos y no subidos»
     '<div class="fest" role="group" aria-label="Estado">' + fe('', null, 'Todos', 'Todos') + (n('hecho') || fl.estado === 'hecho' ? fe('hecho', 'hecho', 'Con cambios hechos, para que los mires', n('hecho')) : '') + fe('sin', '', 'Sin revisar', n('')) + fe('aprobado', 'aprobado', 'Aprobados', n('aprobado')) + fe('cambios', 'cambios', 'Con cambios', n('cambios')) + fe('rechazado', 'rechazado', 'Rechazados', n('rechazado')) + '</div>';
+  box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { b.blur(); f3Pone(b.dataset.seg === 'act' ? f3Act() : f3Vacio()); });
+  box.querySelectorAll('[data-r3]').forEach(b => b.onclick = () => { b.blur(); S.f3ab = S.f3ab === b.dataset.r3 ? '' : b.dataset.r3; pintarFiltros(); });
+  box.querySelectorAll('[data-f3]').forEach(b => b.onclick = () => { b.blur(); f3Toca(b.dataset.f3, b.dataset.v); });
   $('#fq').onchange = e => { S.filtro.quien = e.target.value; pintarLista(); pintarNav(); };
   $('#ff').onchange = e => { S.filtro.fmt = e.target.value; pintarLista(); pintarNav(); };
+  { const fp = $('#fpa'); if (fp) fp.onchange = e => { S.filtro.para = e.target.value; pintarLista(); pintarNav(); }; }
   $('#fsu').onchange = e => { S.filtro.subido = e.target.value; pintarLista(); pintarNav(); };
   const fa = $('#fa'), fi = $('#fi');
   if (fa) fa.onchange = e => { S.filtro.angulo = e.target.value; if (S.filtro.idea && !S.GU.some(g => g.idea === S.filtro.idea && (!S.filtro.angulo || g.angulo === S.filtro.angulo))) S.filtro.idea = ''; e.target.blur(); pintarFiltros(); pintarLista(); pintarNav(); };
@@ -944,10 +1023,11 @@ function pintarLista(){
   else { let corte = false;   // los que ya se subieron a la app van abajo de todo, separados: no se graban de nuevo (Nacho, 14/11)
     h = items.map(g => { const st = estadoVista('gui-' + g.codigo);
     const sep = (g.sub && !corte) ? ((corte = true), '<div class="grp">\u2705 Ya los subiste</div>') : '';
-    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="' + (libres() ? 'Bloqueado: se abre cuando subas los de arriba' : 'Bloqueado: primero los 🏆') + '"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + '#' + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">🔁</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
+    return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + (esActivo(g) ? ' activo' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="' + (libres() ? 'Bloqueado: se abre cuando subas los de arriba' : 'Bloqueado: primero los 🏆') + '"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + '#' + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">' + (g.sale_de ? 'del #' + esc(g.sale_de) : '🔁') + '</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
   }).join(''); }
-  box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.subido ? 'Nada coincide con el filtro.' : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
+  box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.para || S.filtro.subido || (S.tab === 'guiones' && f3() && F3.some(([k]) => f3()[k].length)) ? 'Nada coincide con el filtro.' + (S.tab === 'guiones' && f3() ? '<br><button class="lnk" type="button" data-seg-todo>Ver todos los de esta pestaña</button>' : '') : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ir(S.tab, b.dataset.id));
+  { const v = box.querySelector('[data-seg-todo]'); if (v) v.onclick = () => { Object.assign(S.filtro, {quien: '', fmt: '', estado: '', angulo: '', idea: '', subido: '', para: ''}); S.q = ''; $('#q').value = ''; f3Pone(f3Vacio()); }; }
 }
 function ir(tab, id){
   S.tab = tab; if (tab === 'formatos') S.fmt = id; else S.gui = id;
@@ -969,6 +1049,11 @@ function pintarNav(){
 function contexto(g){   // ángulo e idea del árbol de testeo de la marca
   if (!g.angulo && !g.idea) return '';
   const angs = [...new Set(S.GU.map(x => x.angulo).filter(Boolean))];
+  if (activos().length) {   // 28/12: ángulo, mecanismo e ICP a la vista; en verde los activos
+    const act = f3Act(), ya = esActivo(g);
+    return '<div class="ctx">' + (ya ? '<span class="chip activa"><i></i><b>Activo ahora</b></span>' : '') + F3.map(([k, campo, tit]) => g[campo] ? '<span class="chip' + (ya && act[k].includes(val3(k, g)) ? ' activa' : '') + '"><i>' + tit + '</i><b>' + esc(nomF3(k, g[campo])) + '</b></span>' : '').join('') +
+      (g.idea ? '<span class="chip"><i>Idea</i><b>' + esc(g.idea) + '</b></span>' : '') + '</div>';
+  }
   return '<div class="ctx">' + (g.angulo ? '<span class="chip ang" style="background:' + colorBloque(g.angulo, angs) + '"><i>Ángulo</i><b>' + esc(g.angulo) + '</b></span>' : '') +
     (g.idea ? '<span class="chip"><i>Idea</i><b>' + esc(g.idea) + '</b>' + (sinNum(g.idea_dato) ? '<small>' + esc(g.idea_dato) + '</small>' : '') + '</span>' : '') + '</div>';
 }
@@ -992,8 +1077,8 @@ function pantalla(t, dice){   // lo que se LEE en pantalla (corrección 38): el 
   return {titulo: tit.join(' · ').replace(/[\s·.;,]+$/, ''), comentario: com.join(' · ')};
 }
 function fotoDe(filma){   // la frase de «qué se filma» que dice de qué es la foto o la captura («Cambia la foto: el reloj…»)
-  const f = String(filma || '').split(/(?<=[.;])\s+/).find(x => /\b(fotos?|capturas?|screenshot|recortes?)\b(\s+[^\s.;:]+){0,2}?\s*(:|\bdel?\b(?!\s+(arriba|abajo|costado|la esquina))|\bcon\b)/i.test(x));   // «la foto de arriba» o «sigue señalando la foto» no dicen de qué es
-  return f ? f.replace(/[\s;.]+$/, '') : '';
+  const f = String(filma || '').split(/(?<=[.;])\s+/).filter(x => /\bfotos? en pantalla, una por[^:;.]{0,50}:/i.test(x) || /\b(fotos?|capturas?|screenshot|recortes?)\b(\s+[^\s.;:]+){0,2}?\s*(:|\bdel?\b(?!\s+(arriba|abajo|costado|la esquina))|\bcon\b)/i.test(x));   // «la foto de arriba» o «sigue señalando la foto» no dicen de qué es
+  return f.map(x => x.replace(/[\s;.]+$/, '').replace(/^fotos? en pantalla:\s*/i, '')).join(' · ');   // 28/12: TODAS las fotos y capturas de la fila (antes solo la primera): sin carpetas (corrección 86) la nota es lo único que ve la creadora
 }
 function tomaDe(filma){   // la toma que no es la creadora hablando a cámara (escena, inserto, animación, imagen): Nacho, 12/11 «¿por qué no especificás qué tomas poner?»
   return String(filma || '').split(/(?<=[.;])\s+/).filter(x => /^\s*(escena|inserto|toma\b|corte a\b|plano detalle|primer plano de|animaci[óo]n|gr[áa]fico|esquema|pantalla partida|b-?roll)/i.test(x) || /\binserto\b/i.test(x)).map(x => x.replace(/[\s;.]+$/, '')).join(' · ');
@@ -1026,7 +1111,7 @@ function notasGuion(g, det){   // arriba de la tabla: dónde y ropa siempre; en 
   }
   let [donde, ropa] = lugarYRopa(g.lugar);
   if (g.fmt === 'F05') ropa = 'Dos outfits distintos, uno por personaje' + (ropa ? ': ' + ropa.replace(/^dos (outfits|looks)( distintos)?\s*:?\s*/i, '') : '');   // actuación: la misma persona hace de dos (Nacho, 12/11)
-  const d = fila('🎭 Avatar de este video', g.avatar, 'avt') + fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
+  const d = fila('🎭 Avatar de este video', ((S.paquete && S.paquete.avatares) || {})[g.avatar] || g.avatar, 'avt') + fila('Dónde grabar', donde) + fila('Ropa', ropa) + (det ? (cre ? '' : fila('VOC', (g.voc || []).join(' · '))) + fila('Número', cre ? g.num : '', 'mono') + (cre ? '' : fila('Código', g.codigo, 'mono')) : '');   // sin «Por qué»: largo al pedo (Nacho, 12/11)
   return d ? '<div class="mas-b suelto ng"><dl>' + d + '</dl></div>' : '';
 }
 function alOrigen(){ const g = guionAct(); if (!g) return; S.gan = g.ref; pintarRef(); pintarNuestro(true); }
@@ -1074,7 +1159,8 @@ function pintarMain(){
       '<div class="meta"><span style="font:11px var(--mono);color:var(--ink-3)" title="Código completo del guion. En la app lo elegís como #' + esc(g.num) + '">' + esc(g.codigo) + '</span><span>' + (puedeMover() ? selectorQuien(g) : '<b>' + esc(g.quien) + '</b>') + '</span><span>' + (S.cli ? esc(fmt.nombre || g.fmt) : '<button class="lnk" id="irfmt" title="Ver el formato">' + esc(fmt.nombre || g.fmt) + '</button>') + '</span>' + (S.G[g.ref] ? '<span>Sale de <button class="lnk" id="irref" title="Ver la referencia de la que se calcó">' + esc(S.G[g.ref].marca || g.ref) + '</button></span>' : '') +
       (g.sub ? '<span class="pl ok" title="Ya hay un video de este guion subido a la app: no hace falta grabarlo de nuevo">\u2705 Ya subido \u00b7 ' + esc(g.sub) + '</span>' : '') +
       (g.envia && verEnvio() ? '<span class="pl env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero para que lo graben">📨 Enviado por ' + esc(g.envia) + '</span>' : '') +
-      (g.sello && verEnvio() ? '<span class="pl env" title="Rearmado con los dolores y las palabras del VOC, ya aprobado">' + esc(g.sello) + '</span>' : '') +
+      (g.sello && verEnvio() ? '<span class="pl env" title="' + (g.sale_de ? 'Versión nueva de un guion que ya aprobaste' : 'Rearmado con los dolores y las palabras del VOC, ya aprobado') + '">' + esc(g.sello) + '</span>' : '') +
+      (g.sale_de && verEnvio() && S.GU.some(x => x.num === g.sale_de) ? '<span><button class="lnk" id="irbase" type="button" title="Abrir el guion aprobado del que sale">ver el #' + esc(g.sale_de) + '</button></span>' : '') +
       (g.prioridad ? '<span class="pl pri" style="background:#f59e0b22;border:1px solid #f59e0b;color:#b45309;font-weight:700" title="Variante de un video ganador: grabalo antes que el resto">⭐ PRIORIDAD · WINNER</span>' : '') +
       ((g.vale || 1) > 1 ? '<span class="pl" style="background:#16a34a1f;border:1px solid #16a34a;color:#15803d;font-weight:700" title="Este video cuenta doble">💰 VALE ' + g.vale + ' VIDEOS</span>' : '') +   // 26/11 Nacho: «emoji plata y aclará con color que vale 2 videos»
       (g.libre ? '<span class="pl" style="background:#3b82f61f;border:1px solid #3b82f6;color:#1d4ed8;font-weight:700" title="Lo puede grabar cualquier creadora">🆓 LIBRE · lo graba la que quiera</span>' : '') +
@@ -1091,6 +1177,7 @@ function pintarMain(){
     '<div class="rev" id="rev"></div>';
   const d = $('#desc'); if (d) d.onclick = () => d.classList.toggle('open');
   const irf = $('#irfmt'); if (irf) irf.onclick = () => ir('formatos', g.fmt);
+  const irb = $('#irbase'); if (irb) irb.onclick = () => { const x = S.GU.find(y => y.num === g.sale_de); if (x) { S.sub = subDe(x); ir('guiones', x.codigo); } };
   const irr = $('#irref'); if (irr) irr.onclick = () => alOrigen();
   const mv = $('#mover'); if (mv) mv.onchange = e => moverGuion(e.target.value);
   const pr = $('#prio'); if (pr) pr.onclick = () => marcarPrioridad();
@@ -1560,7 +1647,8 @@ function abrirFicha(id){
 window.addEventListener('hashchange', () => { const a = S.tab + S.fmt + S.gui; if (leerHash() && a !== S.tab + S.fmt + S.gui) { S.gan = null; S.rtab = 'principal'; render(); } });
 $('#t-ganadores').onclick = () => irGanadores();
 $('#t-formatos').onclick = () => ir('formatos', S.fmt);
-const irSub = k => { S.sub = k; const g = S.GU.find(x => x.codigo === S.gui); ir('guiones', g && subDe(g) === k ? S.gui : (S.GU.find(x => subDe(x) === k) || {}).codigo); };
+const irSub = k => { S.sub = k; if (activos().length) { S.tab = 'guiones'; const L = lista(); if (L.length) return ir('guiones', L.some(x => x.codigo === S.gui) ? S.gui : L[0].codigo); }   // 28/12: abre un guion de los que está mirando
+  const g = S.GU.find(x => x.codigo === S.gui); ir('guiones', g && subDe(g) === k ? S.gui : (S.GU.find(x => subDe(x) === k) || {}).codigo); };
 $('#t-guiones').onclick = () => irSub('solas');
 $('#t-prod').onclick = () => irSub('prod');
 $('#t-founder').onclick = () => irSub('founder');
