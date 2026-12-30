@@ -54,6 +54,22 @@ h1{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
 .lnk:hover{color:var(--txt)}.lnk.on{color:var(--acc);font-weight:600}
 select{border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;min-height:34px}
 .solo-elegir[hidden]{display:none}
+.secs{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+.secs .mt b{font-weight:500;margin-left:6px;opacity:.6;font-variant-numeric:tabular-nums}
+.estfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
+.sw{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;cursor:pointer;user-select:none;background:var(--card);padding:5px 12px 5px 6px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{width:34px;height:20px;border-radius:99px;background:color-mix(in srgb,var(--txt) 18%,transparent);position:relative;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+span{background:#34c759}.sw input:checked+span::after{transform:translateX(14px)}
+.hookq{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em;margin:2px 0 4px}
+.hookq::before{content:"“"}.hookq::after{content:"”"}
+.ficha{display:grid;grid-template-columns:112px 1fr;gap:7px 12px;font-size:13.5px;margin:14px 0;line-height:1.4}
+.ficha dt{color:var(--mut)}.ficha dd{margin:0}
+.vid .tag.r.explo{background:#ff3b30!important;color:#fff!important}
+.masrow{grid-column:1/-1;display:flex;justify-content:center;padding:10px 0 4px}
+.masrow .btn{min-width:200px}
+.ejemplo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#ff9f0a;color:#1d1d1f;font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;align-items:start}
 .item{background:var(--card);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh);transition:box-shadow .2s}
 .item:hover{box-shadow:0 2px 4px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.09)}
@@ -275,19 +291,18 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
   </div>
   <main class="wrap">
     <div class="barra">
-      <input class="buscar" id="buscar" type="search" placeholder="Buscar código o título" aria-label="Buscar">
-      <div class="marcas solo-elegir" id="filtros">
-        <button class="mt on" data-f="">Todas</button>
-        <button class="mt" data-f="cantada">Cantadas</button>
-        <button class="mt" data-f="hablada">Habladas</button>
-        <button class="mt" data-f="activa">Siguen al aire</button>
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar en lo que ves" aria-label="Buscar">
+      <div class="secs solo-elegir" id="secs">
+        <button class="mt on" data-s="cantadas">Cantadas<b id="cS_cantadas"></b></button>
+        <button class="mt" data-s="habladas">Animadas habladas<b id="cS_habladas"></b></button>
+        <button class="mt" data-s="gente_real">Gente real<b id="cS_gente_real"></b></button>
+        <button class="mt" data-s="otras_marcas">Otras marcas<b id="cS_otras_marcas"></b></button>
       </div>
-      <div class="dere solo-elegir" id="dere">
-        <select id="orden" aria-label="Ordenar">
-          <option value="dup">Más duplicados</option>
-          <option value="dias">Más días al aire</option>
-          <option value="calidad">Mejor calidad</option>
-        </select>
+      <div class="estfil solo-elegir" id="estfil">
+        <label class="sw" title="Prendido: solo lo que sigue pautando hoy. Orden: explosivos primero, después más días al aire"><input type="checkbox" id="alAire" checked><span></span>Siguen al aire</label>
+        <select id="fAng" aria-label="Ángulo"><option value="">Todos los ángulos</option><option value="bajar_de_peso">Bajar de peso</option><option value="hinchazon_digestion">Hinchazón y digestión</option><option value="parasitos_detox">Parásitos / detox</option><option value="estres_cortisol">Estrés y cortisol</option><option value="energia_cansancio">Energía y cansancio</option><option value="cafe_que_hace_mal">El café que hace mal</option><option value="foco_mente">Foco y mente</option><option value="hormonas_menopausia">Hormonas y menopausia</option><option value="antojos_azucar">Antojos y azúcar</option><option value="higado_alcohol">Hígado y alcohol</option><option value="mal_aliento_boca">Mal aliento</option><option value="cara_hinchada_piel">Cara hinchada y piel</option><option value="dolor_inflamacion">Dolor e inflamación</option><option value="dejar_un_vicio">Dejar un vicio</option><option value="sueno">Sueño</option><option value="inmunidad">Inmunidad</option><option value="oferta_kit_gratis">Oferta / kit gratis</option><option value="cuidado_con_copias">Cuidado con las copias</option><option value="sabor_ritual">Sabor y ritual</option><option value="otro">Otro</option></select>
+        <select id="fFor" aria-label="Formato"><option value="">Todos los formatos</option><option value="historia_animada">Historia animada</option><option value="cancion_animada">Canción animada</option><option value="organo_u_objeto_que_habla">Órgano u objeto que habla</option><option value="experimento_o_comparacion">Experimento o comparación</option><option value="testimonio_a_camara">Testimonio a cámara</option><option value="medico_o_experto">Médico o experto</option><option value="podcast_o_entrevista">Podcast o entrevista</option><option value="sketch_filmado">Sketch filmado</option><option value="narrador_sobre_tomas">Narrador sobre tomas</option><option value="demo_o_receta">Demo o receta</option><option value="unboxing_o_kit">Unboxing o kit</option><option value="antes_y_despues">Antes y después</option><option value="oferta_grafica">Oferta gráfica</option><option value="otro">Otro</option></select>
+        <select id="fHook" aria-label="Tipo de hook"><option value="">Todos los hooks</option><option value="sintoma_mostrado">Síntoma mostrado</option><option value="chisme_o_drama">Chisme o drama</option><option value="advertencia_no_lo_hagas">Advertencia («no lo hagas»)</option><option value="pregunta">Pregunta</option><option value="resultado_primero">Resultado primero</option><option value="secreto_o_descubrimiento">Secreto o descubrimiento</option><option value="desafio_o_experimento">Desafío o experimento</option><option value="oferta_o_precio">Oferta o precio</option><option value="autoridad">Autoridad</option><option value="humor">Humor</option><option value="otro">Otro</option></select>
       </div>
     </div>
     <div class="grid" id="grid"></div>
@@ -315,16 +330,27 @@ const MAX_CAMBIOS = 3, TOPE_USD = 3;
 function costo(d){
   const s = Number(d.duracion) || 60, est = String(d.estilo || "");
   let tipo, usd;
-  if (d.cantada === "cantada") { tipo = "cantada"; usd = 1.25 + 0.003 * s; }
-  else if (/real|mixto|filmad|persona|actor|actriz|live/i.test(est)) { tipo = "con personas reales"; usd = 0.021 * s; }
+  if (d.cantada === "cantada" || d.categoria === "cantado") { tipo = "cantada"; usd = 1.25 + 0.003 * s; }
+  else if (d.categoria === "ugc_real" || /real|mixto|filmad|persona|actor|actriz|live/i.test(est)) { tipo = "con personas reales"; usd = 0.021 * s; }
   else { tipo = "animada hablada"; usd = 1.0 + 0.005 * s; }
   usd = Math.round(usd * 10) / 10;
   return {tipo, usd, txt: usd.toFixed(1).replace(".", ","), supera: usd > TOPE_USD};
 }
+const ANG = {"bajar_de_peso": "Bajar de peso", "hinchazon_digestion": "Hinchazón y digestión", "parasitos_detox": "Parásitos / detox", "estres_cortisol": "Estrés y cortisol", "energia_cansancio": "Energía y cansancio", "cafe_que_hace_mal": "El café que hace mal", "foco_mente": "Foco y mente", "hormonas_menopausia": "Hormonas y menopausia", "antojos_azucar": "Antojos y azúcar", "higado_alcohol": "Hígado y alcohol", "mal_aliento_boca": "Mal aliento", "cara_hinchada_piel": "Cara hinchada y piel", "dolor_inflamacion": "Dolor e inflamación", "dejar_un_vicio": "Dejar un vicio", "sueno": "Sueño", "inmunidad": "Inmunidad", "oferta_kit_gratis": "Oferta / kit gratis", "cuidado_con_copias": "Cuidado con las copias", "sabor_ritual": "Sabor y ritual", "otro": "Otro"}, FOR = {"historia_animada": "Historia animada", "cancion_animada": "Canción animada", "organo_u_objeto_que_habla": "Órgano u objeto que habla", "experimento_o_comparacion": "Experimento o comparación", "testimonio_a_camara": "Testimonio a cámara", "medico_o_experto": "Médico o experto", "podcast_o_entrevista": "Podcast o entrevista", "sketch_filmado": "Sketch filmado", "narrador_sobre_tomas": "Narrador sobre tomas", "demo_o_receta": "Demo o receta", "unboxing_o_kit": "Unboxing o kit", "antes_y_despues": "Antes y después", "oferta_grafica": "Oferta gráfica", "otro": "Otro"}, HOOK = {"sintoma_mostrado": "Síntoma mostrado", "chisme_o_drama": "Chisme o drama", "advertencia_no_lo_hagas": "Advertencia («no lo hagas»)", "pregunta": "Pregunta", "resultado_primero": "Resultado primero", "secreto_o_descubrimiento": "Secreto o descubrimiento", "desafio_o_experimento": "Desafío o experimento", "oferta_o_precio": "Oferta o precio", "autoridad": "Autoridad", "humor": "Humor", "otro": "Otro"};
+const SECS = ["cantadas", "habladas", "gente_real", "otras_marcas"];
+const SEC_TXT = {cantadas: "cantada", habladas: "animada hablada", gente_real: "gente real", otras_marcas: "otra marca"};
+const POR_PAGINA = 40;
+// lo nuestro, chico (~30 docs): se escucha en vivo; «Para elegir» se pide de a 40 y no se escucha
+const NUESTROS = [EST.elegida, EST.lista, EST.produciendo, EST.producido, EST.cambiar, EST.aprobado, EST.fallo];
+const HOY_ISO = new Date().toISOString().slice(0, 10);
+let DATOS = null, NUESTRAS = [], desNuestras = null;
+const EL = {sec: "cantadas", alAire: true, ang: "", forx: "", hook: "", items: [], cache: {}, mostrar: 40, cargando: false, error: "", cuenta: {}};
+try { EL.sec = localStorage.getItem("pu_nov_sec") || "cantadas"; } catch (e) {}
+if (!SECS.includes(EL.sec)) EL.sec = "cantadas";
 const EN_CURSO = ["elegida","lista","produciendo","fallo","cambiar"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let quien = null, docs = [], vista = "hoy", filtro = "", orden = "dup", fs = null, hoy = "";
+let quien = null, docs = [], vista = "hoy", fs = null;
 let BUSCA = "";
 try { quien = sessionStorage.getItem("pu_nov_quien"); vista = localStorage.getItem("pu_nov_vista") || "hoy"; } catch (e) {}
 if (!["hoy", "aprobar", "hechos"].includes(vista)) vista = vista === "elegidas" ? "aprobar" : "hoy";
@@ -344,7 +370,7 @@ if (quien) arrancar();
 async function arrancar(){
   $("#login").hidden = true; $("#app").hidden = false;
   marcarVista();
-  const [{initializeApp},{getFirestore,collection,doc,onSnapshot,updateDoc,query,where},{getAuth,signInAnonymously}] = await Promise.all([
+  const [{initializeApp},{getFirestore,collection,doc,onSnapshot,updateDoc,query,where,orderBy,limit,startAfter,getDocs,getCountFromServer},{getAuth,signInAnonymously}] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"),
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js")]);
@@ -352,12 +378,69 @@ async function arrancar(){
   await signInAnonymously(getAuth(app));
   const db = getFirestore(app);
   fs = {db, doc, updateDoc};
-  onSnapshot(query(collection(db, COL), where("marca", "==", MARCA)), snap => {
-    docs = snap.docs.map(d => { const x = d.data(); return {id: d.id, ...x, estado: EST_INV[x.estado] || x.estado}; })
-      .filter(d => /^\d{4}-/.test(d.fecha || ""));
-    pintarSiCambio();
-  }, err => { $("#grid").innerHTML = `<div class="vacio">No se pudo cargar (${esc(err.code)}). Recargá la página.</div>`; });
+  const leer = d => { const x = d.data(); return {id: d.id, ...x, estado: EST_INV[x.estado] || x.estado}; };
+  DATOS = {
+    // ~30 docs: lo pedido, lo que se está haciendo, por aprobar y hecho
+    nuestras: cb => onSnapshot(query(collection(db, COL), where("marca", "==", MARCA), where("estado", "in", NUESTROS)),
+      snap => cb(snap.docs.map(leer)), err => toast("No se pudo cargar lo nuestro (" + err.code + ")")),
+    // «Para elegir»: todo lo que está para elegir, UNA vez por apertura (~160 docs); secciones, orden y filtros se hacen acá
+    elegir: async () => (await getDocs(query(collection(db, COL), where("marca", "==", MARCA), where("estado", "==", EST.nueva), limit(600)))).docs.map(leer),
+  };
+  empezar();
 }
+
+// ---- arranque común (Firestore o muestra) ----
+function empezar(){
+  conectarNuestras();
+  cargarElegir(true);
+  pintarSecs();
+}
+function conectarNuestras(){ if (!desNuestras && DATOS) desNuestras = DATOS.nuestras(arr => { NUESTRAS = arr; unir(); pintarSiCambio(); }); }
+// nada se queda escuchando con la pestaña oculta (regla de la factura de Google)
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (desNuestras) { desNuestras(); desNuestras = null; } }
+  else if (quien && DATOS) conectarNuestras();
+});
+function unir(){ const ids = new Set(NUESTRAS.map(d => d.id)); docs = [...NUESTRAS, ...EL.items.filter(d => !ids.has(d.id))]; }
+// orden de Nacho (30/12): explosivos primero, después lo que sigue al aire y lo apagado, cada uno de más a menos días al aire
+const diasAire = d => d.dias_al_aire ?? d.dias ?? 0;
+const ordenElegir = (a, b) => (!!b.explosivo - !!a.explosivo) || (alAireDe(b) - alAireDe(a)) || (diasAire(b) - diasAire(a));
+// la sección la pone el radar (`seccion`); si una tarjeta vieja no la tiene, se deduce de lo que ya trae
+function seccionDe(d){
+  if (d.seccion) return d.seccion;
+  if (d.marcaRef && d.marcaRef !== "RYZE") return "otras_marcas";
+  if (d.categoria) return {cantado: "cantadas", hablado: "habladas", ugc_real: "gente_real"}[d.categoria] || null;
+  if (d.cantada === "cantada") return "cantadas";
+  return /real|filmad|mixto|persona|actor|actriz|live/i.test(String(d.estilo || "")) ? "gente_real" : "habladas";
+}
+const alAireDe = d => d.sigue_al_aire ?? !!d.activo;
+function verElegir(){
+  return (EL.todas || []).filter(d => d.estado === "nueva" && seccionDe(d) === EL.sec && (!EL.alAire || alAireDe(d)) && (!EL.ang || d.angulo === EL.ang)
+    && (!EL.forx || d.formato === EL.forx) && (!EL.hook || d.hook_tipo === EL.hook)).sort(ordenElegir);
+}
+async function cargarElegir(desdeCero){
+  if (!DATOS) return;
+  if (desdeCero) EL.mostrar = POR_PAGINA;
+  if (!EL.todas) {
+    EL.cargando = true; EL.error = ""; pintar();
+    try { EL.todas = await DATOS.elegir(); } catch (e) { EL.error = e.code || e.message; }
+    EL.cargando = false;
+    contarTodo();
+  }
+  EL.items = EL.todas || [];
+  unir(); pintar();
+}
+function contarTodo(){
+  SECS.forEach(k => EL.cuenta[k] = (EL.todas || []).filter(d => d.estado === "nueva" && seccionDe(d) === k).length);
+  pintarSecs();
+}
+function pintarSecs(){
+  SECS.forEach(k => { const el = $("#cS_" + k); if (el) el.textContent = EL.cuenta[k] ?? ""; });
+  document.querySelectorAll("#secs .mt").forEach(b => b.classList.toggle("on", b.dataset.s === EL.sec));
+  const tot = SECS.reduce((a, k) => a + (EL.cuenta[k] || 0), 0);
+  $("#nHoy").textContent = tot || "";
+}
+function sacarDeElegir(id){ EL.todas = (EL.todas || []).filter(x => x.id !== id); EL.items = EL.todas; contarTodo(); unir(); pintar(); }
 
 function marcarVista(){
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === vista));
@@ -365,17 +448,21 @@ function marcarVista(){
 }
 function irVista(v){ vista = v; try { localStorage.setItem("pu_nov_vista", v); } catch (e) {} marcarVista(); pintar(); window.scrollTo({top: 0}); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => irVista(b.dataset.v));
-document.querySelectorAll("#filtros .mt").forEach(b => b.onclick = () => {
-  filtro = b.dataset.f; document.querySelectorAll("#filtros .mt").forEach(x => x.classList.toggle("on", x === b)); pintar();
+document.querySelectorAll("#secs .mt").forEach(b => b.onclick = () => {
+  EL.sec = b.dataset.s; try { localStorage.setItem("pu_nov_sec", EL.sec); } catch (e) {}
+  pintarSecs(); cargarElegir(true); window.scrollTo({top: 0});
 });
-$("#orden").onchange = e => { orden = e.target.value; pintar(); };
+$("#alAire").onchange = e => { EL.alAire = e.target.checked; cargarElegir(true); };
+$("#fAng").onchange = e => { EL.ang = e.target.value; cargarElegir(true); };
+$("#fFor").onchange = e => { EL.forx = e.target.value; cargarElegir(true); };
+$("#fHook").onchange = e => { EL.hook = e.target.value; cargarElegir(true); };
 $("#buscar").oninput = e => { BUSCA = e.target.value; pintar(); };
 // la «i»: lo que antes era el texto largo de arriba
 $("#info").onclick = e => { e.stopPropagation(); const p = $("#infoPop"); p.hidden = !p.hidden; $("#info").setAttribute("aria-expanded", String(!p.hidden)); };
 document.addEventListener("click", e => { if (!$("#infoPop").hidden && !e.target.closest("#infoPop,#info")) { $("#infoPop").hidden = true; $("#info").setAttribute("aria-expanded", "false"); } });
 
 const sinMd = t => String(t).replace(/\*\*/g, "");
-const pasa = d => { const q = BUSCA.trim().toLowerCase(); return !q || [d.codigo, d.titulo, d.resumen, d.hook, d.doblaje, d.estilo].join(" ").toLowerCase().includes(q); };
+const pasa = d => { const q = BUSCA.trim().toLowerCase(); return !q || [d.codigo, d.titulo, d.resumen, d.hook, d.hook_es, d.hook_visual, d.angulo_detalle, d.avatar, d.doblaje, d.estilo].join(" ").toLowerCase().includes(q); };
 let FIRMA_DOCS = "", PINTAR_PENDIENTE = false;
 const firmaDocs = () => JSON.stringify(docs);
 function pintarSiCambio(){ const f = firmaDocs(); if (f === FIRMA_DOCS) return; FIRMA_DOCS = f; pintar(true); }
@@ -383,15 +470,12 @@ const suena = () => [...document.querySelectorAll("#grid video")].some(v => !v.p
 document.addEventListener("pause", e => { if (PINTAR_PENDIENTE && e.target.closest && e.target.closest("#grid") && !suena()) { PINTAR_PENDIENTE = false; pintar(); } }, true);
 function pintar(desdeDatos){
   if (desdeDatos && suena()) { PINTAR_PENDIENTE = true; return; }   // no cortar el video que estás mirando
-  const fechas = [...new Set(docs.map(d => d.fecha))].sort().reverse();
-  hoy = fechas[0] || "";
-  const nuevas = docs.filter(d => d.estado === "nueva");
   const g = {revisar: [], arreglo: [], aprob: []};
   docs.forEach(d => { const k = grupoProd(d); if (k) g[k].push(d); });
   const nuestra = d => !!(d.doblaje || d.pedido || d.tomadoPor);   // lo del bot viejo no se muestra más (Nacho 30/12)
   Object.keys(g).forEach(k => g[k] = g[k].filter(nuestra));
   const curso = docs.filter(d => EN_CURSO.includes(d.estado) && !grupoProd(d) && nuestra(d));
-  $("#nHoy").textContent = nuevas.length || ""; $("#nAprobar").textContent = g.revisar.length || ""; $("#nHechos").textContent = g.aprob.length || "";
+  $("#nAprobar").textContent = g.revisar.length || ""; $("#nHechos").textContent = g.aprob.length || "";
   const porProd = arr => [...arr].sort((a, b) => (b.producidoEn || "").localeCompare(a.producidoEn || ""));
   let html = "";
   if (vista === "aprobar") {
@@ -403,17 +487,17 @@ function pintar(desdeDatos){
     const ap = [...g.aprob].filter(pasa).sort((a, b) => (b.aprobadoEn || "").localeCompare(a.aprobadoEn || ""));
     html = ap.length ? ap.map(tarjeta).join("") : `<div class="vacio">${BUSCA ? "Nada con esa búsqueda." : "Todavía no aprobaste ninguno. Lo que apruebes en <b>Por aprobar</b> queda acá."}</div>`;
   } else {
-    let lista = nuevas.filter(pasa);
-    if (filtro === "cantada") lista = lista.filter(d => d.cantada === "cantada");
-    else if (filtro === "hablada") lista = lista.filter(d => d.cantada !== "cantada");
-    else if (filtro === "activa") lista = lista.filter(d => d.activo);
-    const k = {dup: d => d.dup||0, dias: d => d.dias||0, calidad: d => d.calidad||0}[orden];
-    lista.sort((a, b) => k(b) - k(a));
-    html = lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">No hay novelas con este filtro.</div>`;
+    const todas = verElegir().filter(pasa), lista = todas.slice(0, EL.mostrar);
+    const vacio = EL.error ? `No se pudo cargar (${esc(EL.error)}).` : EL.cargando ? "Cargando…"
+      : EL.sec === "otras_marcas" && !EL.ang && !EL.forx && !EL.hook ? "Todavía no hay anuncios de otras marcas."
+      : EL.alAire ? "Nada al aire con este filtro. Apagá «Siguen al aire» para ver también los que ya bajaron." : "Nada con este filtro.";
+    html = lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${vacio}</div>`;
+    if (todas.length > lista.length) html += `<div class="masrow"><button class="btn" id="cargarMas">Ver ${Math.min(POR_PAGINA, todas.length - lista.length)} más</button></div>`;
   }
   $("#grid").innerHTML = html;
   $("#grid").querySelectorAll("[data-acc]").forEach(b => b.onclick = () => accion(b.dataset.id, b.dataset.acc));
   $("#grid").querySelectorAll(".duo").forEach(armarDuo);
+  const cm = $("#cargarMas"); if (cm) cm.onclick = () => { EL.mostrar += POR_PAGINA; pintar(); };
   if (VS.abierto) { if (!dd(VS.abierto)) cerrarVisor(); else pintarVisor(); }
   if (HOJA) pintarHoja();
 }
@@ -774,25 +858,26 @@ function tarjeta(d){
   if (d.estado === "producido") botones = `${mas}<button class="btn sm dark" data-acc="revisar" data-id="${esc(d.id)}">Revisar</button><button class="btn sm ok" data-acc="aprobar" data-id="${esc(d.id)}">Aprobar</button>`;
   if (d.estado === "aprobado") botones = `${mas}<button class="btn sm" data-acc="revisar" data-id="${esc(d.id)}">Ver</button>${d.doblaje && !d.driveUrl ? `<a class="btn sm ok" href="${esc(d.finalSubs || d.final)}" target="_blank" rel="noopener" download>Bajar</a>` : d.driveUrl ? `<a class="btn sm ok" href="${esc(d.driveUrl)}" target="_blank" rel="noopener">Drive</a>` : `<span class="btn sm" style="flex:1">Pasando a Drive…</span>`}`;
   const caja = "";
-  const nueva = d.fecha === hoy && d.estado === "nueva";
+  const nueva = d.estado === "nueva" && String(d.traidoEl || d.fecha || "").slice(0, 10) === HOY_ISO;
+  const est = d.estado === "nueva" && (d.hook_es || d.seccion);   // tarjeta de estudio
   const des = d.desarmado || {};
   const escenas = (des.escenas || []).length ? `<details><summary>Guion de la novela (escena por escena${prod ? " · tocá una y los dos videos saltan ahí" : ""})</summary><div class="des"><table class="esc">${des.escenas.map(s => `<tr${prod ? ` data-t="${esc(parseFloat(s.t) || 0)}"` : ""}><td>${esc(s.t)}${s.pack ? " 📦" : ""}</td><td>${esc(s.dice)}<br><i>${esc(s.ve)}</i></td></tr>`).join("")}</table></div></details>` : "";
   return `<article class="item ${d.estado === "descartada" ? "fuera" : ""}${prod ? " comp" : ""}" data-card="${esc(d.id)}">
     <div class="chead"><div class="av">R</div>
-      <div class="who"><b>${d.doblaje && d.codigo ? "Pulso · " + esc(d.codigo) : "RYZE · mini novela"}</b><small>${esc(d.estilo || "")}${(d.packs||[]).length ? ` · 📦 ${(d.packs||[]).length} toma${(d.packs||[]).length === 1 ? "" : "s"} del pack` : ""}${(d.subsQuemados||{}).tiene ? " · subs quemados" : ""}</small></div></div>
+      <div class="who"><b>${d.doblaje && d.codigo ? "Pulso · " + esc(d.codigo) : esc(d.marcaRef || "RYZE") + " · " + esc(est ? (FOR[d.formato] || "anuncio") : "mini novela")}</b><small>${est ? esc([d.avatar, d.producto].filter(Boolean).join(" · ")) : esc(d.estilo || "")}${(d.packs||[]).length ? ` · 📦 ${(d.packs||[]).length} toma${(d.packs||[]).length === 1 ? "" : "s"} del pack` : ""}${(d.subsQuemados||{}).tiene ? " · subs quemados" : ""}</small></div></div>
     ${prod ? `<div class="duo" data-dur="${esc(d.duracion || 0)}"><div class="par">
       <div class="vid"><video class="v-orig" src="${esc(d.origPrev || d.video)}" poster="${esc(d.thumb)}" preload="none" muted playsinline></video><span class="tag">Ryze · original</span><button class="ojob ${OJO === "orig" ? "on" : ""}" data-ojo="orig" title="Apaga el de Pulso y escuchás este">👁 ${OJO === "orig" ? "ver los dos" : "ver solo este"}</button></div>
       <div class="vid final"><video class="v-pulso" src="${esc(d.finalPrev || d.finalSubs || d.final)}#t=0.1"${d.finalThumb ? ` poster="${esc(d.finalThumb)}"` : ""} preload="none" playsinline></video><span class="tag hecho">Pulso · ${esc(d.codigo || "")}</span><button class="ojob ${OJO === "pulso" ? "on" : ""}" data-ojo="pulso" title="Apaga el original y escuchás este">👁 ${OJO === "pulso" ? "ver los dos" : "ver solo este"}</button></div></div>
       <div class="duo-bar"><button class="d-play" title="Reproducir los dos juntos">▶</button><input class="d-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"><span class="d-t">0:00</span><button class="d-ver" data-ojo="">👁 ver los dos</button><button class="d-aud" title="Qué audio escuchás">🔊 Pulso</button></div></div>` : `<div class="vid">
       <video src="${esc(d.video)}" poster="${esc(d.thumb)}" preload="none" controls playsinline></video>
-      <span class="tag ${nueva ? "nueva" : ""}">${nueva ? "Nueva · " : ""}${esc(d.duracion || "?")} s</span>
-      <span class="tag r">${esc(d.cantada === "cantada" ? "Cantada" : "Hablada")}</span></div>`}
+      <span class="tag ${nueva ? "nueva" : ""}"${est && d.puesto ? ` title="Puesto en lo que más muestra ${esc(d.marcaRef || "RYZE")} hoy"` : ""}>${nueva ? "Nueva · " : ""}${est && d.puesto ? "#" + esc(d.puesto) + " · " : ""}${esc(d.duracion || "?")} s</span>
+      <span class="tag r${est && d.explosivo ? " explo" : ""}"${est && d.explosivo ? ' title="Todavía no llegó a 90 días al aire y ya tiene 10 copias activas o más"' : ""}>${esc(est ? (d.explosivo ? "🔥 Explosivo" : d.rendimiento || (d.sigue_al_aire ? "Al aire" : "Ya bajó")) : d.cantada === "cantada" ? "Cantada" : "Hablada")}</span></div>`}
     <div class="cuerpo">
-      <div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias)} días</span><span class="pill">×${esc(d.dup)} dup</span>${(d.copias||1) > 1 ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">${d.copias} iguales</span>` : ""}</div>
+      ${est ? `<div class="meta uno"><span class="pill">${esc(d.dias_al_aire ?? d.dias ?? "?")} días al aire</span>${d.duplicados ? `<span class="pill">×${esc(d.duplicados)} dup</span>` : ""}<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span></div>` : `<div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias)} días</span><span class="pill">×${esc(d.dup)} dup</span>${(d.copias||1) > 1 ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">${d.copias} iguales</span>` : ""}</div>`}
       ${prod && packSpans(des, d).length ? `<div class="meta"><span class="pill" style="background:var(--ok-bg);color:var(--ok)">saltar a</span>${packSpans(des, d).map(p => `<button class="pill chip" data-t="${esc(p)}">📦 ${Math.round(p)} s</button>`).join("")}</div>` : ""}
-      ${d.estado === "nueva" ? `<div class="meta"><span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span><span class="pill">${esc(c.tipo)}</span></div>` : ""}
+      ${d.estado === "nueva" ? `<div class="meta">${est && d.angulo ? `<span class="pill okp">${esc(ANG[d.angulo] || d.angulo)}</span>` : ""}${est && d.hook_tipo ? `<span class="pill">${esc(HOOK[d.hook_tipo] || d.hook_tipo)}</span>` : ""}${est ? "" : `<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span><span class="pill">${esc(c.tipo)}</span>`}</div>` : ""}
       ${d.doblaje && d.titulo ? `<div class="fmt clamp2">${esc(d.titulo)}</div>` : ""}
-      <div class="idea-c clamp2">${esc(sinMd(d.resumen || d.hook || ""))}</div>
+      ${est && d.hook_es ? `<div class="hookq clamp2">${esc(d.hook_es)}</div><div class="idea-c clamp2">${esc(d.hook_visual || sinMd(d.resumen || ""))}</div>` : `<div class="idea-c clamp2">${esc(sinMd(d.resumen || d.hook || ""))}</div>`}
       ${estadoProd(d)}
       ${caja}
       <div class="acciones">${botones}</div>
@@ -818,8 +903,28 @@ function pintarHoja(){
 }
 function detalle(d){
   const prod = d.estado === "producido" || d.estado === "aprobado", des = d.desarmado || {}, c = costo(d);
-  const titulo = (d.doblaje && d.titulo) || (d.codigo ? "Pulso · " + d.codigo : "RYZE · mini novela");
-  const sub = [d.codigo, d.cantada === "cantada" ? "cantada" : "hablada", d.estilo, d.duracion ? d.duracion + " s" : ""].filter(Boolean).join(" · ");
+  const est = d.hook_es || d.seccion;
+  const titulo = (d.doblaje && d.titulo) || (est ? (d.marcaRef || "RYZE") + " · " + (FOR[d.formato] || "anuncio") : d.codigo ? "Pulso · " + d.codigo : "RYZE · mini novela");
+  const sub = est ? [SEC_TXT[d.seccion], d.duracion ? d.duracion + " s" : "", d.idioma && d.idioma !== "es" ? "en " + ({en: "inglés"}[d.idioma] || d.idioma) : ""].filter(Boolean).join(" · ")
+    : [d.codigo, d.cantada === "cantada" ? "cantada" : "hablada", d.estilo, d.duracion ? d.duracion + " s" : ""].filter(Boolean).join(" · ");
+  const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  const ficha = est ? `
+    ${d.hook_es || d.hook ? `<div class="unas"><h4>Hook</h4><div class="txt">${d.hook_es ? `<b>«${esc(d.hook_es)}»</b>` : ""}${d.hook && d.hook !== d.hook_es ? `<br><i>${esc(d.hook)}</i>` : ""}${d.hook_visual ? `<br>Se ve: ${esc(d.hook_visual)}` : ""}${d.hook_tipo ? `<br>Tipo: ${esc(HOOK[d.hook_tipo] || d.hook_tipo)}` : ""}</div></div>` : ""}
+    <dl class="ficha">
+      ${fila("Ángulo", d.angulo ? esc(ANG[d.angulo] || d.angulo) + (d.angulo_detalle ? `<br><span style="color:var(--mut)">${esc(d.angulo_detalle)}</span>` : "") : "")}
+      ${fila("Avatar", esc([d.avatar, d.avatar_genero, d.avatar_edad && d.avatar_edad !== "sin_edad" ? d.avatar_edad + " años" : ""].filter(Boolean).join(" · ")))}
+      ${fila("Formato", esc([FOR[d.formato] || d.formato, {a_camara: "a cámara", narrador: "narrador", dialogo: "diálogo", cantada: "cantada", sin_voz: "sin voz"}[d.tipo_voz], d.gente_ia ? "gente hecha con IA" : "", d.es_mini_novela ? "mini novela" : ""].filter(Boolean).join(" · ")))}
+      ${fila("Mecanismo", esc(d.mecanismo))}
+      ${fila("Prueba", esc(d.prueba))}
+      ${fila("Oferta", esc(d.oferta))}
+      ${fila("Producto", esc(d.producto))}
+      ${fila("Al aire", esc([d.primera_vez ? "desde " + ddmm(d.primera_vez) : "", d.ultima_vez && !d.sigue_al_aire ? "hasta " + ddmm(d.ultima_vez) : d.sigue_al_aire ? "sigue hoy" : "", (d.dias_al_aire ?? d.dias) != null ? (d.dias_al_aire ?? d.dias) + " días" : ""].filter(Boolean).join(" · ")))}
+      ${fila("Copias", d.copias_total ? esc(`${d.copias_al_aire || 0} al aire de ${d.copias_total}`) : "")}
+      ${fila("Duplicados", d.duplicados ? esc(`×${d.duplicados}`) : "")}
+      ${fila("Explosivo", d.explosivo ? "🔥 sí: menos de 90 días al aire y 10 copias activas o más" : "")}
+      ${fila("Puesto", d.puesto ? esc(`#${d.puesto} en lo que más muestra ${d.marcaRef || "RYZE"}`) : "")}
+      ${fila("Rendimiento", esc(d.rendimiento))}
+    </dl>` : "";
   const escenas = (des.escenas || []).length ? `<details><summary>Guion escena por escena${prod ? " · tocá una y se abre ahí" : ""}</summary><div class="des"><table class="esc">${des.escenas.map(s => `<tr${prod ? ` data-t="${esc(parseFloat(s.t) || 0)}"` : ""}><td>${esc(s.t)}${s.pack ? " 📦" : ""}</td><td>${esc(s.dice)}<br><i>${esc(s.ve)}</i></td></tr>`).join("")}</table></div></details>` : "";
   let bot = "";
   if (d.estado === "nueva") bot = `<button class="btn no" data-acc="descartar" data-id="${esc(d.id)}">No</button><button class="btn dark" data-acc="elegir" data-id="${esc(d.id)}">La quiero</button>`;
@@ -828,9 +933,10 @@ function detalle(d){
   else if (d.estado === "producido") bot = `<button class="btn dark" data-acc="revisar" data-id="${esc(d.id)}">Revisar con notas</button><button class="btn ok" data-acc="aprobar" data-id="${esc(d.id)}">Aprobar</button>`;
   else if (d.estado === "aprobado") bot = `<button class="btn" data-acc="revisar" data-id="${esc(d.id)}">Ver</button>${d.driveUrl ? `<a class="btn ok" href="${esc(d.driveUrl)}" target="_blank" rel="noopener">Drive</a>` : ""}`;
   return `<div class="hcab">${d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : ""}<div><h2>${esc(titulo)}</h2><p>${esc(sub)}</p></div><button class="x" data-cerrar aria-label="Cerrar">✕</button></div>
-    <div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias ?? "?")} días al aire</span><span class="pill">×${esc(d.dup ?? 1)} dup</span>${(d.copias||1) > 1 ? `<span class="pill acc">${d.copias} iguales</span>` : ""}</div>
+    ${est ? "" : `<div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias ?? "?")} días al aire</span><span class="pill">×${esc(d.dup ?? 1)} dup</span>${(d.copias||1) > 1 ? `<span class="pill acc">${d.copias} iguales</span>` : ""}</div>`}
     ${d.estado === "nueva" ? `<div class="costo"><b>≈ USD ${c.txt}</b><span>${esc(c.tipo)}${c.supera ? ` · <span class="tope">supera el tope de USD ${TOPE_USD}</span>` : ""}</span></div>` : ""}
-    <div class="lead">${esc(sinMd(d.resumen || d.hook || ""))}</div>
+    <div class="lead">${esc(sinMd(d.resumen || (est ? "" : d.hook) || ""))}</div>
+    ${ficha}
     ${estadoProd(d)}
     ${prod ? `<div class="links"><a href="${esc(d.finalSubs || d.final)}" target="_blank" rel="noopener" download>Bajar el video</a>${d.final && d.final !== d.finalSubs ? ` · <a href="${esc(d.final)}" target="_blank" rel="noopener" download>sin subtítulos</a>` : ""}${d.costoUsd ? ` · salió USD ${esc(d.costoUsd)}` : ""}</div>` : ""}
     ${(prod || d.doblaje) && (d.dudas||[]).length ? `<div class="unas warn"><h4>Dudas</h4><div class="txt">${d.dudas.map(esc).join("<br>")}</div></div>` : ""}
@@ -839,7 +945,7 @@ function detalle(d){
     ${d.plan ? `<div class="unas"><h4>Tu nota</h4><div class="txt" style="white-space:pre-line">${esc(d.plan)}</div></div>` : ""}
     ${(prod || d.doblaje) && (d.supervisor||{}).veredicto ? `<details><summary>Revisor: ${esc(d.supervisor.veredicto)}</summary><div class="txt" style="white-space:pre-line;margin-top:8px">${esc(d.supervisor.texto || "")}</div></details>` : ""}
     ${escenas}
-    <div class="links">${esc((d.fuente||"").split(" · ")[0] || "RYZE")}${d.inicio ? " · desde " + esc(d.inicio) : ""}${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener">anuncio original</a>` : ""}</div>
+    <div class="links">${esc((d.fuente||"").split(" · ")[0] || d.marcaRef || "RYZE")}${d.inicio ? " · desde " + esc(d.inicio) : ""}${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener">anuncio original</a>` : ""}</div>
     ${bot ? `<div class="acciones">${bot}</div>` : `<div style="height:16px"></div>`}`;
 }
 
@@ -853,7 +959,7 @@ async function accion(id, acc){
   }
   if (acc === "elegir") { abrirPlan(id); return; }
   const estado = {soltar:"nueva", descartar:"descartada", volver:"nueva"}[acc];
-  try { await fs.updateDoc(fs.doc(fs.db, COL, id), {estado: EST[estado]}); toast({descartar:"Descartada", volver:"Recuperada", soltar:"Cancelada"}[acc]); }
+  try { await fs.updateDoc(fs.doc(fs.db, COL, id), {estado: EST[estado]}); toast({descartar:"Descartada", volver:"Recuperada", soltar:"Cancelada"}[acc]); if (acc === "descartar") sacarDeElegir(id); }
   catch (e) { toast("No se pudo guardar: " + e.code); }
 }
 
@@ -863,7 +969,7 @@ function abrirPlan(id){
   planId = id;
   const c = costo(d);
   $("#planImg").src = d.thumb || "";
-  $("#planMarca").textContent = `RYZE · ${c.tipo} · ${d.duracion || "?"} s`;
+  $("#planMarca").textContent = `${d.marcaRef || "RYZE"} · ${c.tipo} · ${d.duracion || "?"} s`;
   $("#planCosto").innerHTML = `<b>≈ USD ${c.txt}</b>${c.supera ? `<span class="tope">supera el tope de USD ${TOPE_USD}</span>` : `<span>tope USD ${TOPE_USD}</span>`}`;
   $("#planTxt").value = "";
   $("#plan").classList.add("on");
@@ -878,7 +984,7 @@ $("#planSi").onclick = async () => {
   const datos = {estado: EST.lista, eligio: quien,   // directo a «lista»: diario.py no lo desarma (el chat ya lo mira con preparar.py)
                   eligioEn: new Date().toISOString(), plan: $("#planTxt").value.trim(),
                  pedido: "chat Doblaje", estimadoUsd: costo(d).usd};
-  try { await fs.updateDoc(fs.doc(fs.db, COL, planId), datos); cerrarPlan(); toast("Pedida ✓ La hace el chat de doblaje"); }
+  try { const id = planId; await fs.updateDoc(fs.doc(fs.db, COL, id), datos); cerrarPlan(); sacarDeElegir(id); toast("Pedida ✓ La hace el chat de doblaje"); }
   catch (e) { toast("No se pudo guardar: " + e.code); }
 };
 </script>
