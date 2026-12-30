@@ -598,6 +598,7 @@ function abrirVisor(id){
   if (!dd(id)) return;
   VS.orden = docs.filter(x => x.estado === "producido" || x.estado === "aprobado")
     .sort((a, b) => (b.producidoEn || "").localeCompare(a.producidoEn || "")).map(x => x.id);
+  document.querySelectorAll("#grid video").forEach(v => v.pause());   // que no siga sonando la tarjeta de atrás
   VS.abierto = id; VS.activa = null; VS.tNota = null; VS.general = false; VS.firma = "";
   $("#visor").hidden = false; document.body.style.overflow = "hidden";
   pintarVisor();
@@ -637,7 +638,7 @@ function pintarVCuerpo(){
   const jur = d.jurado && Array.isArray(d.jurado.preguntas) ? d.jurado : null;
   const secs = [...(jur ? [["jurado", jur.ok ? "✅ Jurado" : "🧑‍⚖️ Jurado", `${jur.aprobadas}/20`]] : []),
                 ...(d.ladoALado ? [["lado", "Lado a lado", ""]] : []),
-                ["escenas", "Escenas", esc9.length], ...(pants.length ? [["subs", "Subtítulos", pants.length]] : []),
+                ...(esc9.length ? [["escenas", "Escenas", esc9.length]] : []), ...(pants.length ? [["subs", "Subtítulos", pants.length]] : []),
                 ["notas", "Notas", pendN(d).length || ""]];
   if (!secs.find(s => s[0] === VS.sec)) VS.sec = "notas";
   $("#vSecs2").innerHTML = secs.map(([k, t, n]) => `<button class="vsec ${k === VS.sec ? "on" : ""}" data-sec="${k}">${t}${n !== "" ? `<b>${n}</b>` : ""}</button>`).join("");
@@ -676,7 +677,10 @@ function conectarVisor(id){
   p.playbackRate = o.playbackRate = VS.vel;
   const dur = () => p.duration || (dd(id) || {}).duracion || 0;
   const tick = () => {
-    if (Math.abs(o.currentTime - p.currentTime) > 0.5) o.currentTime = p.currentTime;
+    // sincronía suave: con poca diferencia el original acelera o frena un 5 %; solo salta si se fue más de 1 s
+    const dif = o.currentTime - p.currentTime;
+    if (!p.paused && Math.abs(dif) > 1) o.currentTime = p.currentTime;
+    o.playbackRate = !p.paused && Math.abs(dif) > 0.08 ? VS.vel * (dif > 0 ? 0.95 : 1.05) : VS.vel;
     const pc = dur() ? Math.min(100, p.currentTime / dur() * 100) : 0;
     $("#vHecho").style.width = pc + "%"; $("#vCz").style.left = pc + "%";
     $("#vTc").innerHTML = `<b>${tcv(p.currentTime)}</b> / ${tcv(dur(), false)}`;
@@ -688,13 +692,18 @@ function conectarVisor(id){
   };
   ["timeupdate", "play", "pause", "loadedmetadata", "seeked"].forEach(e => p.addEventListener(e, tick));
   p.addEventListener("loadedmetadata", pintarVPista);
-  p.addEventListener("play", () => o.play().catch(() => {}));
+  p.addEventListener("play", () => { if (Math.abs(o.currentTime - p.currentTime) > 0.3) o.currentTime = p.currentTime; o.play().catch(() => {}); });
   p.addEventListener("pause", () => o.pause());
+  // si el nuestro se queda cargando, el original lo espera (antes seguía de largo y después saltaba);
+  // si el que se atrasa es el original, se acomoda solo con la sincronía suave
+  p.addEventListener("waiting", () => { if (!o.paused) { o.pause(); VS.esperaP = true; } });
+  p.addEventListener("playing", () => { if (VS.esperaP) { VS.esperaP = false; o.currentTime = p.currentTime; o.play().catch(() => {}); } });
   p.addEventListener("ended", () => o.pause());
-  const tg = () => p.paused ? (p.play(), o.play().catch(() => {})) : p.pause();
+  const tg = () => { VS.esperaP = false; p.paused ? (p.play(), o.play().catch(() => {})) : p.pause(); };
   $("#vPlay").onclick = tg; p.onclick = tg; o.onclick = tg;
-  $("#vAtras").onclick = () => { p.currentTime = Math.max(0, p.currentTime - 2); };
-  $("#vAdel").onclick = () => { p.currentTime = Math.min(dur(), p.currentTime + 2); };
+  const ir = t => { p.currentTime = t; o.currentTime = t; };
+  $("#vAtras").onclick = () => ir(Math.max(0, p.currentTime - 2));
+  $("#vAdel").onclick = () => ir(Math.min(dur(), p.currentTime + 2));
   $("#vVel").onclick = () => { VS.vel = VELS[(VELS.indexOf(VS.vel) + 1) % VELS.length]; p.playbackRate = o.playbackRate = VS.vel; $("#vVel").textContent = VS.vel + "×"; };
   $("#vAud").onclick = () => { VS.audio = VS.audio === "pulso" ? "ryze" : "pulso"; p.muted = VS.audio !== "pulso"; o.muted = VS.audio !== "ryze"; $("#vAud").textContent = VS.audio === "pulso" ? "🔊 Pulso" : "🔊 Ryze"; };
   $("#vbox").querySelectorAll("[data-ojo]").forEach(b => b.onclick = e => {
@@ -812,8 +821,8 @@ document.addEventListener("keydown", e => {
   const p = VV(), o = $("#vvO"), k = e.key;
   if (k === "Escape"){ cerrarVisor(); return; }
   if (k === " " && p){ e.preventDefault(); p.paused ? (p.play(), o.play().catch(() => {})) : p.pause(); }
-  else if (k === "ArrowLeft" && p){ e.preventDefault(); p.currentTime = Math.max(0, p.currentTime - 2); }
-  else if (k === "ArrowRight" && p){ e.preventDefault(); p.currentTime = p.currentTime + 2; }
+  else if (k === "ArrowLeft" && p){ e.preventDefault(); const t = Math.max(0, p.currentTime - 2); p.currentTime = t; const o2 = $("#vvO"); if (o2) o2.currentTime = t; }
+  else if (k === "ArrowRight" && p){ e.preventDefault(); const t = p.currentTime + 2; p.currentTime = t; const o2 = $("#vvO"); if (o2) o2.currentTime = t; }
   else if (k === "ArrowDown" && vecinoV(1)){ e.preventDefault(); abrirVisor(vecinoV(1)); }
   else if (k === "ArrowUp" && vecinoV(-1)){ e.preventDefault(); abrirVisor(vecinoV(-1)); }
   else if ((k === "n" || k === "N") && (dd(VS.abierto) || {}).estado === "producido"){ e.preventDefault(); if (p){ p.pause(); o.pause(); VS.general = false; VS.tNota = p.currentTime; $("#vDonde").textContent = tcv(VS.tNota); } $("#vTexto").focus(); }
