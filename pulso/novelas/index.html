@@ -243,6 +243,10 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 .nota .info{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--smut);font:italic 700 10px/1 Georgia,serif;color:var(--smut);cursor:pointer;position:relative;outline:0}
 .nota .info:hover::after,.nota .info:focus::after{content:attr(data-r);position:absolute;bottom:140%;right:-8px;width:min(230px,60vw);background:var(--ssoft);border:1px solid var(--sline2);color:var(--stxt);font:400 11.5px/1.45 'Poppins',-apple-system,sans-serif;font-style:normal;padding:7px 9px;border-radius:9px;white-space:normal;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 </style>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
+<link rel="preconnect" href="https://firebasestorage.googleapis.com">
 </head>
 <body>
 <div id="login">
@@ -351,7 +355,7 @@ async function arrancar(){
   onSnapshot(query(collection(db, COL), where("marca", "==", MARCA)), snap => {
     docs = snap.docs.map(d => { const x = d.data(); return {id: d.id, ...x, estado: EST_INV[x.estado] || x.estado}; })
       .filter(d => /^\d{4}-/.test(d.fecha || ""));
-    pintar();
+    pintarSiCambio();
   }, err => { $("#grid").innerHTML = `<div class="vacio">No se pudo cargar (${esc(err.code)}). Recargá la página.</div>`; });
 }
 
@@ -372,7 +376,13 @@ document.addEventListener("click", e => { if (!$("#infoPop").hidden && !e.target
 
 const sinMd = t => String(t).replace(/\*\*/g, "");
 const pasa = d => { const q = BUSCA.trim().toLowerCase(); return !q || [d.codigo, d.titulo, d.resumen, d.hook, d.doblaje, d.estilo].join(" ").toLowerCase().includes(q); };
-function pintar(){
+let FIRMA_DOCS = "", PINTAR_PENDIENTE = false;
+const firmaDocs = () => JSON.stringify(docs);
+function pintarSiCambio(){ const f = firmaDocs(); if (f === FIRMA_DOCS) return; FIRMA_DOCS = f; pintar(true); }
+const suena = () => [...document.querySelectorAll("#grid video")].some(v => !v.paused && !v.ended);
+document.addEventListener("pause", e => { if (PINTAR_PENDIENTE && e.target.closest && e.target.closest("#grid") && !suena()) { PINTAR_PENDIENTE = false; pintar(); } }, true);
+function pintar(desdeDatos){
+  if (desdeDatos && suena()) { PINTAR_PENDIENTE = true; return; }   // no cortar el video que estás mirando
   const fechas = [...new Set(docs.map(d => d.fecha))].sort().reverse();
   hoy = fechas[0] || "";
   const nuevas = docs.filter(d => d.estado === "nueva");
@@ -455,7 +465,7 @@ function armarDuo(duo){
         t = duo.querySelector(".d-t"), aud = duo.querySelector(".d-aud");
   let audio = "pulso";
   o.muted = true; p.muted = false;
-  const dur = () => p.duration || o.duration || 0;
+  const dur = () => p.duration || o.duration || Number(duo.dataset.dur) || 0;
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const irA = s => { p.currentTime = s; o.currentTime = s; };
   const toggle = () => { if (p.paused) { p.play(); o.play().catch(() => {}); } else { p.pause(); o.pause(); } };
@@ -770,9 +780,9 @@ function tarjeta(d){
   return `<article class="item ${d.estado === "descartada" ? "fuera" : ""}${prod ? " comp" : ""}" data-card="${esc(d.id)}">
     <div class="chead"><div class="av">R</div>
       <div class="who"><b>${d.doblaje && d.codigo ? "Pulso · " + esc(d.codigo) : "RYZE · mini novela"}</b><small>${esc(d.estilo || "")}${(d.packs||[]).length ? ` · 📦 ${(d.packs||[]).length} toma${(d.packs||[]).length === 1 ? "" : "s"} del pack` : ""}${(d.subsQuemados||{}).tiene ? " · subs quemados" : ""}</small></div></div>
-    ${prod ? `<div class="duo"><div class="par">
-      <div class="vid"><video class="v-orig" src="${esc(d.origPrev || d.video)}" poster="${esc(d.thumb)}" preload="metadata" muted playsinline></video><span class="tag">Ryze · original</span><button class="ojob ${OJO === "orig" ? "on" : ""}" data-ojo="orig" title="Apaga el de Pulso y escuchás este">👁 ${OJO === "orig" ? "ver los dos" : "ver solo este"}</button></div>
-      <div class="vid final"><video class="v-pulso" src="${esc(d.finalPrev || d.finalSubs || d.final)}#t=0.1"${d.finalThumb ? ` poster="${esc(d.finalThumb)}"` : ""} preload="metadata" playsinline></video><span class="tag hecho">Pulso · ${esc(d.codigo || "")}</span><button class="ojob ${OJO === "pulso" ? "on" : ""}" data-ojo="pulso" title="Apaga el original y escuchás este">👁 ${OJO === "pulso" ? "ver los dos" : "ver solo este"}</button></div></div>
+    ${prod ? `<div class="duo" data-dur="${esc(d.duracion || 0)}"><div class="par">
+      <div class="vid"><video class="v-orig" src="${esc(d.origPrev || d.video)}" poster="${esc(d.thumb)}" preload="none" muted playsinline></video><span class="tag">Ryze · original</span><button class="ojob ${OJO === "orig" ? "on" : ""}" data-ojo="orig" title="Apaga el de Pulso y escuchás este">👁 ${OJO === "orig" ? "ver los dos" : "ver solo este"}</button></div>
+      <div class="vid final"><video class="v-pulso" src="${esc(d.finalPrev || d.finalSubs || d.final)}#t=0.1"${d.finalThumb ? ` poster="${esc(d.finalThumb)}"` : ""} preload="none" playsinline></video><span class="tag hecho">Pulso · ${esc(d.codigo || "")}</span><button class="ojob ${OJO === "pulso" ? "on" : ""}" data-ojo="pulso" title="Apaga el original y escuchás este">👁 ${OJO === "pulso" ? "ver los dos" : "ver solo este"}</button></div></div>
       <div class="duo-bar"><button class="d-play" title="Reproducir los dos juntos">▶</button><input class="d-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"><span class="d-t">0:00</span><button class="d-ver" data-ojo="">👁 ver los dos</button><button class="d-aud" title="Qué audio escuchás">🔊 Pulso</button></div></div>` : `<div class="vid">
       <video src="${esc(d.video)}" poster="${esc(d.thumb)}" preload="none" controls playsinline></video>
       <span class="tag ${nueva ? "nueva" : ""}">${nueva ? "Nueva · " : ""}${esc(d.duracion || "?")} s</span>
