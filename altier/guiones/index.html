@@ -1729,6 +1729,8 @@ function arrancar(quien){
 const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), aB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
 const norma = t => String(t || '').trim().toLowerCase();
 async function sha(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+/* 29/12 Nacho: «me das acceso para ver la app como si fuera alguna creadora»: con ?ver=creadora la sesión se guarda aparte y no pisa la del equipo */
+const SLOT = /[?&]ver=creadora\b/.test(location.search) ? 'sala-llave-ver' : 'sala-llave';
 async function llaveDe(clave){
   const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(norma(clave)), 'PBKDF2', false, ['deriveKey']);
   const salt = (await crypto.subtle.digest('SHA-256', enc.encode('sala-cima:sal:' + norma(clave)))).slice(0, 16);
@@ -1742,11 +1744,11 @@ async function abrirPaquete(id, llave){   // null si esa clave no tiene paquete 
 async function entrarCifrado(clave){
   const id = (await sha('sala-cima:id:' + norma(clave))).slice(0, 20), llave = await llaveDe(clave), p = await abrirPaquete(id, llave);
   if (!p) return false;
-  try { localStorage.setItem('sala-llave', id + '.' + aB64(await crypto.subtle.exportKey('raw', llave))); } catch (e) {}
+  try { localStorage.setItem(SLOT, id + '.' + aB64(await crypto.subtle.exportKey('raw', llave))); } catch (e) {}
   S.paquete = p; arrancar(p.quien); return true;
 }
 async function recordarCifrado(){   // en este dispositivo ya se entró: se abre con la llave guardada
-  let g = ''; try { g = localStorage.getItem('sala-llave') || ''; } catch (e) {}
+  let g = ''; try { g = localStorage.getItem(SLOT) || ''; } catch (e) {}
   const [id, k] = g.split('.'); if (!id || !k) return false;
   try { const llave = await crypto.subtle.importKey('raw', deB64(k), {name: 'AES-GCM'}, true, ['decrypt']), p = await abrirPaquete(id, llave);
     if (!p) return false; S.paquete = p; arrancar(p.quien); return true; } catch (e) { return false; }
