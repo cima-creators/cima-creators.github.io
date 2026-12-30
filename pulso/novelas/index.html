@@ -61,6 +61,7 @@ select{border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);bo
 .sw input{position:absolute;opacity:0;pointer-events:none}
 .sw span{width:34px;height:20px;border-radius:99px;background:color-mix(in srgb,var(--txt) 18%,transparent);position:relative;transition:background .2s}
 .sw span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.sw .ocultas{font-style:normal;font-weight:400;color:var(--sub,#86868b);margin-left:2px}.sw .ocultas:empty{display:none}
 .sw input:checked+span{background:#34c759}.sw input:checked+span::after{transform:translateX(14px)}
 .hookq{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em;margin:2px 0 4px}
 .hookq::before{content:"“"}.hookq::after{content:"”"}
@@ -299,7 +300,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
         <button class="mt" data-s="otras_marcas">Otras marcas<b id="cS_otras_marcas"></b></button>
       </div>
       <div class="estfil solo-elegir" id="estfil">
-        <label class="sw" title="Prendido: solo lo que sigue pautando hoy. Orden: explosivos primero, después más días al aire"><input type="checkbox" id="alAire" checked><span></span>Siguen al aire</label>
+        <label class="sw" title="Prendido: solo lo que sigue pautando hoy. Orden: explosivos primero, después más días al aire"><input type="checkbox" id="alAire" checked><span></span>Siguen al aire<em id="nOcultas" class="ocultas"></em></label>
         <select id="fAng" aria-label="Ángulo"><option value="">Todos los ángulos</option><option value="bajar_de_peso">Bajar de peso</option><option value="hinchazon_digestion">Hinchazón y digestión</option><option value="parasitos_detox">Parásitos / detox</option><option value="estres_cortisol">Estrés y cortisol</option><option value="energia_cansancio">Energía y cansancio</option><option value="cafe_que_hace_mal">El café que hace mal</option><option value="foco_mente">Foco y mente</option><option value="hormonas_menopausia">Hormonas y menopausia</option><option value="antojos_azucar">Antojos y azúcar</option><option value="higado_alcohol">Hígado y alcohol</option><option value="mal_aliento_boca">Mal aliento</option><option value="cara_hinchada_piel">Cara hinchada y piel</option><option value="dolor_inflamacion">Dolor e inflamación</option><option value="dejar_un_vicio">Dejar un vicio</option><option value="sueno">Sueño</option><option value="inmunidad">Inmunidad</option><option value="oferta_kit_gratis">Oferta / kit gratis</option><option value="cuidado_con_copias">Cuidado con las copias</option><option value="sabor_ritual">Sabor y ritual</option><option value="otro">Otro</option></select>
         <select id="fFor" aria-label="Formato"><option value="">Todos los formatos</option><option value="historia_animada">Historia animada</option><option value="cancion_animada">Canción animada</option><option value="organo_u_objeto_que_habla">Órgano u objeto que habla</option><option value="experimento_o_comparacion">Experimento o comparación</option><option value="testimonio_a_camara">Testimonio a cámara</option><option value="medico_o_experto">Médico o experto</option><option value="podcast_o_entrevista">Podcast o entrevista</option><option value="sketch_filmado">Sketch filmado</option><option value="narrador_sobre_tomas">Narrador sobre tomas</option><option value="demo_o_receta">Demo o receta</option><option value="unboxing_o_kit">Unboxing o kit</option><option value="antes_y_despues">Antes y después</option><option value="oferta_grafica">Oferta gráfica</option><option value="otro">Otro</option></select>
         <select id="fHook" aria-label="Tipo de hook"><option value="">Todos los hooks</option><option value="sintoma_mostrado">Síntoma mostrado</option><option value="chisme_o_drama">Chisme o drama</option><option value="advertencia_no_lo_hagas">Advertencia («no lo hagas»)</option><option value="pregunta">Pregunta</option><option value="resultado_primero">Resultado primero</option><option value="secreto_o_descubrimiento">Secreto o descubrimiento</option><option value="desafio_o_experimento">Desafío o experimento</option><option value="oferta_o_precio">Oferta o precio</option><option value="autoridad">Autoridad</option><option value="humor">Humor</option><option value="otro">Otro</option></select>
@@ -415,8 +416,12 @@ function seccionDe(d){
 }
 const alAireDe = d => d.sigue_al_aire ?? !!d.activo;
 function verElegir(){
-  return (EL.todas || []).filter(d => d.estado === "nueva" && seccionDe(d) === EL.sec && (!EL.alAire || alAireDe(d)) && (!EL.ang || d.angulo === EL.ang)
-    && (!EL.forx || d.formato === EL.forx) && (!EL.hook || d.hook_tipo === EL.hook)).sort(ordenElegir);
+  const base = (EL.todas || []).filter(d => d.estado === "nueva" && seccionDe(d) === EL.sec && (!EL.ang || d.angulo === EL.ang)
+    && (!EL.forx || d.formato === EL.forx) && (!EL.hook || d.hook_tipo === EL.hook));
+  // cuántas esconde el interruptor (NV09 30/12: que Nacho no crea que faltan)
+  const bajaron = base.filter(d => !alAireDe(d)).length, o = document.getElementById("nOcultas");
+  if (o) o.textContent = EL.alAire && bajaron ? ` · +${bajaron} que ya bajaron` : "";
+  return base.filter(d => !EL.alAire || alAireDe(d)).sort(ordenElegir);
 }
 async function cargarElegir(desdeCero){
   if (!DATOS) return;
