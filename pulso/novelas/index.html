@@ -259,6 +259,8 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 .jvotos i.no{background:rgba(255,90,70,.25)}
 .nota .info{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--smut);font:italic 700 10px/1 Georgia,serif;color:var(--smut);cursor:pointer;position:relative;outline:0}
 .nota .info:hover::after,.nota .info:focus::after{content:attr(data-r);position:absolute;bottom:140%;right:-8px;width:min(230px,60vw);background:var(--ssoft);border:1px solid var(--sline2);color:var(--stxt);font:400 11.5px/1.45 'Poppins',-apple-system,sans-serif;font-style:normal;padding:7px 9px;border-radius:9px;white-space:normal;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.idea-c.pulso{background:var(--ok-bg);border-radius:8px;padding:6px 8px;margin-top:6px}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
@@ -312,7 +314,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 <div id="hojaCapa" class="capa" role="dialog" aria-modal="true" aria-label="Detalle"><div class="hoja" id="hoja"></div></div>
 <div id="plan" class="capa" role="dialog" aria-modal="true" aria-labelledby="planT"><div class="hoja">
   <div class="hcab"><img id="planImg" alt=""><div><h2 id="planT">¿La hacemos?</h2><p id="planMarca"></p></div></div>
-  <p class="linea">Se traduce entero tal cual; se saca solo un ingrediente que no tenemos, precios en dólares y California; pack de Pulso; carteles traducidos.</p>
+  <p class="linea" id="planLinea">Se traduce entero tal cual; se saca solo un ingrediente que no tenemos, precios en dólares y California; pack de Pulso; carteles traducidos.</p>
   <div class="costo" id="planCosto"></div>
   <input id="planTxt" placeholder="Algo para tener en cuenta (opcional)">
   <div class="acciones"><button class="btn" id="planNo">Cancelar</button><button class="btn dark" id="planSi">Confirmar</button></div>
@@ -328,7 +330,9 @@ const EST_INV = Object.fromEntries(Object.entries(EST).map(([a,b]) => [b,a]));
 const MAX_CAMBIOS = 3, TOPE_USD = 3;
 // costo estimado del doblaje: lo que costaron de verdad nuestros 18 videos (con sus muestras), por tipo y por segundo
 // cantadas/rapeadas 12 videos: 1,25 + 0,003/s · animadas habladas 4: 1,0 + 0,005/s · con personas reales (ryze-14): 0,021/s
+const OTRA = d => d.seccion === "otras_marcas";   // otra marca, sin licencia: imágenes y música se hacen de cero
 function costo(d){
+  if (OTRA(d)) return {tipo: "se hace de cero", usd: null, txt: "a estimar", supera: false, cero: true};
   const s = Number(d.duracion) || 60, est = String(d.estilo || "");
   let tipo, usd;
   if (d.cantada === "cantada" || d.categoria === "cantado") { tipo = "cantada"; usd = 1.25 + 0.003 * s; }
@@ -853,6 +857,7 @@ function estadoProd(d){
   if (grupoProd(d) === "arreglo")   // el motivo en una línea (entero al pasar el mouse)
     return `<div class="aviso ${d.estado === "fallo" ? "mal" : "w"}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(motivoArreglo(d))}">${d.estado === "fallo" ? "No salió" : "En arreglo"}: ${esc(motivoArreglo(d))}</div>`;
   if (esAprobada(d)) return `<div class="aviso ok">✓ Aprobada${d.aprobadoEn ? " el " + esc(ddmm(d.aprobadoEn)) : ""}${d.enDrive ? " · En Drive · " + esc(d.enDrive) : d.doblaje ? "" : " · pasando a Drive…"}</div>`;
+  if ((d.estado === "elegida" || d.estado === "lista") && OTRA(d)) return `<div class="aviso w">Pedida ✓ · otra marca: se hace de cero</div>`;
   if (d.estado === "elegida" || d.estado === "lista") return `<div class="aviso w">Pedida ✓ · la hace el chat de doblaje</div>`;
   if (d.estado === "produciendo") return `<div class="aviso w">${d.tomadoPor ? "Haciéndose en el chat de doblaje…" : "Re-doblando: voz, música, pack de Pulso y subtítulos…"}</div>`;
   if (d.estado === "cambiar") return `<div class="aviso w">Haciendo el cambio: ${esc(d.cambioNota || "")}</div>`;
@@ -860,6 +865,10 @@ function estadoProd(d){
   return "";
 }
 
+const pillCosto = c => c.cero ? `<span class="pill acc" title="Otra marca sin licencia: imágenes y música se hacen de cero · costo a estimar">De cero</span>`
+  : `<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span>`;
+const pillVoz = d => d.voz ? `<span class="pill${d.voz === "a confirmar" ? " warn" : ""}">${esc(d.voz === "a confirmar" ? "voz a confirmar" : d.voz)}</span>` : "";
+const num = n => Number(n || 0).toLocaleString("es-AR");
 function tarjeta(d){
   const prod = d.estado === "producido" || d.estado === "aprobado";
   let botones = "";
@@ -887,11 +896,12 @@ function tarjeta(d){
       <span class="tag ${nueva ? "nueva" : ""}"${est && d.puesto ? ` title="Puesto en lo que más muestra ${esc(d.marcaRef || "RYZE")} hoy"` : ""}>${nueva ? "Nueva · " : ""}${est && d.puesto ? "#" + esc(d.puesto) + " · " : ""}${esc(d.duracion || "?")} s</span>
       <span class="tag r${est && d.explosivo ? " explo" : ""}"${est && d.explosivo ? ' title="Todavía no llegó a 90 días al aire y ya tiene 10 copias activas o más"' : ""}>${esc(est ? (d.explosivo ? "🔥 Explosivo" : d.rendimiento || (d.sigue_al_aire ? "Al aire" : "Ya bajó")) : d.cantada === "cantada" ? "Cantada" : "Hablada")}</span></div>`}
     <div class="cuerpo">
-      ${est ? `<div class="meta uno"><span class="pill">${esc(d.dias_al_aire ?? d.dias ?? "?")} días al aire</span>${d.duplicados ? `<span class="pill">×${esc(d.duplicados)} dup</span>` : ""}<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span></div>` : `<div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias)} días</span><span class="pill">×${esc(d.dup)} dup</span>${(d.copias||1) > 1 ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">${d.copias} iguales</span>` : ""}</div>`}
+      ${est ? `<div class="meta uno"><span class="pill">${esc(d.dias_al_aire ?? d.dias ?? "?")} días al aire</span>${d.duplicados ? `<span class="pill">×${esc(d.duplicados)} dup</span>` : ""}${pillCosto(c)}</div>` : `<div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias)} días</span><span class="pill">×${esc(d.dup)} dup</span>${(d.copias||1) > 1 ? `<span class="pill" style="background:var(--acc-bg);color:var(--acc)">${d.copias} iguales</span>` : ""}</div>`}
       ${prod && packSpans(des, d).length ? `<div class="meta"><span class="pill" style="background:var(--ok-bg);color:var(--ok)">saltar a</span>${packSpans(des, d).map(p => `<button class="pill chip" data-t="${esc(p)}">📦 ${Math.round(p)} s</button>`).join("")}</div>` : ""}
-      ${d.estado === "nueva" ? `<div class="meta">${est && d.angulo ? `<span class="pill okp">${esc(ANG[d.angulo] || d.angulo)}</span>` : ""}${est && d.hook_tipo ? `<span class="pill">${esc(HOOK[d.hook_tipo] || d.hook_tipo)}</span>` : ""}${est ? "" : `<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span><span class="pill">${esc(c.tipo)}</span>`}</div>` : ""}
+      ${d.estado === "nueva" ? `<div class="meta">${OTRA(d) ? pillVoz(d) : ""}${est && d.angulo ? `<span class="pill okp">${esc(ANG[d.angulo] || d.angulo)}</span>` : ""}${est && d.hook_tipo ? `<span class="pill">${esc(HOOK[d.hook_tipo] || d.hook_tipo)}</span>` : ""}${est ? "" : `<span class="pill ${c.supera ? "warn" : "acc"}">≈ USD ${c.txt}${c.supera ? " · supera el tope" : ""}</span><span class="pill">${esc(c.tipo)}</span>`}</div>` : ""}
       ${d.doblaje && d.titulo ? `<div class="fmt clamp2">${esc(d.titulo)}</div>` : ""}
-      ${est && d.hook_es ? `<div class="hookq clamp2">${esc(d.hook_es)}</div><div class="idea-c clamp2">${esc(d.hook_visual || sinMd(d.resumen || ""))}</div>` : `<div class="idea-c clamp2">${esc(sinMd(d.resumen || d.hook || ""))}</div>`}
+      ${est && d.hook_es ? `<div class="hookq clamp2">${esc(d.hook_es)}</div><div class="idea-c clamp2">${esc(d.hook_visual || (OTRA(d) && d.historia) || sinMd(d.resumen || ""))}</div>` : `<div class="idea-c clamp2">${esc(sinMd(d.resumen || d.hook || ""))}</div>`}
+      ${OTRA(d) && d.que_cambiar ? `<div class="idea-c pulso"><div class="clamp3"><b>Para Pulso:</b> ${esc(d.que_cambiar)}</div></div>` : ""}
       ${estadoProd(d)}
       ${caja}
       <div class="acciones">${botones}</div>
@@ -938,6 +948,8 @@ function detalle(d){
       ${fila("Explosivo", d.explosivo ? "🔥 sí: menos de 90 días al aire y 10 copias activas o más" : "")}
       ${fila("Puesto", d.puesto ? esc(`#${d.puesto} en lo que más muestra ${d.marcaRef || "RYZE"}`) : "")}
       ${fila("Rendimiento", esc(d.rendimiento))}
+      ${fila("Se ve", esc(d.se_ve))}
+      ${fila("Alcance", d.alcance_europa || d.alcance_30d ? esc([d.alcance_europa ? num(d.alcance_europa) + " en Europa" : "", d.alcance_30d ? num(d.alcance_30d) + " en 30 días" : ""].filter(Boolean).join(" · ")) : "")}
     </dl>` : "";
   const escenas = (des.escenas || []).length ? `<details><summary>Guion escena por escena${prod ? " · tocá una y se abre ahí" : ""}</summary><div class="des"><table class="esc">${des.escenas.map(s => `<tr${prod ? ` data-t="${esc(parseFloat(s.t) || 0)}"` : ""}><td>${esc(s.t)}${s.pack ? " 📦" : ""}</td><td>${esc(s.dice)}<br><i>${esc(s.ve)}</i></td></tr>`).join("")}</table></div></details>` : "";
   let bot = "";
@@ -948,8 +960,12 @@ function detalle(d){
   else if (d.estado === "aprobado") bot = `<button class="btn" data-acc="revisar" data-id="${esc(d.id)}">Ver</button>${d.driveUrl ? `<a class="btn ok" href="${esc(d.driveUrl)}" target="_blank" rel="noopener">Drive</a>` : ""}`;
   return `<div class="hcab">${d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : ""}<div><h2>${esc(titulo)}</h2><p>${esc(sub)}</p></div><button class="x" data-cerrar aria-label="Cerrar">✕</button></div>
     ${est ? "" : `<div class="meta uno">${d.calidad ? `<span class="pill acc">${"★".repeat(d.calidad)}${"☆".repeat(5-d.calidad)}</span>` : ""}<span class="pill">${esc(d.dias ?? "?")} días al aire</span><span class="pill">×${esc(d.dup ?? 1)} dup</span>${(d.copias||1) > 1 ? `<span class="pill acc">${d.copias} iguales</span>` : ""}</div>`}
-    ${d.estado === "nueva" ? `<div class="costo"><b>≈ USD ${c.txt}</b><span>${esc(c.tipo)}${c.supera ? ` · <span class="tope">supera el tope de USD ${TOPE_USD}</span>` : ""}</span></div>` : ""}
-    <div class="lead">${esc(sinMd(d.resumen || (est ? "" : d.hook) || ""))}</div>
+    ${d.estado === "nueva" ? (c.cero ? `<div class="costo"><b>Se hace de cero</b><span>otra marca, sin licencia: imágenes y música nuevas · costo a estimar</span></div>`
+      : `<div class="costo"><b>≈ USD ${c.txt}</b><span>${esc(c.tipo)}${c.supera ? ` · <span class="tope">supera el tope de USD ${TOPE_USD}</span>` : ""}</span></div>`) : ""}
+    ${OTRA(d) ? `<div class="meta uno">${pillVoz(d)}${d.para_quien ? `<span class="pill okp">${esc(d.para_quien)}</span>` : ""}${d.idioma && d.idioma !== "es" ? `<span class="pill">en ${esc({en: "inglés"}[d.idioma] || d.idioma)}</span>` : ""}</div>` : ""}
+    <div class="lead">${esc(OTRA(d) && d.historia ? d.historia : sinMd(d.resumen || (est ? "" : d.hook) || ""))}</div>
+    ${OTRA(d) && d.que_cambiar ? `<div class="unas"><h4>Qué cambia para Pulso</h4><div class="txt">${esc(d.que_cambiar)}</div></div>` : ""}
+    ${OTRA(d) && d.ojo ? `<div class="unas warn"><h4>Ojo</h4><div class="txt">${esc(d.ojo)}</div></div>` : ""}
     ${ficha}
     ${estadoProd(d)}
     ${prod ? `<div class="links"><a href="${esc(d.finalSubs || d.final)}" target="_blank" rel="noopener" download>Bajar el video</a>${d.final && d.final !== d.finalSubs ? ` · <a href="${esc(d.final)}" target="_blank" rel="noopener" download>sin subtítulos</a>` : ""}${d.costoUsd ? ` · salió USD ${esc(d.costoUsd)}` : ""}</div>` : ""}
@@ -984,7 +1000,10 @@ function abrirPlan(id){
   const c = costo(d);
   $("#planImg").src = d.thumb || "";
   $("#planMarca").textContent = `${d.marcaRef || "RYZE"} · ${c.tipo} · ${d.duracion || "?"} s`;
-  $("#planCosto").innerHTML = `<b>≈ USD ${c.txt}</b>${c.supera ? `<span class="tope">supera el tope de USD ${TOPE_USD}</span>` : `<span>tope USD ${TOPE_USD}</span>`}`;
+  $("#planCosto").innerHTML = c.cero ? `<b>Se hace de cero</b><span>sin licencia · costo a estimar</span>`
+    : `<b>≈ USD ${c.txt}</b>${c.supera ? `<span class="tope">supera el tope de USD ${TOPE_USD}</span>` : `<span>tope USD ${TOPE_USD}</span>`}`;
+  $("#planLinea").textContent = OTRA(d) ? `Otra marca, sin licencia: se arma de cero para Pulso (imágenes y música nuevas).${d.que_cambiar ? " " + d.que_cambiar : ""}`
+    : "Se traduce entero tal cual; se saca solo un ingrediente que no tenemos, precios en dólares y California; pack de Pulso; carteles traducidos.";
   $("#planTxt").value = "";
   $("#plan").classList.add("on");
 }
@@ -997,8 +1016,8 @@ $("#planSi").onclick = async () => {
   const d = docs.find(x => x.id === planId); if (!d) return;
   const datos = {estado: EST.lista, eligio: quien,   // directo a «lista»: diario.py no lo desarma (el chat ya lo mira con preparar.py)
                   eligioEn: new Date().toISOString(), plan: $("#planTxt").value.trim(),
-                 pedido: "chat Doblaje", estimadoUsd: costo(d).usd};
-  try { const id = planId; await fs.updateDoc(fs.doc(fs.db, COL, id), datos); cerrarPlan(); sacarDeElegir(id); toast("Pedida ✓ La hace el chat de doblaje"); }
+                 ...(OTRA(d) ? {pedido: "otras marcas · de cero"} : {pedido: "chat Doblaje", estimadoUsd: costo(d).usd})};
+  try { const id = planId; await fs.updateDoc(fs.doc(fs.db, COL, id), datos); cerrarPlan(); sacarDeElegir(id); toast(OTRA(d) ? "Pedida ✓ Otra marca: se hace de cero" : "Pedida ✓ La hace el chat de doblaje"); }
   catch (e) { toast("No se pudo guardar: " + e.code); }
 };
 </script>
