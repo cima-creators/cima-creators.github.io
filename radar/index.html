@@ -78,6 +78,11 @@ h2{font-size:18px;margin:30px 0 6px}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap}
 th{position:sticky;top:0;background:#fff;z-index:2;text-align:left;font-weight:500;color:var(--sub);padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
 th.num,td.num{text-align:right}
+.colh{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;z-index:4}
+th:hover .colh{border-right:2px solid var(--line)}.colh:hover,body.colrsz .colh{border-right:2px solid #8a8a93}
+body.colrsz{cursor:col-resize;user-select:none}
+th.colmv{opacity:.35}th.coll{box-shadow:inset 3px 0 0 #111}th.colr{box-shadow:inset -3px 0 0 #111}
+.colrst{font-size:11.5px;color:var(--sub);padding:6px 12px;text-align:right}.colrst span{cursor:pointer}.colrst span:hover{color:var(--txt)}
 th.ord{color:var(--txt);font-weight:600}
 th:first-child,td:first-child{position:sticky;left:0;background:#fff;z-index:1}
 th:first-child{z-index:3}
@@ -2012,6 +2017,74 @@ function togMet(k, on) { const id = est.pantalla.slice(2), act = metricasDe(id);
 function setGasto(v) { est.minGasto = v; guardarFiltros(); dibujar(); }
 function setVista(v) { est.vista = v; guardar("vista", v); guardarFiltros(); dibujar(); }
 function ordenar(m) { const o = est.orden && !est.orden.g ? est.orden : { m: REPORTES[est.pantalla.slice(2)].o, dir: "desc" }; est.orden = o.m === m ? { m, dir: o.dir === "desc" ? "asc" : "desc" } : { m, dir: m === "nombre" ? "asc" : "desc" }; dibujarCuerpo(); }
+// Columnas de cualquier tabla: achicar o agrandar (borde derecho del título), mover (arrastrar el título).
+// Queda guardado en este navegador: el ancho por nombre de columna, el orden por pantalla y tabla.
+const COLS = leer("cols", { orden: {}, ancho: {} }); let _ctN = 0, _rsz = null, _rszT = 0, _drag = null;
+const colKey = th => [...th.childNodes].filter(n => !(n.classList && (n.classList.contains("nmet") || n.classList.contains("colh")))).map(n => n.textContent).join("").replace(/[↓↑]/g, "").trim() || "·";
+function colFilas(t) {
+  const hr = t.tHead && t.tHead.rows.length === 1 && t.tHead.rows[0]; if (!hr || t.classList.contains("cierre") || t.classList.contains("matriz")) return null;
+  const n = hr.cells.length; if (n < 2) return null;
+  const filas = [hr, ...[...t.tBodies].flatMap(b => [...b.rows]), ...(t.tFoot ? [...t.tFoot.rows] : [])];
+  return filas.some(r => r.cells.length !== n || [...r.cells].some(c => c.colSpan > 1 || c.rowSpan > 1)) ? null : filas;
+}
+function colEstilo(t) {
+  let st = document.getElementById("colst" + t.dataset.ct); if (!st) { st = document.createElement("style"); st.id = "colst" + t.dataset.ct; document.head.appendChild(st); }
+  const css = [...t.tHead.rows[0].cells].map((th, i) => { const w = COLS.ancho[th.dataset.ck]; if (!w) return ""; const c = `table[data-ct="${t.dataset.ct}"] tr>:nth-child(${i + 1})`;
+    return `${c}{box-sizing:border-box;width:${w}px;min-width:${w}px;max-width:${w}px;overflow:hidden;text-overflow:ellipsis}${c} .crea{min-width:0;max-width:none}${c} .crea .n,${c} .texto{max-width:none}`; }).join("");
+  if (st.textContent !== css) st.textContent = css;
+}
+function colBoton(t) {
+  const ancla = t.parentElement.classList.contains("scroll") ? t.parentElement : t, b = ancla.nextElementSibling, esB = b && b.classList.contains("colrst");
+  const hay = COLS.orden[t.dataset.cid] || [...t.tHead.rows[0].cells].some(th => COLS.ancho[th.dataset.ck]);
+  if (hay && !esB) ancla.insertAdjacentHTML("afterend", `<div class="colrst"><span onclick="colReset(this)">↺ Restablecer columnas</span></div>`);
+  if (!hay && esB) b.remove();
+}
+function colReset(el) {
+  const ancla = el.parentElement.previousElementSibling, t = ancla.tagName === "TABLE" ? ancla : ancla.querySelector("table"); if (!t) return;
+  delete COLS.orden[t.dataset.cid]; for (const th of t.tHead.rows[0].cells) delete COLS.ancho[th.dataset.ck];
+  guardar("cols", COLS); dibujar();
+}
+function colAplicar(t) {
+  const filas = colFilas(t); if (!filas) { t.dataset.ct = "0"; return; }
+  const hr = filas[0];
+  if (!t.dataset.ct) {
+    const v = {};
+    for (const th of hr.cells) { const k = colKey(th); v[k] = (v[k] || 0) + 1; th.dataset.ck = v[k] > 1 ? k + " #" + v[k] : k; th.draggable = true; if (!th.title) th.title = "Arrastrá el título para mover la columna · el borde derecho para cambiar el ancho";
+      th.insertAdjacentHTML("beforeend", `<span class="colh" title="Arrastrá para cambiar el ancho · doble clic lo restablece"></span>`); }
+    t.dataset.ct = ++_ctN; t.dataset.ck0 = hr.cells[0].dataset.ck;
+    const iguales = [...document.querySelectorAll("table")].filter(x => x.tHead && x.tHead.rows[0] && x.tHead.rows[0].cells[0] && (x.dataset.ck0 || colKey(x.tHead.rows[0].cells[0])) === t.dataset.ck0);
+    t.dataset.cid = ((typeof est !== "undefined" && est.pantalla) || "") + "|" + t.dataset.ck0 + "|" + iguales.indexOf(t);
+  }
+  const ord = COLS.orden[t.dataset.cid], act = [...hr.cells].map(th => th.dataset.ck);
+  if (ord) {
+    const fin = ord.filter(k => act.includes(k)).concat(act.filter(k => !ord.includes(k)));
+    if (fin.join("\n") !== act.join("\n")) { const perm = fin.map(k => act.indexOf(k)); for (const r of filas) { const cs = [...r.cells]; for (const i of perm) r.appendChild(cs[i]); } }
+  }
+  colEstilo(t); colBoton(t);
+}
+function colTodas() {
+  for (const t of document.querySelectorAll("table:not([data-ct])")) { try { colAplicar(t); } catch (_) { t.dataset.ct = "0"; } }
+  for (const st of document.querySelectorAll('style[id^="colst"]')) if (!document.querySelector(`table[data-ct="${st.id.slice(5)}"]`)) st.remove();
+}
+const colTh = e => e.target && e.target.closest ? e.target.closest("th[data-ck]") : null;
+const colLimpia = () => document.querySelectorAll("th.coll,th.colr").forEach(x => x.classList.remove("coll", "colr"));
+document.addEventListener("mousedown", e => { const h = e.target.closest && e.target.closest(".colh"); if (!h || e.button) return; e.preventDefault(); e.stopPropagation();
+  const th = h.parentElement; _rsz = { th, t: th.closest("table"), x: e.clientX, w: th.offsetWidth }; document.body.classList.add("colrsz"); }, true);
+document.addEventListener("mousemove", e => { if (!_rsz) return; COLS.ancho[_rsz.th.dataset.ck] = Math.max(44, Math.round(_rsz.w + e.clientX - _rsz.x)); colEstilo(_rsz.t); });
+document.addEventListener("mouseup", () => { if (!_rsz) return; _rsz = null; _rszT = Date.now(); document.body.classList.remove("colrsz"); guardar("cols", COLS);
+  document.querySelectorAll("table[data-cid]").forEach(t => { colEstilo(t); colBoton(t); }); });
+document.addEventListener("click", e => { if (Date.now() - _rszT < 350 || (e.target.closest && e.target.closest(".colh"))) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("dblclick", e => { const h = e.target.closest && e.target.closest(".colh"); if (!h) return; e.stopPropagation(); e.preventDefault();
+  delete COLS.ancho[h.parentElement.dataset.ck]; guardar("cols", COLS); document.querySelectorAll("table[data-cid]").forEach(t => { colEstilo(t); colBoton(t); }); }, true);
+document.addEventListener("dragstart", e => { const th = colTh(e); if (!th || _rsz) return; _drag = { th, t: th.closest("table") }; e.dataTransfer.effectAllowed = "move";
+  try { e.dataTransfer.setData("text/plain", th.dataset.ck); } catch (_) {} setTimeout(() => th.classList.add("colmv"), 0); });
+document.addEventListener("dragover", e => { if (!_drag) return; const th = colTh(e); colLimpia(); if (!th || th === _drag.th || th.closest("table") !== _drag.t) return;
+  e.preventDefault(); const r = th.getBoundingClientRect(); th.classList.add(e.clientX < r.left + r.width / 2 ? "coll" : "colr"); });
+document.addEventListener("drop", e => { if (!_drag) return; const th = colTh(e), d = _drag; if (!th || th === d.th || th.closest("table") !== d.t) return; e.preventDefault();
+  const r = th.getBoundingClientRect(), antes = e.clientX < r.left + r.width / 2, ks = [...d.t.tHead.rows[0].cells].map(x => x.dataset.ck).filter(k => k !== d.th.dataset.ck);
+  ks.splice(ks.indexOf(th.dataset.ck) + (antes ? 0 : 1), 0, d.th.dataset.ck); COLS.orden[d.t.dataset.cid] = ks; guardar("cols", COLS); colAplicar(d.t); });
+document.addEventListener("dragend", () => { colLimpia(); if (_drag) _drag.th.classList.remove("colmv"); _drag = null; });
+new MutationObserver(colTodas).observe(document.body, { childList: true, subtree: true }); colTodas();
 async function cambiarPreset(p) { est.preset = p; guardarFiltros(); await cargarDatos(); dibujar(); }
 async function refrescar() {
   if (DEMO) return;
