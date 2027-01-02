@@ -538,7 +538,9 @@ async function abrirMarcas(ev) {
   const cima = EQUIPO() ? { m: MARCA, k: K } : vistas.find(x => x.m === "cima");
   if (cima) try {
     const r = await (await fetch(`${FN_LEE}?accion=marcas&marca=${encodeURIComponent(cima.m)}&k=${encodeURIComponent(cima.k)}`)).json();
-    if (r.ok) { const l = vistas.concat(r.marcas); guardar("marcas", l.filter(x => x.conectada !== false).map(({ m, k, n }) => ({ m, k, n })).concat(vistas.filter(v => !r.marcas.some(x => x.m === v.m)))); pintar(l); }
+    if (r.ok) {   // con la lista de CIMA, manda el servidor: una marca que ya no viene (oculta, 2/1/2027 Nala) sale también de las recordadas
+      const quedan = vistas.filter(v => v.m === MARCA || v.m === cima.m || r.marcas.some(x => x.m === v.m)), l = quedan.concat(r.marcas);
+      guardar("marcas", [...new Map(l.filter(x => x.conectada !== false).map(({ m, k, n }) => [m, { m, k, n }])).values()]); pintar(l); }
   } catch (_) {}
 }
 document.addEventListener("click", e => { const b = document.getElementById("mlist"); if (b && !b.hidden && !e.target.closest(".msel")) b.hidden = true; });
