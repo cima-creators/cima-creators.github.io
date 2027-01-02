@@ -79,7 +79,7 @@ button{-webkit-tap-highlight-color:transparent}
 .prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .prog .pb{display:flex;width:120px;height:6px;border-radius:99px;overflow:hidden;background:var(--line)}
 .prog .pb i{display:block;height:100%}
-.pb .a{background:var(--ok)}.pb .c{background:var(--warn)}.pb .r{background:var(--bad)}
+.pb .a{background:var(--ok)}.pb .p{background:var(--ia)}.pb .c{background:var(--warn)}.pb .r{background:var(--bad)}
 .prog b{color:var(--ink);font-weight:600}
 .sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--ink-4);flex:none}
@@ -110,6 +110,7 @@ select{height:30px;border:1px solid var(--line);border-radius:8px;background:var
 .fe{flex:1 1 0;min-width:0;height:26px;border:1px solid var(--line);background:var(--surface);border-radius:7px;font-size:11.5px;color:var(--ink-3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;padding:0 4px}
 .fe:hover{border-color:var(--line-2);color:var(--ink)}
 .fe.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fab .fe:not(.on){color:var(--ia);background:var(--ia-soft);border-color:transparent;font-weight:500}   /* 2/1/2027 Nacho: lo que aprobó Abril y le falta mirar */
 /* filtros por ángulo, mecanismo e ICP, con lo activo en verde (28/12) */
 :root{--act:#16a34a;--act-soft:#e2f7e9;--act-ink:#12783a}
 :root[data-theme="dark"]{--act:#22c55e;--act-soft:#153321;--act-ink:#7ee2a2}
@@ -161,7 +162,7 @@ select{height:30px;border:1px solid var(--line);border-radius:8px;background:var
 .it .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis}
 .st{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line-2);justify-self:center;flex:none}
 .st.hecho{background:var(--accent);border-color:var(--accent)}
-.st.aprobado{background:var(--ok);border-color:var(--ok)}.st.cambios{background:var(--warn);border-color:var(--warn)}.st.rechazado{background:var(--bad);border-color:var(--bad)}
+.st.aprobado{background:var(--ok);border-color:var(--ok)}.st.preaprobado{background:var(--ia);border-color:var(--ia)}.st.cambios{background:var(--warn);border-color:var(--warn)}.st.rechazado{background:var(--bad);border-color:var(--bad)}
 .fe.on .st{border-color:currentColor}
 .side-f{padding:9px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex:none}
 kbd{font:500 10.5px var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 4px;color:var(--ink-2);background:var(--raised)}
@@ -177,7 +178,7 @@ h1{font-size:21px;font-weight:600;letter-spacing:-.022em;line-height:1.2;margin:
 .h-act{display:flex;align-items:center;gap:8px;flex:none}
 .pill{font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:99px;background:var(--sunken);color:var(--ink-3);white-space:nowrap}
 .pill.hecho{background:var(--accent-soft);color:var(--accent)}
-.pill.aprobado{background:var(--ok-soft);color:var(--ok)}.pill.cambios{background:var(--warn-soft);color:var(--warn)}.pill.rechazado{background:var(--bad-soft);color:var(--bad)}
+.pill.aprobado{background:var(--ok-soft);color:var(--ok)}.pill.preaprobado{background:var(--ia-soft);color:var(--ia)}.pill.cambios{background:var(--warn-soft);color:var(--warn)}.pill.rechazado{background:var(--bad-soft);color:var(--bad)}
 .nav{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);height:30px;padding:0 2px}
 .nav button{width:26px;height:24px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink-2);font-size:16px;line-height:1;display:grid;place-items:center}
 .nav button:hover:not(:disabled){background:var(--sunken)}
@@ -461,6 +462,7 @@ button.ref:hover{background:var(--sunken)}
 .btn i{width:8px;height:8px;border-radius:50%;flex:none}
 .btn.ok i{background:var(--ok)}.btn.warn i{background:var(--warn)}.btn.bad i{background:var(--bad)}
 .btn.ok.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.btn.ok.pre{border-color:var(--ia)}.btn.ok.pre i{background:var(--ia)}.btn.ok.pre.on{background:var(--ia);color:var(--on)}.btn.ok.pre.on i{background:currentColor}   /* aprobado por Abril, falta Nacho */
 .btn.warn.on{background:var(--warn);border-color:var(--warn);color:var(--on)}
 .btn.bad.on{background:var(--bad);border-color:var(--bad);color:var(--on)}
 .btn.on i{background:currentColor}
@@ -735,7 +737,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const fmtT = s => { s = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const COLS = ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)', 'var(--b5)', 'var(--b6)'];
 const RIT = 3.5;   // palabras por segundo de nuestras creadoras
-const EST = {aprobado: 'Aprobado', cambios: 'Con cambios', rechazado: 'Rechazado', hecho: 'Cambio hecho', '': 'Sin revisar'};
+const EST = {preaprobado: 'Aprobado por Abril', aprobado: 'Aprobado', cambios: 'Con cambios', rechazado: 'Rechazado', hecho: 'Cambio hecho', '': 'Sin revisar'};
 const CAMPOS = ['etapa', 'dice', 'texto', 'filma'];
 const palabras = t => (String(t || '').match(/[\wáéíóúñü]+/gi) || []).length;
 const hash = o => { const s = JSON.stringify(o); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); };
@@ -760,6 +762,9 @@ const MEDICO = g => !!g && !FOUNDER(g) && (/^(M[ée]dic[oa]|Doctor|Dra?\b)/i.tes
 const NOSOLA = g => !FOUNDER(g) && !MEDICO(g) && (/^(IA \(|Las |.+ y .+)/.test((g && g.quien) || '') || ((S.paquete && S.paquete.prod) || []).some(p => g && (p === g.quien || (p.endsWith('*') && String(g.quien || '').startsWith(p.slice(0, -1))))));   // 18/12 Pulso: «Avatar*» = todos los avatares → pestaña Editor IA   // 29/11 Puentify: paquete.prod = quiénes van a la 2da pestaña
 const subDe = g => FOUNDER(g) ? 'founder' : MEDICO(g) ? 'medico' : NOSOLA(g) ? 'prod' : 'solas';   // las tres pestañas de guiones: de creadoras · del equipo · founder
 const GUsub = () => S.GU.filter(g => subDe(g) === (S.sub || 'solas'));
+/* 2/1/2027 Nacho: «agregame una cosa más que sea como preaprobados o aprobados por Abril, porque yo quiero revisar lo que Abril aprueba, ¿entendés? Antes de que queden aprobados definitivamente».
+   Con la clave de Abril, «Aprobar» deja `preaprobado`: lo ve solo el equipo. La creadora, la marca, el editor y los bots siguen leyendo `aprobado`, que lo pone Nacho. */
+const PREAPRUEBA = ['Abril'], preaprueba = () => S.cli && S.rol === 'equipo' && PREAPRUEBA.includes((S.paquete && S.paquete.nombre) || '');
 const esMarca = () => S.cli && S.rol === 'marca';
 const soloAprobados = () => S.cli && S.rol !== 'equipo';
 const horneado = id => S.cli && id.startsWith('gui-') ? ((S.GUT.find(g => 'gui-' + g.codigo === id) || {}).estado || '') : '';   // estado con el que se publicó, por si la base no conecta
@@ -915,8 +920,8 @@ function pintarSync(){
 }
 function pintarProgreso(){
   const ids = S.tab === 'formatos' ? S.F.map(f => 'fmt-' + f.id) : GUsub().map(g => 'gui-' + g.codigo), n = ids.length || 1;
-  const c = e => ids.filter(i => estadoDe(i) === e).length, a = c('aprobado'), k = c('cambios'), r = c('rechazado');
-  $('#prog').innerHTML = '<div class="pb" role="img" aria-label="' + a + ' aprobados, ' + k + ' con cambios, ' + r + ' rechazados"><i class="a" style="width:' + (100 * a / n) + '%"></i><i class="c" style="width:' + (100 * k / n) + '%"></i><i class="r" style="width:' + (100 * r / n) + '%"></i></div><span><b>' + a + '</b> de ' + ids.length + ' aprobados</span>';
+  const c = e => ids.filter(i => estadoDe(i) === e).length, a = c('aprobado'), p = c('preaprobado'), k = c('cambios'), r = c('rechazado');
+  $('#prog').innerHTML = '<div class="pb" role="img" aria-label="' + a + ' aprobados, ' + (p ? p + ' aprobados por Abril, ' : '') + k + ' con cambios, ' + r + ' rechazados"><i class="a" style="width:' + (100 * a / n) + '%"></i><i class="p" style="width:' + (100 * p / n) + '%"></i><i class="c" style="width:' + (100 * k / n) + '%"></i><i class="r" style="width:' + (100 * r / n) + '%"></i></div><span><b>' + a + '</b> de ' + ids.length + ' aprobados</span>';
 }
 
 /* ---------- lista ---------- */
@@ -1000,7 +1005,8 @@ function pintarFiltros(){
       '<select id="fi" aria-label="Idea"><option value="">Idea: todas</option>' + is.map(a => '<option' + (a === fl.idea ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></div>' : '') +
     (Object.keys(AV).length && av.length > 1 && !con3 ? '<div class="fil"><select id="fpa" style="grid-column:1/-1" aria-label="Para quién"><option value="">Para quién: todos</option>' + av.map(a => '<option value="' + esc(a) + '"' + (a === fl.para ? ' selected' : '') + '>' + esc(AV[a] || a) + ' (' + GS.filter(g => g.avatar === a).length + ')</option>').join('') + '</select></div>' : '') +   // 28/12 Nacho: «distinguímelo en la app de guiones» (mujer de 40 · cortisol)
     '<div class="fil"><select id="fsu" style="grid-column:1/-1" aria-label="Subidos a la app">' + [['', 'Subidos y sin subir'], ['no', 'Sin subir a la app (' + G3.filter(g => !g.sub).length + ')'], ['si', 'Ya subidos (' + G3.filter(g => g.sub).length + ')']].map(o => '<option value="' + o[0] + '"' + (o[0] === (fl.subido || '') ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +   // 26/11 Nacho: «un filtro para separar entre ya subidos y no subidos»
-    '<div class="fest" role="group" aria-label="Estado">' + fe('', null, 'Todos', 'Todos') + (n('hecho') || fl.estado === 'hecho' ? fe('hecho', 'hecho', 'Con cambios hechos, para que los mires', n('hecho')) : '') + fe('sin', '', 'Sin revisar', n('')) + fe('aprobado', 'aprobado', 'Aprobados', n('aprobado')) + fe('cambios', 'cambios', 'Con cambios', n('cambios')) + fe('rechazado', 'rechazado', 'Rechazados', n('rechazado')) + '</div>';
+    '<div class="fest" role="group" aria-label="Estado">' + fe('', null, 'Todos', 'Todos') + (n('hecho') || fl.estado === 'hecho' ? fe('hecho', 'hecho', 'Con cambios hechos, para que los mires', n('hecho')) : '') + fe('sin', '', 'Sin revisar', n('')) + fe('aprobado', 'aprobado', 'Aprobados', n('aprobado')) + fe('cambios', 'cambios', 'Con cambios', n('cambios')) + fe('rechazado', 'rechazado', 'Rechazados', n('rechazado')) + '</div>' +
+    (S.cli && esRevisor() ? '<div class="fest fab">' + fe('preaprobado', 'preaprobado', 'Abril ya los aprobó: falta que los apruebe Nacho. La creadora todavía no los ve', 'Aprobados por Abril · ' + n('preaprobado')) + '</div>' : '');
   box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { b.blur(); f3Pone(b.dataset.seg === 'act' ? f3Act() : f3Vacio()); });
   box.querySelectorAll('[data-r3]').forEach(b => b.onclick = () => { b.blur(); S.f3ab = S.f3ab === b.dataset.r3 ? '' : b.dataset.r3; pintarFiltros(); });
   box.querySelectorAll('[data-f3]').forEach(b => b.onclick = () => { b.blur(); f3Toca(b.dataset.f3, b.dataset.v); });
@@ -1025,7 +1031,7 @@ function pintarLista(){
     const sep = (g.sub && !corte) ? ((corte = true), '<div class="grp">\u2705 Ya los subiste</div>') : '';
     return sep + '<button class="it' + (g.codigo === S.gui ? ' on' : '') + (g.sub ? ' hecho' : '') + (esActivo(g) ? ' activo' : '') + '" data-id="' + esc(g.codigo) + '"' + (g.codigo === S.gui ? ' aria-current="true"' : '') + (bloqueado(g) ? ' style="opacity:.5" title="' + (libres() ? 'Bloqueado: se abre cuando subas los de arriba' : 'Bloqueado: primero los 🏆') + '"' : '') + '><span class="cod">' + (bloqueado(g) ? '🔒 ' : g.iter && S.cli && S.rol === 'creadora' && !g.sub ? '🏆 ' : '') + '#' + esc(g.num) + '</span><span class="nm">' + esc(g.titulo) + (g.sub ? '<em class="env ok" title="Ya lo subiste a la app el ' + esc(g.sub) + '">\u2705 ' + esc(g.sub) + '</em>' : '') + (g.envia && verEnvio() ? '<em class="env" title="Lo mandó ' + esc(g.envia) + ': aprobalo primero">📨 ' + esc(g.envia) + '</em>' : '') + (g.sello && verEnvio() ? '<em class="env" title="' + esc(g.sello) + '">' + (g.sale_de ? 'del #' + esc(g.sale_de) : '🔁') + '</em>' : '') + (g.prioridad ? '<em class="env" title="Variante de un video ganador: grabalo primero">⭐</em>' : '') + ((g.vale || 1) > 1 ? '<em class="env" title="Vale ' + g.vale + ' videos" style="color:#15803d">💰x' + g.vale + '</em>' : '') + '<small>' + esc(g.quien) + ' · ' + esc(nombreFmt(g.fmt)) + (g.idea ? ' <b>· ' + esc(g.idea) + '</b>' : '') + '</small></span><i class="st ' + st + '" title="' + EST[st] + '"></i></button>';
   }).join(''); }
-  box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.para || S.filtro.subido || (S.tab === 'guiones' && f3() && F3.some(([k]) => f3()[k].length)) ? 'Nada coincide con el filtro.' + (S.tab === 'guiones' && f3() ? '<br><button class="lnk" type="button" data-seg-todo>Ver todos los de esta pestaña</button>' : '') : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
+  box.innerHTML = h || '<div class="nada">' + (S.q || S.filtro.quien || S.filtro.fmt || S.filtro.estado || S.filtro.angulo || S.filtro.idea || S.filtro.para || S.filtro.subido || (S.tab === 'guiones' && f3() && F3.some(([k]) => f3()[k].length)) ? (S.filtro.estado === 'preaprobado' ? 'No hay guiones aprobados por Abril para revisar.' : 'Nada coincide con el filtro.') + (S.tab === 'guiones' && f3() ? '<br><button class="lnk" type="button" data-seg-todo>Ver todos los de esta pestaña</button>' : '') : S.tab === 'formatos' ? 'Todavía no hay formatos cargados.' : 'Los guiones aparecen acá cuando estén escritos.') + '</div>';
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ir(S.tab, b.dataset.id));
   { const v = box.querySelector('[data-seg-todo]'); if (v) v.onclick = () => { Object.assign(S.filtro, {quien: '', fmt: '', estado: '', angulo: '', idea: '', subido: '', para: ''}); S.q = ''; $('#q').value = ''; f3Pone(f3Vacio()); }; }
 }
@@ -1503,7 +1509,10 @@ function montarRevision(){
     '<div class="dec" role="group" aria-label="Decisión">' +   /* los botones de decisión a la derecha (Nacho, 11/11) */
     '<button class="btn ok" data-st="aprobado"><i></i>Aprobar</button><button class="btn warn" data-st="cambios"><i></i><span class="ancho">Pedir cambios</span><span class="angosto">Cambios</span></button><button class="btn bad" data-st="rechazado"><i></i>Rechazar</button></div>' +
     '<div class="pop scroll" id="pop" hidden></div>';
-  box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const id = itemId(), nuevo = estadoDe(id) === b.dataset.st ? null : b.dataset.st; escribir(id, {estado: nuevo}).then(() => toast(nuevo ? EST[nuevo] : 'Sin revisar')); });
+  box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const id = itemId(), st = estadoDe(id), pre = b.dataset.st === 'aprobado' && preaprueba();
+    if (pre && st === 'aprobado') return toast('Ya está aprobado');   // Abril no lo saca de aprobado sin querer: para frenarlo están Cambios y Rechazar
+    const pone = pre ? 'preaprobado' : b.dataset.st, nuevo = st === pone ? null : pone;
+    escribir(id, {estado: nuevo, aprobo: nuevo === 'aprobado' ? (S.me || 'CIMA') : null}).then(() => toast(!nuevo ? 'Sin revisar' : pre ? 'Aprobado. Ahora lo revisa Nacho' : EST[nuevo])); });
   const ta = $('#nota'); ta.oninput = () => { ta.style.height = '32px'; ta.style.height = Math.min(132, ta.scrollHeight) + 'px'; };
   $('#enviar').onclick = guardarNota;
   $('#vernotas').onclick = e => { e.stopPropagation(); abrirNotas($('#pop').hidden); };
@@ -1515,7 +1524,7 @@ function actualizarRevision(){
   const box = $('#rev'); if (!box || !$('#nota')) return;
   const id = itemId(), st = estadoDe(id), dis = !S.db, que = S.tab === 'formatos' ? 'este formato' : 'este guion';
   const pill = $('#pill'), sv = estadoVista(id); if (pill) { pill.className = 'pill ' + sv; pill.textContent = EST[sv]; }
-  box.querySelectorAll('[data-st]').forEach(b => { const on = b.dataset.st === st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = dis; });
+  box.querySelectorAll('[data-st]').forEach(b => { const pre = b.dataset.st === 'aprobado' && st === 'preaprobado', on = b.dataset.st === st || (pre && preaprueba()); b.classList.toggle('pre', pre); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = dis; });
   $('#nota').disabled = dis; $('#enviar').disabled = dis;
   $('#nota').placeholder = dis ? (S.dbMsg || 'Conectando…') : 'Sugerencias y cambios…';
   const notas = S.notas.filter(n => n.item === id); $('#n-notas').textContent = notas.length;
